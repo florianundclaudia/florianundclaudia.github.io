@@ -17,6 +17,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFD8CB">
 <link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="sk/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Svadba C&amp;F">
 <link rel="preload" as="image" href="img/seal.webp">
 <link rel="preload" as="image" href="img/relief-top.webp">
 <link rel="preload" as="image" href="img/relief-bottom.webp">
@@ -591,6 +595,26 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
 .info .btn { margin-top: .85rem; min-height: 2.6rem; padding: .55rem 1.05rem; font-size: .68rem; letter-spacing: .1em; white-space: nowrap; }
 .counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
 .counts .stepper { grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem; }
+
+/* ---------- Wetter, Blütenregen, Countdown, App ---------- */
+.info__src { display: block; margin-top: .35rem; font: 500 .62rem/1.3 var(--f-display); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); opacity: .8; }
+.info__icon.is-live { background: rgba(140, 28, 34, .06); }
+.countdown b.is-tick { animation: cdTick .6s cubic-bezier(.2, .7, .25, 1); }
+@keyframes cdTick { from { opacity: .1; transform: translateY(-.3em); filter: blur(1.5px); } }
+.petals { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+.btn--app { margin-top: 1.1rem; }
+.sheet { width: min(22rem, calc(100vw - 2rem)); padding: 1.8rem 1.5rem 1.5rem; border: 0; border-radius: 1.2rem; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 24px 60px rgba(42, 32, 28, .28); }
+.sheet::backdrop { background: rgba(42, 32, 28, .45); backdrop-filter: blur(2px); }
+.sheet[open] { animation: sheetIn .35s cubic-bezier(.2, .7, .25, 1); }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.sheet__icon { display: block; width: 4.4rem; height: 4.4rem; margin: 0 auto .9rem; border-radius: 1rem; box-shadow: 0 6px 16px rgba(120, 76, 60, .25); }
+.sheet h2 { margin: 0 0 .4rem; font: italic 400 1.7rem/1.15 var(--f-display); }
+.sheet > p { margin: 0 0 1rem; color: var(--ink-soft); }
+.sheet ul { margin: 0 0 1rem; padding: 0; list-style: none; text-align: left; }
+.sheet li { padding: .7rem 0; border-top: 1px solid var(--rule); }
+.sheet li b { display: block; font: 600 .7rem/1.3 var(--f-display); letter-spacing: .2em; text-transform: uppercase; }
+.sheet .small-print { margin: 0 0 1.1rem; text-align: left; }
+.sheet .btn { width: 100%; }
 </style>
 </head>
 <body>
@@ -750,6 +774,13 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
           <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Hotel%20Hainburg%20an%20der%20Donau" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Ubytovanie v Hainburgu</a>
         </div>
       </li>
+      <li class="info" id="weather">
+        <span class="info__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M9 2.6v1.3M3.1 8.5h1.3M4.8 4.3l.9.9M13.2 4.3l-.9.9"/><path d="M8.5 19.5h9a3.4 3.4 0 0 0 .3-6.8 4.8 4.8 0 0 0-9.2 1.2 2.8 2.8 0 0 0-.1 5.6z"/></g></svg></span>
+        <div>
+          <h3>Počasie na náš veľký deň</h3>
+          <p>Približne dva týždne pred svadbou sa tu zobrazí predpoveď počasia pre Karolinenhof.</p>
+        </div>
+      </li>
       <li class="info">
         <span class="info__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="1.6"/><path d="M3.6 7.2 12 13.4l8.4-6.2"/><path d="M12 18.2c-1.9-1.3-2.9-2.2-2.9-3.3 0-.8.6-1.4 1.4-1.4.6 0 1.1.3 1.5.8.4-.5.9-.8 1.5-.8.8 0 1.4.6 1.4 1.4 0 1.1-1 2-2.9 3.3z" fill="currentColor" stroke="none" transform="translate(0 -1.2)"/></g></svg></span>
         <div>
@@ -846,6 +877,7 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
     <img class="mini-seal" src="img/seal-small.webp" width="320" height="320" alt="">
     <p class="script">Tešíme sa na vás!</p>
     <p class="label">Claudia &amp; Florian · 26. júna 2027</p>
+    <button class="btn btn--app" type="button" id="app-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.6 18h2.8"/></g></svg>Pozvánka do mobilu</button>
     <button class="replay" type="button" id="replay">Otvoriť obálku ešte raz</button>
     <p class="lang-switch"><a href="./" hreflang="de" lang="de">Deutsche Version</a></p>
   </footer>
@@ -857,6 +889,17 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
   <p class="lb__count" id="lb-count" aria-live="polite"></p>
   <button class="lb__btn lb__prev" id="lb-prev" type="button" aria-label="Predchádzajúca fotka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="lb__btn lb__next" id="lb-next" type="button" aria-label="Ďalšia fotka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</dialog>
+<dialog class="sheet" id="app-sheet" aria-labelledby="app-title">
+  <img class="sheet__icon" src="img/icon-192.png" width="192" height="192" alt="">
+  <h2 id="app-title">Pozvánka ako aplikácia</h2>
+  <p>S pečaťou na ploche budete mať odpočítavanie, program aj cestu vždy po ruke.</p>
+  <ul>
+    <li><b>iPhone · Safari</b>Ťuknite na ikonu Zdieľať (na novších iPhonoch najprv na „⋯“) a potom na „Pridať na plochu“.</li>
+    <li><b>Android · Chrome</b>Vpravo hore ťuknite na ⋮ a potom na „Pridať na plochu“.</li>
+  </ul>
+  <p class="small-print">Otvorili ste stránku vo WhatsAppe? Najprv zvoľte „Otvoriť v Safari“ alebo „Otvoriť v Chrome“.</p>
+  <button class="btn" type="button" id="app-close">Rozumiem</button>
 </dialog>
 
 <script>
@@ -960,6 +1003,15 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
   layoutTl();
 
   // Countdown
+  const setNum = (sel, v) => {
+    const el = $(sel), t = String(v);
+    if (el.textContent === t) return;
+    el.textContent = t;
+    if (reduce) return;
+    el.classList.remove("is-tick");
+    void el.offsetWidth;
+    el.classList.add("is-tick");
+  };
   const pad = (n) => String(n).padStart(2, "0");
   const word = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
   function tick() {
@@ -973,10 +1025,10 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
     }
     const s = Math.floor(diff / 1000);
     const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    $("#cd-d").textContent = d;
-    $("#cd-h").textContent = pad(h);
-    $("#cd-m").textContent = pad(m);
-    $("#cd-s").textContent = pad(sec);
+    setNum("#cd-d", d);
+    setNum("#cd-h", pad(h));
+    setNum("#cd-m", pad(m));
+    setNum("#cd-s", pad(sec));
     $("#cd-dl").textContent = word(d, "deň", "dni", "dní");
     $("#cd-hl").textContent = word(h, "hodina", "hodiny", "hodín");
     $("#cd-ml").textContent = word(m, "minúta", "minúty", "minút");
@@ -1028,6 +1080,7 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
       return;
     }
     update();
+    if (yesEl.checked) celebrate();
     setTimeout(() => { $("#rsvp-done").hidden = false; }, 600);
   });
   $("#rsvp-copy").addEventListener("click", () => {
@@ -1045,6 +1098,128 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
     } catch (e) { fallback(); }
   });
   update();
+
+  const WX_DE = ["slnečno", "prevažne slnečno", "polojasno", "zamračené", "hmla", "mrholenie", "dážď", "sneh", "prehánky", "snehové prehánky", "búrky"];
+  const wxLine = (today, w, lo, hi, rain) => (today ? "Dnes: " : "Predpoveď na sobotu: ") + w + ", " + lo + " až " + hi + " °C" + (rain == null ? "" : ", pravdepodobnosť dažďa " + rain + " %") + ".";
+
+  // Wetter für den großen Tag (Open-Meteo, ab etwa zwei Wochen vorher)
+  (() => {
+    const box = $("#weather");
+    const now = new Date();
+    const left = Math.round((Date.UTC(2027, 5, 26) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    if (left < 0) { box.hidden = true; return; }
+    if (left > 15) return;
+    const ICONS = {
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8V5M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6"/>',
+      part: '<circle cx="9" cy="8.5" r="3"/><path d="M9 2.6v1.3M3.1 8.5h1.3M4.8 4.3l.9.9M13.2 4.3l-.9.9"/><path d="M8.5 19.5h9a3.4 3.4 0 0 0 .3-6.8 4.8 4.8 0 0 0-9.2 1.2 2.8 2.8 0 0 0-.1 5.6z"/>',
+      cloud: '<path d="M7 18.5h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18.5z"/>',
+      rain: '<path d="M7 15.5h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15.5z"/><path d="M9 18.5l-1 2.2M13 18.5l-1 2.2M17 18.5l-1 2.2"/>',
+      storm: '<path d="M7 15.5h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 15.5z"/><path d="M12.6 15.5l-2 3h3l-2 3"/>'
+    };
+    const kind = (c) => c <= 1 ? "sun" : c === 2 ? "part" : c <= 48 ? "cloud" : c >= 95 ? "storm" : "rain";
+    const label = (c) => c === 0 ? WX_DE[0] : c === 1 ? WX_DE[1] : c === 2 ? WX_DE[2] : c === 3 ? WX_DE[3] : c <= 48 ? WX_DE[4] : c <= 57 ? WX_DE[5] : c <= 67 ? WX_DE[6] : c <= 77 ? WX_DE[7] : c <= 82 ? WX_DE[8] : c <= 86 ? WX_DE[9] : WX_DE[10];
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=48.146&longitude=16.95&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FVienna&start_date=2027-06-26&end_date=2027-06-26")
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => {
+        const d = j.daily, c = d.weather_code[0], hi = Math.round(d.temperature_2m_max[0]), lo = Math.round(d.temperature_2m_min[0]);
+        const rain = d.precipitation_probability_max ? d.precipitation_probability_max[0] : null;
+        if (c == null || !isFinite(hi) || !isFinite(lo)) return;
+        const icon = box.querySelector(".info__icon");
+        icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + ICONS[kind(c)] + "</g></svg>";
+        icon.classList.add("is-live");
+        const p = box.querySelector("p");
+        p.textContent = wxLine(left === 0, label(c), lo, hi, rain);
+        const src = document.createElement("small");
+        src.className = "info__src";
+        src.textContent = "Predpoveď: Open-Meteo · aktualizované denne";
+        p.after(src);
+      })
+      .catch(() => {});
+  })();
+
+  // Blütenregen nach der Zusage
+  let raining = false;
+  function petals() {
+    if (reduce || raining) return;
+    raining = true;
+    const cv = document.createElement("canvas");
+    cv.className = "petals";
+    cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    let W = 0, H = 0;
+    const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size();
+    addEventListener("resize", size);
+    const blush = ["#F4D3C8", "#ECBCAF", "#E4A898", "#F8E4DC"];
+    const n = Math.round(Math.min(110, Math.max(55, W / 6)));
+    const ps = Array.from({ length: n }, () => {
+      const k = Math.random();
+      return {
+        x: Math.random() * W, y: -20 - Math.random() * H * 0.45,
+        r: 6 + Math.random() * 8, a: Math.random() * 6.3, va: (Math.random() - 0.5) * 0.09,
+        vy: (3 + Math.random() * 2) * Math.max(1, H / 750), sw: Math.random() * 6.3, vs: 0.02 + Math.random() * 0.03, fl: Math.random() * 6.3,
+        c: k < 0.1 ? "#8C1C22" : k < 0.2 ? "#C9A46A" : blush[Math.floor(Math.random() * 4)], dot: k >= 0.1 && k < 0.2
+      };
+    });
+    let last = 0;
+    function frame(t) {
+      const dt = last ? Math.min(2, (t - last) / 16.7) : 1;
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      let alive = 0;
+      for (const p of ps) {
+        p.y += p.vy * dt; p.sw += p.vs * dt; p.x += Math.sin(p.sw) * 0.9 * dt; p.a += p.va * dt; p.fl += 0.06 * dt;
+        if (p.y > H + 30) continue;
+        alive++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.fillStyle = p.c;
+        ctx.globalAlpha = 0.92;
+        if (p.dot) {
+          ctx.beginPath(); ctx.arc(0, 0, p.r * 0.32, 0, 6.29); ctx.fill();
+        } else {
+          ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(p.fl)));
+          const r = p.r;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.bezierCurveTo(r * 0.95, -r * 0.55, r * 0.75, r * 0.75, 0, r);
+          ctx.bezierCurveTo(-r * 0.75, r * 0.75, -r * 0.95, -r * 0.55, 0, -r);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (alive) requestAnimationFrame(frame);
+      else { cv.remove(); removeEventListener("resize", size); raining = false; }
+    }
+    requestAnimationFrame(frame);
+  }
+  function celebrate() {
+    setTimeout(() => {
+      if (!document.hidden) return petals();
+      const back = () => {
+        if (document.hidden) return;
+        document.removeEventListener("visibilitychange", back);
+        setTimeout(petals, 300);
+      };
+      document.addEventListener("visibilitychange", back);
+    }, 350);
+  }
+
+  // Einladung als App am Handy
+  const appBtn = $("#app-btn"), sheet = $("#app-sheet");
+  let installEvt = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; });
+  addEventListener("appinstalled", () => { appBtn.hidden = true; });
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!standalone && matchMedia("(pointer: coarse)").matches) appBtn.hidden = false;
+  appBtn.addEventListener("click", () => {
+    if (installEvt) { installEvt.prompt(); installEvt = null; return; }
+    sheet.showModal();
+  });
+  $("#app-close").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
 
   // Fotos groß ansehen: blättern mit Pfeilen, Tastatur oder Wischen
   const lb = $("#lightbox"), lbImg = $("#lightbox-img"), lbCap = $("#lightbox-cap"), lbCount = $("#lb-count");

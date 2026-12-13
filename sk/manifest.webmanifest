@@ -1,0 +1,17 @@
+{
+  "id": "/sk/",
+  "name": "Svadba Claudia & Florian",
+  "short_name": "Svadba C&F",
+  "description": "Naša pozvánka: sobota 26. júna 2027, Karolinenhof, Hainburg an der Donau",
+  "lang": "sk",
+  "start_url": "/sk/",
+  "scope": "/sk/",
+  "display": "standalone",
+  "background_color": "#EFD8CB",
+  "theme_color": "#EFD8CB",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
