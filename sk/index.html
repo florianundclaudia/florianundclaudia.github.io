@@ -579,6 +579,18 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
   main { z-index: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; translate: none; } }
+
+/* ---------- Gut zu wissen, Zusage mit Erwachsenen und Kindern ---------- */
+.infos { max-width: 30rem; margin: 0 auto; text-align: left; }
+.info { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr); gap: 1.05rem; align-items: start; padding: 1.25rem 0; border-top: 1px solid var(--rule); }
+.info:last-child { border-bottom: 1px solid var(--rule); }
+.info__icon { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 1px solid rgba(140, 28, 34, .35); border-radius: 50%; color: var(--wax); }
+.info__icon svg { width: 1.3rem; height: 1.3rem; }
+.info h3 { margin: .5rem 0 .3rem; font: 600 .78rem/1.3 var(--f-display); letter-spacing: .22em; text-transform: uppercase; }
+.info p { color: var(--ink-soft); }
+.info .btn { margin-top: .85rem; min-height: 2.6rem; padding: .55rem 1.05rem; font-size: .68rem; letter-spacing: .1em; white-space: nowrap; }
+.counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.counts .stepper { grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem; }
 </style>
 </head>
 <body>
@@ -645,7 +657,7 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
   <div class="topnav__links">
     <a href="sk/#ablauf" data-target="ablauf">Program</a>
     <a href="sk/#ort" data-target="ort">Miesto</a>
-    <a href="sk/#momente" data-target="momente">Chvíle</a>
+    <a href="sk/#infos" data-target="infos">Info</a>
     <a href="sk/#zusage" data-target="zusage">Účasť</a>
   </div>
   <a class="topnav__lang" href="./" hreflang="de" lang="de" title="Deutsche Version">DE</a>
@@ -720,6 +732,34 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
     </div>
   </section>
 
+  <section id="infos">
+    <header class="sh"><p class="label">Pre vaše plánovanie</p><h2>Dobré vedieť</h2></header>
+    <ul class="infos" role="list">
+      <li class="info">
+        <span class="info__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16.5v-9h2.8a2.6 2.6 0 0 1 0 5.2H10"/></g></svg></span>
+        <div>
+          <h3>Príchod a parkovanie</h3>
+          <p>Parkovať môžete priamo na Karolinenhofe. Personál na mieste vás usmerní.</p>
+        </div>
+      </li>
+      <li class="info">
+        <span class="info__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5v12M21 18.5v-5a3 3 0 0 0-3-3h-7v5M3 15.5h18"/><circle cx="7" cy="12.2" r="1.9"/></g></svg></span>
+        <div>
+          <h3>Ubytovanie</h3>
+          <p>Ak chcete zostať cez noc: v Hainburgu sú hotely a penzióny, autom len 2 až 5 minút od Karolinenhofu.</p>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Hotel%20Hainburg%20an%20der%20Donau" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Ubytovanie v Hainburgu</a>
+        </div>
+      </li>
+      <li class="info">
+        <span class="info__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="1.6"/><path d="M3.6 7.2 12 13.4l8.4-6.2"/><path d="M12 18.2c-1.9-1.3-2.9-2.2-2.9-3.3 0-.8.6-1.4 1.4-1.4.6 0 1.1.3 1.5.8.4-.5.9-.8 1.5-.8.8 0 1.4.6 1.4 1.4 0 1.1-1 2-2.9 3.3z" fill="currentColor" stroke="none" transform="translate(0 -1.2)"/></g></svg></span>
+        <div>
+          <h3>Dary</h3>
+          <p>Hmotné dary nepotrebujeme. Z príspevku do našej spoločnej budúcnosti sa budeme úprimne tešiť.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
   <section id="momente">
     <header class="sh"><p class="label">Palermo, Santorini a ďalšie</p><h2>Naše chvíle</h2></header>
     <div class="strip" role="list" aria-label="Fotky, posúvajte do strán">
@@ -762,13 +802,27 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
           <label class="choice"><input type="radio" name="attend" id="rsvp-no" value="nein"><span>Žiaľ, nie</span></label>
         </div>
       </fieldset>
-      <div class="field" id="count-field">
-        <label for="rsvp-count">Koľko osôb?</label>
-        <div class="stepper">
-          <button type="button" data-step="-1" aria-label="O jednu osobu menej">−</button>
-          <input type="number" id="rsvp-count" name="count" inputmode="numeric" min="1" max="20" value="2">
-          <button type="button" data-step="1" aria-label="O jednu osobu viac">+</button>
+      <div class="counts" id="count-field">
+        <div class="field">
+          <label for="rsvp-adults">Dospelí</label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="O jedného dospelého menej">−</button>
+            <input type="number" id="rsvp-adults" name="adults" inputmode="numeric" min="1" max="20" value="2">
+            <button type="button" data-step="1" aria-label="O jedného dospelého viac">+</button>
+          </div>
         </div>
+        <div class="field">
+          <label for="rsvp-kids">Deti</label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="O jedno dieťa menej">−</button>
+            <input type="number" id="rsvp-kids" name="kids" inputmode="numeric" min="0" max="10" value="0">
+            <button type="button" data-step="1" aria-label="O jedno dieťa viac">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="field" id="song-field">
+        <label for="rsvp-song">Vaša pieseň na tanečný parket <span>(nepovinné)</span></label>
+        <input type="text" id="rsvp-song" name="song" placeholder="napr. ABBA – Dancing Queen">
       </div>
       <div class="field">
         <label for="rsvp-note">Poznámky <span>(nepovinné)</span></label>
@@ -933,22 +987,25 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
 
   // Zusage
   if (CONFIG.rsvpBy) $("#rsvp-by").textContent = "Prosím, dajte nám vedieť do " + CONFIG.rsvpBy + ".";
-  const nameEl = $("#rsvp-name"), countEl = $("#rsvp-count"), noteEl = $("#rsvp-note");
+  const nameEl = $("#rsvp-name"), adultsEl = $("#rsvp-adults"), kidsEl = $("#rsvp-kids"), songEl = $("#rsvp-song"), noteEl = $("#rsvp-note");
   const yesEl = $("#rsvp-yes"), send = $("#rsvp-send");
-  const clampCount = () => Math.min(20, Math.max(1, parseInt(countEl.value, 10) || 1));
+  const clampNum = (el) => Math.min(+el.max, Math.max(+el.min, parseInt(el.value, 10) || +el.min));
   function message() {
     const name = nameEl.value.trim() || "…";
     const yes = yesEl.checked;
-    const n = clampCount();
+    const adults = clampNum(adultsEl), kids = clampNum(kidsEl);
     const lines = yes
-      ? ["Ahoj Claudia a Florian! 💍", "Potvrdenie účasti na vašej svadbe 26. 6. 2027:", "✅ Prídeme: " + n + " " + word(n, "osoba", "osoby", "osôb"), "Meno: " + name]
+      ? ["Ahoj Claudia a Florian! 💍", "Potvrdenie účasti na vašej svadbe 26. 6. 2027:", "✅ Prídeme", "Dospelí: " + adults, "Deti: " + kids, "Meno: " + name]
       : ["Ahoj Claudia a Florian!", "Odpoveď na pozvanie na vašu svadbu 26. 6. 2027:", "❌ Žiaľ, nemôžeme prísť.", "Meno: " + name];
     const note = noteEl.value.trim();
+    const song = songEl.value.trim();
+    if (yes && song) lines.push("Pieseň: " + song);
     if (note) lines.push("Poznámka: " + note);
     return lines.join("\n");
   }
   function update() {
     $("#count-field").hidden = !yesEl.checked;
+    $("#song-field").hidden = !yesEl.checked;
     const text = message();
     const num = CONFIG.whatsapp.replace(/\D/g, "");
     send.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
@@ -959,7 +1016,8 @@ dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
   $("#rsvp").addEventListener("change", update);
   $("#rsvp").addEventListener("submit", (e) => e.preventDefault());
   document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => {
-    countEl.value = Math.min(20, Math.max(1, clampCount() + Number(b.dataset.step)));
+    const el = b.parentElement.querySelector("input");
+    el.value = Math.min(+el.max, Math.max(+el.min, clampNum(el) + Number(b.dataset.step)));
     update();
   }));
   send.addEventListener("click", (e) => {
