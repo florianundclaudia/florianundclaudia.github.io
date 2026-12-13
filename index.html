@@ -15,6 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFD8CB">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" as="image" href="img/seal.webp">
 <link rel="preload" as="image" href="img/relief-top.webp">
 <link rel="preload" as="image" href="img/relief-bottom.webp">
@@ -455,6 +456,128 @@ dialog#lightbox img { max-width: 94vw; max-height: 86vh; width: auto; height: au
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+
+/* ---------- Feinschliff: Navigation, Abstände, Fotos, Desktop ---------- */
+body { font-variant-numeric: oldstyle-nums proportional-nums; }
+.addr, .date, .countdown b, .timeline time { font-variant-numeric: lining-nums tabular-nums; }
+main:focus { outline: none; }
+section { padding-block: 3rem 0; scroll-margin-top: 4.75rem; }
+main > section:not(.greeting)::before {
+  content: ""; display: block; width: 8rem; height: 9px; margin: 0 auto 2.5rem;
+  background:
+    linear-gradient(var(--rule), var(--rule)) 0 50% / 3.1rem 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) 100% 50% / 3.1rem 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%238C1C22'/%3E%3C/svg%3E") 50% 50% / 7px 7px no-repeat;
+}
+.sh { margin-bottom: 2rem; }
+.names { display: grid; justify-items: center; font-size: clamp(3.3rem, 15.5vw, 5rem); line-height: .98; }
+.names .amp { font: italic 400 .42em/1 var(--f-display); color: var(--wax); margin: .14em 0 .04em; }
+.date { margin-top: .35rem; }
+.lede { max-width: 33ch; }
+
+.topnav {
+  position: fixed; z-index: 35; left: 50%; top: max(10px, env(safe-area-inset-top, 0px));
+  display: flex; align-items: center; gap: .15rem; max-width: calc(100vw - 20px);
+  padding: .3rem .35rem .3rem .85rem;
+  border: 1px solid var(--rule); border-radius: 999px;
+  background: rgba(251, 248, 243, .9);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 8px 26px rgba(60, 40, 30, .14);
+  transform: translate(-50%, calc(-100% - 24px)); opacity: 0; visibility: hidden;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .35s, visibility 0s .5s;
+}
+.topnav.is-shown { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .35s, visibility 0s; }
+.is-locked .topnav { visibility: hidden; }
+.topnav a { text-decoration: none; }
+.topnav__mono { padding: .1rem .6rem .1rem 0; margin-right: .1rem; border-right: 1px solid var(--rule); font: 400 1.35rem/1 var(--f-script); color: var(--ink); white-space: nowrap; }
+.topnav__mono span { color: var(--wax); font-size: .8em; }
+.topnav__links { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.topnav__links::-webkit-scrollbar { display: none; }
+.topnav__links a, .topnav__lang {
+  padding: .58rem .62rem; border-radius: 999px; white-space: nowrap;
+  font: 500 .66rem/1 var(--f-display); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft);
+  transition: color .2s, background-color .2s;
+}
+.topnav__links a:hover { color: var(--wax); }
+.topnav__links a.is-active { color: var(--wax); background: rgba(140, 28, 34, .07); }
+.topnav__lang { margin-left: .15rem; border: 1px solid var(--rule); color: var(--ink); }
+.topnav__lang:hover { background: var(--ink); color: var(--card); }
+@media (max-width: 480px) {
+  .topnav__mono { display: none; }
+  .topnav { padding-left: .35rem; }
+}
+@media (max-width: 360px) { .topnav__links a, .topnav__lang { padding-inline: .45rem; letter-spacing: .12em; } }
+
+.reveal { opacity: 0; translate: 0 22px; transition: opacity .9s ease, translate 1s cubic-bezier(.2, .7, .2, 1); }
+.reveal.is-in { opacity: 1; translate: 0 0; }
+
+.ph, .polaroid { transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s; }
+.ph img { transition: filter .35s; }
+@media (hover: hover) {
+  .ph:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(60, 40, 30, .12), 0 16px 34px rgba(60, 40, 30, .16); }
+  .ph:hover img { filter: brightness(1.04) saturate(1.05); }
+  .polaroid:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 2px 4px rgba(60, 40, 30, .14), 0 18px 40px rgba(60, 40, 30, .2); }
+}
+
+.lb { margin: 0; display: grid; justify-items: center; gap: .9rem; cursor: default; }
+dialog#lightbox .lb img { max-width: min(92vw, 1400px); max-height: 76vh; }
+.lb figcaption { max-width: 40ch; padding-inline: 1rem; text-align: center; font: italic 400 1.05rem/1.4 var(--f-body); color: rgba(251, 248, 243, .86); }
+.lb__btn {
+  position: fixed; display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
+  border: 1px solid rgba(251, 248, 243, .35); border-radius: 50%;
+  background: rgba(30, 22, 18, .4); color: #FBF8F3; cursor: pointer; transition: background-color .2s;
+}
+.lb__btn:hover { background: rgba(251, 248, 243, .18); }
+.lb__btn svg { width: 20px; height: 20px; }
+.lb__close { top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); }
+.lb__prev, .lb__next { top: 50%; margin-top: -23px; }
+.lb__prev { left: max(14px, env(safe-area-inset-left, 0px)); }
+.lb__next { right: max(14px, env(safe-area-inset-right, 0px)); }
+.lb__count { position: fixed; left: 0; right: 0; top: max(30px, calc(env(safe-area-inset-top, 0px) + 16px)); margin: 0; text-align: center; pointer-events: none; font: 500 .7rem/1 var(--f-display); letter-spacing: .28em; color: rgba(251, 248, 243, .7); }
+#lightbox.is-single .lb__prev, #lightbox.is-single .lb__next, #lightbox.is-single .lb__count { display: none; }
+@media (max-width: 600px) {
+  .lb__prev, .lb__next { top: auto; bottom: max(20px, env(safe-area-inset-bottom, 0px)); margin: 0; }
+  .lb__prev { left: calc(50% - 60px); }
+  .lb__next { right: calc(50% - 60px); }
+  dialog#lightbox .lb img { max-height: 68vh; }
+}
+
+.lang-switch { margin: .6rem 0 0; font: 500 .68rem/1 var(--f-display); letter-spacing: .24em; text-transform: uppercase; }
+.lang-switch a { color: var(--ink-soft); text-decoration: none; padding-bottom: .3rem; border-bottom: 1px solid var(--rule); }
+.lang-switch a:hover { color: var(--wax); border-color: currentColor; }
+
+/* Ab Tablet-Breite: die Einladung liegt als Karte auf dem Umschlagpapier */
+@media (min-width: 860px) {
+  body { background: var(--tex) 0 0 / 192px repeat, linear-gradient(180deg, #EBD4C6, #E3C5B4); background-color: #E8CDBE; }
+  main {
+    position: relative; max-width: 47rem; margin: 5.5rem auto 6rem;
+    padding: 4.5rem clamp(3rem, 7vw, 5.5rem);
+    background: var(--noise), var(--paper);
+    box-shadow: 0 1px 2px rgba(90, 54, 40, .14), 0 34px 90px rgba(90, 54, 40, .26);
+  }
+  main::before { content: ""; position: absolute; inset: 16px; border: 1px solid rgba(140, 28, 34, .2); pointer-events: none; }
+  .hero { padding-top: 1.5rem; }
+  .arch { width: 22rem; }
+  .names { font-size: 5.4rem; }
+  .lede { max-width: 36ch; font-size: 1.3rem; }
+  .strip { display: block; columns: 3; column-gap: 1.3rem; overflow: visible; margin-inline: 0; padding: .6rem .3rem 0; }
+  .polaroid { display: block; width: 100%; margin: 0 0 1.3rem; padding: 7px 7px 24px; break-inside: avoid; }
+  .polaroid img { width: 100%; height: auto; max-width: 100%; }
+  .swipe { display: none; }
+  .venue, .venue__grid { gap: 12px; }
+  .card { padding: 2rem 2.4rem; }
+  .music { right: 24px; bottom: 24px; }
+}
+@media (min-width: 1240px) {
+  body::before, body::after {
+    content: ""; position: fixed; z-index: 0; top: 18vh; height: 64vh; aspect-ratio: 260 / 1100;
+    background: url("img/relief-vine.webp") center / contain no-repeat; opacity: .8; pointer-events: none;
+  }
+  body::before { left: calc(50% - 23.5rem - 11rem); }
+  body::after { right: calc(50% - 23.5rem - 11rem); background-image: url("img/relief-vine-r.webp"); }
+  main { z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; translate: none; } }
 </style>
 </head>
 <body>
@@ -516,6 +639,16 @@ dialog#lightbox img { max-width: 94vw; max-height: 86vh; width: auto; height: au
   <svg class="off" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute"><path d="M4 20 20 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
 </button>
 <audio id="music" src="musik.mp3" preload="auto" loop playsinline></audio>
+<nav class="topnav" id="topnav" aria-label="Abschnitte">
+  <a class="topnav__mono" href="#top" data-target="top" aria-label="Nach oben">C<span>&amp;</span>F</a>
+  <div class="topnav__links">
+    <a href="#ablauf" data-target="ablauf">Ablauf</a>
+    <a href="#ort" data-target="ort">Ort</a>
+    <a href="#momente" data-target="momente">Momente</a>
+    <a href="#zusage" data-target="zusage">Zusage</a>
+  </div>
+  <a class="topnav__lang" href="sk/" hreflang="sk" lang="sk" title="Slovenská verzia">SK</a>
+</nav>
 
 <main id="top" tabindex="-1">
   <header class="hero">
@@ -524,7 +657,7 @@ dialog#lightbox img { max-width: 94vw; max-height: 86vh; width: auto; height: au
       <img src="img/hero.jpg" width="900" height="1200" alt="Claudia und Florian am schwarzen Strand von Santorini">
       <img class="mini-seal" src="img/seal-small.webp" width="320" height="320" alt="">
     </figure>
-    <h1 class="names">Claudia <span class="amp">&amp;</span> Florian</h1>
+    <h1 class="names"><span>Claudia</span><span class="amp">&amp;</span><span>Florian</span></h1>
     <p class="date" aria-label="26. Juni 2027"><span>26</span><i>·</i><span>06</span><i>·</i><span>2027</span></p>
     <p class="place">Karolinenhof · Hainburg an der Donau</p>
   </header>
@@ -659,10 +792,17 @@ dialog#lightbox img { max-width: 94vw; max-height: 86vh; width: auto; height: au
     <p class="script">Wir freuen uns auf euch!</p>
     <p class="label">Claudia &amp; Florian · 26. Juni 2027</p>
     <button class="replay" type="button" id="replay">Umschlag noch einmal öffnen</button>
+    <p class="lang-switch"><a href="sk/" hreflang="sk" lang="sk">Slovenská verzia</a></p>
   </footer>
 </main>
 
-<dialog id="lightbox" aria-label="Foto in groß"><img id="lightbox-img" alt=""></dialog>
+<dialog id="lightbox" aria-label="Foto in groß">
+  <button class="lb__btn lb__close" id="lb-close" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <figure class="lb"><img id="lightbox-img" alt=""><figcaption id="lightbox-cap"></figcaption></figure>
+  <p class="lb__count" id="lb-count" aria-live="polite"></p>
+  <button class="lb__btn lb__prev" id="lb-prev" type="button" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="lb__btn lb__next" id="lb-next" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</dialog>
 
 <script>
 (() => {
@@ -847,15 +987,70 @@ dialog#lightbox img { max-width: 94vw; max-height: 86vh; width: auto; height: au
   });
   update();
 
-  // Fotos groß ansehen
-  const lb = $("#lightbox"), lbImg = $("#lightbox-img");
+  // Fotos groß ansehen: blättern mit Pfeilen, Tastatur oder Wischen
+  const lb = $("#lightbox"), lbImg = $("#lightbox-img"), lbCap = $("#lightbox-cap"), lbCount = $("#lb-count");
   if (CONFIG.spotify) $("#spotify-link").href = CONFIG.spotify;
-  document.querySelectorAll("[data-full]").forEach((b) => b.addEventListener("click", () => {
+  let group = [], idx = 0;
+  function showPhoto(i) {
+    idx = (i + group.length) % group.length;
+    const b = group[idx], alt = b.querySelector("img").alt;
     lbImg.src = b.dataset.full;
-    lbImg.alt = b.querySelector("img").alt;
+    lbImg.alt = alt;
+    lbCap.textContent = alt;
+    lbCount.textContent = (idx + 1) + " / " + group.length;
+    lb.classList.toggle("is-single", group.length < 2);
+  }
+  function closePhoto() { if (lb.close) lb.close(); else lb.removeAttribute("open"); }
+  document.querySelectorAll("[data-full]").forEach((b) => b.addEventListener("click", () => {
+    group = [...b.closest("section").querySelectorAll("[data-full]")];
+    showPhoto(group.indexOf(b));
     if (typeof lb.showModal === "function") lb.showModal(); else lb.setAttribute("open", "");
   }));
-  lb.addEventListener("click", () => { if (lb.close) lb.close(); else lb.removeAttribute("open"); });
+  $("#lb-close").addEventListener("click", closePhoto);
+  $("#lb-prev").addEventListener("click", () => showPhoto(idx - 1));
+  $("#lb-next").addEventListener("click", () => showPhoto(idx + 1));
+  lb.addEventListener("click", (e) => { if (e.target === lb || e.target.classList.contains("lb")) closePhoto(); });
+  lb.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); showPhoto(idx - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); showPhoto(idx + 1); }
+  });
+  let touchX = null;
+  lb.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 45 && group.length > 1) showPhoto(idx + (dx < 0 ? 1 : -1));
+  });
+
+  // Navigation: erscheint nach dem Titelbild und zeigt, wo man gerade ist
+  const nav = $("#topnav"), hero = $(".hero");
+  const navLinks = [...nav.querySelectorAll(".topnav__links a")];
+  function navState() { nav.classList.toggle("is-shown", hero.getBoundingClientRect().bottom < 60); }
+  window.addEventListener("scroll", navState, { passive: true });
+  navState();
+  nav.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-target]");
+    const t = a && document.getElementById(a.dataset.target);
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+  if ("IntersectionObserver" in window) {
+    const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.target === en.target.id));
+    }), { rootMargin: "-40% 0px -55% 0px" });
+    navLinks.forEach((a) => { const s = document.getElementById(a.dataset.target); if (s) spy.observe(s); });
+
+    // Abschnitte beim Scrollen sanft einblenden
+    if (!reduce) {
+      const els = document.querySelectorAll("main > section > *, .end > *");
+      const rev = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add("is-in"); rev.unobserve(en.target); }
+      }), { rootMargin: "0px 0px -6% 0px" });
+      els.forEach((el) => { el.classList.add("reveal"); rev.observe(el); });
+    }
+  }
 })();
 </script>
 </body>
