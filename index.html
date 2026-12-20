@@ -713,6 +713,8 @@ html:not(.js) .scratch__foil { display: none; }
 @keyframes flake { to { opacity: 0; transform: translate(var(--dx), 54px) rotate(var(--r)); } }
 .sc-spark { position: absolute; z-index: 6; width: var(--s, 16px); aspect-ratio: 1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C13 8.5 15.5 11 24 12 15.5 13 13 15.5 12 24 11 15.5 8.5 13 0 12 8.5 11 11 8.5 12 0Z' fill='%23FFF7E2'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(255, 214, 140, .95)) drop-shadow(0 0 10px rgba(255, 200, 120, .6)); animation: twinkle 1.1s ease-in-out both; }
 
+.doves { position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(70, 45, 35, .2)); }
+
 /* Dresscode */
 .dc { max-width: 26rem; margin: 0 auto; }
 .dc__lede { max-width: 30ch; margin: -.9rem auto 1.2rem; font-style: italic; color: var(--ink-soft); }
@@ -1610,6 +1612,15 @@ html:not(.js) .scratch__foil { display: none; }
     document.querySelectorAll("svg use[href^='#']").forEach((u) => u.setAttribute("href", here + u.getAttribute("href")));
     root.style.setProperty("--dc-glow", 'url("' + here + '#dc-glow")');
   }
+  // Weiße 3D-Tauben (Three.js, wird erst nach dem Öffnen des Umschlags geladen)
+  let doveLib = null;
+  const loadDoves = () => doveLib || (doveLib = import("./js/tauben.min.js").catch(() => { doveLib = null; return null; }));
+  function doves(el) {
+    if (reduce) return;
+    loadDoves().then((m) => { if (m) m.fly(el); });
+  }
+  intro.addEventListener("click", () => setTimeout(loadDoves, 2500), { once: true });
+
   function burst(host, n, spread) {
     if (reduce) return;
     for (let i = 0; i < n; i++) {
@@ -1640,7 +1651,7 @@ html:not(.js) .scratch__foil { display: none; }
       std.classList.toggle("is-open", open);
       tassel.setAttribute("aria-expanded", open ? "true" : "false");
       tassel.setAttribute("aria-label", open ? tassel.dataset.close : tassel.dataset.open);
-      if (open) { paper.style.height = "auto"; burst(inner, 7, 34); }
+      if (open) { paper.style.height = "auto"; burst(inner, 7, 34); doves(std.querySelector(".std__scroll")); }
     }
     function go(target) {
       cancelAnimationFrame(raf);
@@ -1784,6 +1795,7 @@ html:not(.js) .scratch__foil { display: none; }
       box.classList.add("is-revealed");
       try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
       burst(frame, 12, 50);
+      doves(frame);
     }
     cv.addEventListener("pointerdown", (e) => {
       if (done || e.button > 0) return;
