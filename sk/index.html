@@ -784,6 +784,8 @@ html:not(.js) .scratch__foil { display: none; }
 .tz__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .tz__acts .btn { min-height: 2.55rem; padding: .5rem 1.05rem; font-size: .66rem; letter-spacing: .1em; }
 .tz__x { margin-top: .35rem; padding: .3rem .6rem; border: 0; background: none; color: var(--ink-soft); font: 500 .58rem/1 var(--f-display); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+.tz__mod { position: absolute; top: -.6rem; right: .85rem; z-index: 3; display: inline-flex; align-items: center; gap: .32rem; padding: .36rem .7rem .34rem .55rem; border-radius: 999px; background: linear-gradient(180deg, #A0262D, var(--wax-deep)); color: #FBF1E3; font: 600 .54rem/1 var(--f-display); letter-spacing: .18em; text-transform: uppercase; box-shadow: 0 0 0 1px rgba(233, 190, 110, .55) inset, 0 5px 12px rgba(90, 14, 19, .28); transform: rotate(3deg); pointer-events: none; }
+.tz__mod svg { width: .82rem; height: .82rem; flex: none; color: var(--gold); }
 .tz__small { max-width: 34ch; margin: 1.5rem auto 0; font-size: .8rem; font-style: italic; color: var(--ink-soft); }
 @media (min-width: 600px) {
   .tz { max-width: 31rem; gap: 1.4rem; }
@@ -1099,7 +1101,7 @@ html:not(.js) .scratch__foil { display: none; }
 
   <section id="trauzeugen">
     <header class="sh"><p class="label">Pre otázky a núdzové situácie</p><h2>Naši svedkovia</h2></header>
-    <p class="tz__lede">Vo veľký deň budeme, žiaľ, zaneprázdnení sobášom. Máte otázku, plánujete prekvapenie alebo sa niečo stalo? Napíšte alebo zavolajte, prosím, našim svedkom.</p>
+    <p class="tz__lede">Vo veľký deň budeme, žiaľ, zaneprázdnení sobášom. Máte otázku, plánujete prekvapenie alebo sa niečo stalo? Napíšte alebo zavolajte, prosím, našim svedkom. Kathrin a Fabian nás navyše ako moderátori prevedú celým večerom. Ak plánujete príhovor alebo prekvapenie, ozvite sa najlepšie im dvom.</p>
     <div class="gz" aria-hidden="true"><p class="gz__t">Svadobné noviny</p><p class="gz__s">Vydanie z 26. júna 2027 · Dnes: svedkovia v portréte</p></div>
     <p class="tz__hint">Ťuknite na fotku a zobrazí sa číslo</p>
     <ul class="tz" id="tz" role="list">
@@ -1125,6 +1127,7 @@ html:not(.js) .scratch__foil { display: none; }
               </span>
               <button class="tz__x" type="button">Späť</button>
             </div>
+            <span class="tz__mod"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></g></svg>Moderátorka</span>
           </div>
         </li>
         <li class="tz__card" data-n="MDY2MTMwNCAwNzYgMzQr">
@@ -1149,6 +1152,7 @@ html:not(.js) .scratch__foil { display: none; }
               </span>
               <button class="tz__x" type="button">Späť</button>
             </div>
+            <span class="tz__mod"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></g></svg>Moderátor</span>
           </div>
         </li>
         <li class="tz__card" data-n="NTA1NzE3NCAwNjYgMzQr">
