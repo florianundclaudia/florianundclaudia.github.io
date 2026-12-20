@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--pages-only-->
 <meta name="description" content="Samstag, 26. Juni 2027 · Karolinenhof, Hainburg an der Donau. Tippe auf das Siegel, um die Einladung zu öffnen.">
@@ -749,6 +750,74 @@ html:not(.js) .scratch__foil { display: none; }
   .scratch { width: 17.5rem; }
   .dc { max-width: 30rem; }
 }
+
+/* ===== Trauzeugen ===== */
+.tz__lede { max-width: 33ch; margin: -.9rem auto 1.3rem; font-style: italic; color: var(--ink-soft); }
+.gz { max-width: 24rem; margin: 0 auto .9rem; padding: .6rem 0 .5rem; border-block: 3px double rgba(42, 32, 28, .45); }
+.gz__t { font: 600 1rem/1.1 var(--f-display); letter-spacing: .26em; text-transform: uppercase; color: var(--ink); }
+.gz__s { margin-top: .3rem; font-size: .82rem; font-style: italic; line-height: 1.3; color: var(--ink-soft); }
+.tz__hint { margin-bottom: 1.3rem; font: 500 .62rem/1.4 var(--f-display); letter-spacing: .18em; text-transform: uppercase; color: var(--wax); }
+.tz { display: grid; gap: 1.15rem; max-width: 26rem; margin: 0 auto; padding: 0; list-style: none; }
+.tz__card { position: relative; perspective: 1200px; transform: rotate(var(--tilt, -.7deg)); }
+.tz__card:nth-child(2) { --tilt: .8deg; }
+.tz__card:nth-child(3) { --tilt: -.35deg; }
+.tz__inner { position: relative; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.2, .7, .2, 1); }
+.tz__card.is-flipped .tz__inner { transform: rotateY(180deg); }
+.tz__face { position: relative; margin: 0; background: var(--noise), var(--card); border: 1px solid var(--rule); box-shadow: 0 12px 30px rgba(60, 40, 30, .1); -webkit-backface-visibility: hidden; backface-visibility: hidden; color: var(--ink); font: inherit; }
+.tz__face::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(184, 137, 62, .35); pointer-events: none; }
+.tz__front { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 1rem; align-items: center; width: 100%; padding: 1.05rem 1.05rem 1.1rem; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; visibility: visible; transition: visibility 0s 0s; }
+.tz__card.is-flipped .tz__front { visibility: hidden; transition: visibility 0s .42s; }
+.tz__photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 50%; background: #EFE5D9; box-shadow: 0 0 0 2px #C9A15B, 0 0 0 5px #FBF8F3, 0 0 0 6px rgba(184, 137, 62, .5), 0 8px 18px rgba(60, 40, 30, .22); -webkit-mask-image: -webkit-radial-gradient(white, black); }
+.tz__photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.1) saturate(.94); transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.tz__front:hover .tz__photo img { transform: scale(1.05); }
+.tz__txt { display: block; min-width: 0; }
+.tz__role { display: block; font: 500 .56rem/1.35 var(--f-display); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+.tz__name { display: block; margin: .05rem 0 .1rem; font: 400 2.05rem/1.05 var(--f-script); color: var(--wax); }
+.tz__title { display: block; font: italic 600 .95rem/1.2 var(--f-display); }
+.tz__gossip { display: block; margin-top: .35rem; font-size: .86rem; font-style: italic; line-height: 1.35; color: var(--ink-soft); }
+.tz__tap { display: inline-flex; align-items: center; gap: .45rem; margin-top: .6rem; font: 600 .56rem/1 var(--f-display); letter-spacing: .18em; text-transform: uppercase; color: var(--wax); }
+.tz__tap::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: var(--wax); animation: tzPing 2.6s ease-out infinite; }
+@keyframes tzPing { 0% { box-shadow: 0 0 0 0 rgba(140, 28, 34, .45); } 70%, 100% { box-shadow: 0 0 0 .5rem rgba(140, 28, 34, 0); } }
+.tz__back { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .9rem 1rem; text-align: center; transform: rotateY(180deg); visibility: hidden; transition: visibility 0s .42s; }
+.tz__card.is-flipped .tz__back { visibility: visible; transition: visibility 0s 0s; }
+.tz__back .tz__name { font-size: 1.7rem; margin: 0; }
+.tz__num { display: block; margin: .1rem 0 .45rem; font: 500 1.3rem/1.1 var(--f-display); letter-spacing: .04em; font-variant-numeric: lining-nums; color: var(--ink); }
+.tz__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.tz__acts .btn { min-height: 2.55rem; padding: .5rem 1.05rem; font-size: .66rem; letter-spacing: .1em; }
+.tz__x { margin-top: .35rem; padding: .3rem .6rem; border: 0; background: none; color: var(--ink-soft); font: 500 .58rem/1 var(--f-display); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+.tz__small { max-width: 34ch; margin: 1.5rem auto 0; font-size: .8rem; font-style: italic; color: var(--ink-soft); }
+@media (min-width: 600px) {
+  .tz { max-width: 31rem; gap: 1.4rem; }
+  .tz__front { grid-template-columns: 7.6rem minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem 1.35rem 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tz__inner { transition: none; } .tz__tap::before { animation: none; } }
+
+/* ===== Kleines Haus bei den Geschenken ===== */
+.hs { position: relative; max-width: 16.5rem; margin: 1.1rem 0 0; color: #B8893E; }
+.hs__btn { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hs__art { display: block; width: 100%; height: auto; overflow: visible; }
+.hs__thin { stroke-width: 1; }
+.hs__fill { fill: #FBF8F3; stroke: none; }
+.hs__cable { stroke-width: 1; }
+.hs__glow { fill: #F4D58C; stroke: none; opacity: .85; transition: opacity .9s ease; }
+.hs__heart { fill: var(--wax); stroke: none; transform-box: fill-box; transform-origin: 50% 50%; }
+.hs__sign { font: 400 11px var(--f-script); fill: var(--wax); }
+.hs__smoke { fill: currentColor; stroke: none; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.hs.is-lit .hs__smoke { animation: hsSmoke 3.6s ease-out infinite; animation-delay: var(--d); }
+.hs.is-lit .hs__heart { animation: hsBeat 2.6s ease-in-out 1s infinite; }
+.hs.js .hs__d { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.15s cubic-bezier(.45, .1, .25, 1) var(--d, 0s); }
+.hs.js.is-drawn .hs__d { stroke-dashoffset: 0; }
+.hs.js .hs__glow, .hs.js .hs__heart, .hs.js .hs__sign, .hs.js .hs__fill, .hs.js .hs__cable, .hs.js .hs__hook { opacity: 0; transition: opacity .8s ease; }
+.hs.js.is-drawn .hs__sign { opacity: 1; transition-delay: 1s; }
+.hs.js.is-drawn .hs__fill, .hs.js.is-drawn .hs__cable, .hs.js.is-drawn .hs__hook { opacity: 1; transition-delay: .7s; }
+.hs.js.is-lit .hs__glow { opacity: .85; }
+.hs.js.is-lit .hs__heart { opacity: 1; transition-delay: .3s; }
+.hs figcaption { margin-top: .35rem; font-size: .9rem; font-style: italic; color: var(--ink-soft); }
+.hs__love { position: absolute; left: 59.6%; top: 33%; color: var(--wax); font-size: 15px; font-style: normal; line-height: 1; pointer-events: none; animation: hsLove 1.7s ease-out forwards; }
+@keyframes hsSmoke { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: .35; } 100% { opacity: 0; transform: translate(7px, -24px) scale(1.9); } }
+@keyframes hsBeat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.25); } 24% { transform: scale(1); } 36% { transform: scale(1.18); } 50% { transform: scale(1); } }
+@keyframes hsLove { 0% { opacity: 0; transform: translate(-50%, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), -52px) scale(1.15) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .hs.is-lit .hs__smoke, .hs.is-lit .hs__heart { animation: none; } }
 </style>
 </head>
 <body>
@@ -977,6 +1046,43 @@ html:not(.js) .scratch__foil { display: none; }
         <div>
           <h3>Geschenke</h3>
           <p>Das schönste Geschenk ist, dass ihr diesen Tag mit uns feiert. Wenn ihr uns darüber hinaus eine Freude machen möchtet: Wir bauen gerade unser Haus und freuen uns sehr über eine kleine finanzielle Unterstützung für unser neues Zuhause.</p>
+          <figure class="hs" id="haus">
+            <button class="hs__btn" type="button" aria-label="Gezeichnetes kleines Haus. Ein Kran setzt das Dach auf. Antippen schickt Herzen aus dem Kamin.">
+              <svg class="hs__art" viewBox="0 0 260 172" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="hs__d" style="--d:0s" pathLength="1" d="M12 160H248"/>
+                  <path class="hs__d" style="--d:.1s" pathLength="1" d="M214 160V16M226 160V16"/>
+                  <path class="hs__d hs__thin" style="--d:.3s" pathLength="1" d="M214 152L226 140L214 128L226 116L214 104L226 92L214 80L226 68L214 56L226 44L214 32L226 20"/>
+                  <path class="hs__d" style="--d:.45s" pathLength="1" d="M98 16H248"/>
+                  <path class="hs__d hs__thin" style="--d:.6s" pathLength="1" d="M220 16V4L102 16M220 4L246 16"/>
+                  <path class="hs__d" style="--d:.7s" pathLength="1" d="M233 16v9h12v-9"/>
+                  <path class="hs__d" style="--d:.75s" pathLength="1" d="M124 16v4h8v-4"/>
+                  <line class="hs__cable" x1="128" y1="20" x2="128" y2="22"/>
+                  <path class="hs__hook" d="M128 50V55.6a2.4 2.4 0 1 1-2.4-2.4" transform="translate(0 -28)"/>
+                  <path class="hs__d" style="--d:.2s" pathLength="1" d="M40 160V139M24 125h32v14H24z"/>
+                  <path class="hs__d" style="--d:.25s" pathLength="1" d="M80 160V98H176V160"/>
+                  <rect class="hs__glow" x="90.8" y="110.8" width="18.4" height="16.4"/>
+                  <rect class="hs__glow" x="146.8" y="110.8" width="18.4" height="16.4"/>
+                  <path class="hs__d" style="--d:.55s" pathLength="1" d="M90 110h20v18H90zM100 110v18M90 119h20"/>
+                  <path class="hs__d" style="--d:.65s" pathLength="1" d="M146 110h20v18h-20zM156 110v18M146 119h20"/>
+                  <path class="hs__d" style="--d:.5s" pathLength="1" d="M117 160V134a11 11 0 0 1 22 0V160"/>
+                  <path class="hs__d" style="--d:1s" pathLength="1" d="M134.5 147.5h.01" stroke-width="2.6"/>
+                  <g class="hs__roof" transform="translate(0 -28)">
+                    <path class="hs__fill" d="M150 73.1V62H160V80.5zM70 100L128 58L186 100Z"/>
+                    <path class="hs__d" style="--d:.8s" pathLength="1" d="M150 73.1V62H160V80.5M148 62H162"/>
+                    <path class="hs__d" style="--d:.7s" pathLength="1" d="M68 101L128 57L188 101"/>
+                    <path class="hs__d" style="--d:.95s" pathLength="1" d="M121 84a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/>
+                    <path class="hs__heart" d="M128 88.2c-2.6-1.9-4.2-3.2-4.2-5a2.1 2.1 0 0 1 4.2-.6a2.1 2.1 0 0 1 4.2.6c0 1.8-1.6 3.1-4.2 5z"/>
+                  </g>
+                  <circle class="hs__smoke" style="--d:0s" cx="155" cy="56" r="3"/>
+                  <circle class="hs__smoke" style="--d:1.2s" cx="155" cy="56" r="3"/>
+                  <circle class="hs__smoke" style="--d:2.4s" cx="155" cy="56" r="3"/>
+                </g>
+                <text class="hs__sign" x="40" y="135.5" text-anchor="middle">C&amp;F</text>
+              </svg>
+            </button>
+            <figcaption>Unser Zuhause entsteht, Stein für Stein.</figcaption>
+          </figure>
         </div>
       </li>
     </ul>
@@ -990,6 +1096,88 @@ html:not(.js) .scratch__foil { display: none; }
       <div class="dc__tabs"><button class="dc__tab" type="button" data-who="m" aria-pressed="false" aria-controls="dc-card">Herren</button><button class="dc__tab" type="button" data-who="w" aria-pressed="false" aria-controls="dc-card">Damen</button><button class="dc__tab" type="button" data-who="k" aria-pressed="false" aria-controls="dc-card">Kinder</button></div>
       <div class="dc__card" id="dc-card" aria-live="polite"><p class="dc__hint">Tippt auf eine Person, dann seht ihr unsere Empfehlung.</p><div class="dc__info" data-who="m" hidden><p class="label">Für die Herren</p><h3>Der Anzug</h3><p>Wir empfehlen einen Anzug, gerne mit Krawatte oder Fliege.</p></div><div class="dc__info" data-who="w" hidden><p class="label">Für die Damen</p><h3>Ein schönes Kleid</h3><p>Ein schönes Kleid, lang oder knielang, ein elegantes Cocktailkleid oder ein schicker Jumpsuit: eben das, was man klassisch zu einer Hochzeit trägt. Weiß bleibt traditionell der Braut vorbehalten.</p></div><div class="dc__info" data-who="k" hidden><p class="label">Für die Kleinen</p><h3>Was sie wollen</h3><p>Kinder dürfen anziehen, was sie wollen, sie sind ja Kinder! Wenn sie fesch angezogen sind, freuen wir uns natürlich, schon wegen der Fotos.</p></div></div>
     </div>
+  </section>
+
+  <section id="trauzeugen">
+    <header class="sh"><p class="label">Für Fragen & Notfälle</p><h2>Unsere Trauzeugen</h2></header>
+    <p class="tz__lede">Am großen Tag sind wir leider mit Heiraten beschäftigt. Habt ihr eine Frage, plant ihr eine Überraschung oder gibt es einen Notfall? Dann schreibt oder ruft bitte unsere Trauzeugen an.</p>
+    <div class="gz" aria-hidden="true"><p class="gz__t">Die Hochzeitsgazette</p><p class="gz__s">Ausgabe vom 26. Juni 2027 · Heute: Die Trauzeugen im Porträt</p></div>
+    <p class="tz__hint">Tippt auf ein Foto, dann erscheint die Nummer</p>
+    <ul class="tz" id="tz" role="list">
+        <li class="tz__card" data-n="NTA1NzE3NCAwNjYgMzQr">
+          <div class="tz__inner">
+            <button class="tz__face tz__front" type="button" aria-expanded="false" aria-controls="tz-b1">
+              <span class="tz__photo"><img src="img/trauzeuge-christian.jpg" width="480" height="600" loading="lazy" alt="Christian mit einem Fasan und einem Porzellanfuchs im Arm auf einer Luftmatratze"></span>
+              <span class="tz__txt">
+                <span class="tz__role">Trauzeuge des Bräutigams</span>
+                <span class="tz__name">Christian</span>
+                <span class="tz__title">Der Fasanenflüsterer</span>
+                <span class="tz__gossip">Man munkelt, er sei zuletzt mit einem Fasan und einem Porzellanfuchs im Arm gesichtet worden. Für euch ist er trotzdem hellwach.</span>
+                <span class="tz__tap">Nummer zeigen</span>
+              </span>
+            </button>
+            <div class="tz__face tz__back" id="tz-b1">
+              <span class="tz__role">Trauzeuge des Bräutigams</span>
+              <span class="tz__name">Christian</span>
+              <span class="tz__num" aria-live="polite"></span>
+              <span class="tz__acts">
+                <a class="btn tz__call" href="#">Anrufen</a>
+                <a class="btn tz__wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+              </span>
+              <button class="tz__x" type="button">Zurück</button>
+            </div>
+          </div>
+        </li>
+        <li class="tz__card" data-n="MDY2MTMwNCAwNzYgMzQr">
+          <div class="tz__inner">
+            <button class="tz__face tz__front" type="button" aria-expanded="false" aria-controls="tz-b2">
+              <span class="tz__photo"><img src="img/trauzeuge-fabian.jpg" width="480" height="600" loading="lazy" alt="Fabian mit zwei vollen Getränketabletts"></span>
+              <span class="tz__txt">
+                <span class="tz__role">Trauzeuge des Bräutigams</span>
+                <span class="tz__name">Fabian</span>
+                <span class="tz__title">Der Getränkeminister</span>
+                <span class="tz__gossip">Trägt zwei volle Tabletts auf einmal und verschüttet keinen Tropfen. Wenn’s brennt, ist er schneller bei euch als die nächste Runde.</span>
+                <span class="tz__tap">Nummer zeigen</span>
+              </span>
+            </button>
+            <div class="tz__face tz__back" id="tz-b2">
+              <span class="tz__role">Trauzeuge des Bräutigams</span>
+              <span class="tz__name">Fabian</span>
+              <span class="tz__num" aria-live="polite"></span>
+              <span class="tz__acts">
+                <a class="btn tz__call" href="#">Anrufen</a>
+                <a class="btn tz__wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+              </span>
+              <button class="tz__x" type="button">Zurück</button>
+            </div>
+          </div>
+        </li>
+        <li class="tz__card" data-n="Mjc2NjcyOTEgOTk2IDM0Kw==">
+          <div class="tz__inner">
+            <button class="tz__face tz__front" type="button" aria-expanded="false" aria-controls="tz-b3">
+              <span class="tz__photo"><img src="img/trauzeuge-kathrin.jpg" width="480" height="600" loading="lazy" alt="Kathrin mit einer Flasche Gin und einem Burger"></span>
+              <span class="tz__txt">
+                <span class="tz__role">Trauzeugin der Braut</span>
+                <span class="tz__name">Kathrin</span>
+                <span class="tz__title">Die Gin-Botschafterin</span>
+                <span class="tz__gossip">Hat für jeden Notfall einen Plan B, und sicherheitshalber eine Flasche Gin. Ein Burger geht sich auch immer aus.</span>
+                <span class="tz__tap">Nummer zeigen</span>
+              </span>
+            </button>
+            <div class="tz__face tz__back" id="tz-b3">
+              <span class="tz__role">Trauzeugin der Braut</span>
+              <span class="tz__name">Kathrin</span>
+              <span class="tz__num" aria-live="polite"></span>
+              <span class="tz__acts">
+                <a class="btn tz__call" href="#">Anrufen</a>
+                <a class="btn tz__wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+              </span>
+              <button class="tz__x" type="button">Zurück</button>
+            </div>
+          </div>
+        </li>
+    </ul>
+    <p class="tz__small">Das Kleingedruckte: Für die Frage „Wann gibt’s endlich Essen?“ übernehmen die drei keine Haftung.</p>
   </section>
 
   <section id="momente">
@@ -1856,6 +2044,83 @@ html:not(.js) .scratch__foil { display: none; }
     dc.addEventListener("click", (e) => {
       const b = e.target.closest(".dc__tab, .dc__hit");
       if (b && dc.contains(b)) pick(b.dataset.who);
+    });
+  })();
+
+  // ===== Trauzeugen: Karte umdrehen, Nummer erscheint =====
+  (() => {
+    const box = $("#tz");
+    if (!box) return;
+    const dec = (s) => atob(s).split("").reverse().join("");
+    function flip(card, open) {
+      if (open && !card.dataset.ready) {
+        const n = dec(card.dataset.n), d = n.replace(/[^\d+]/g, "");
+        card.querySelector(".tz__num").textContent = n;
+        card.querySelector(".tz__call").href = "tel:" + d;
+        card.querySelector(".tz__wa").href = "https://wa.me/" + d.replace("+", "");
+        card.dataset.ready = "1";
+      }
+      card.classList.toggle("is-flipped", open);
+      const front = card.querySelector(".tz__front");
+      front.setAttribute("aria-expanded", String(open));
+      if (open) setTimeout(() => burst(card, 8, 30), 380);
+      else front.focus({ preventScroll: true });
+    }
+    box.addEventListener("click", (e) => {
+      const card = e.target.closest(".tz__card");
+      if (!card || e.target.closest("a")) return;
+      flip(card, !card.classList.contains("is-flipped"));
+    });
+  })();
+
+  // ===== Kleines Haus: baut sich auf, Kran setzt das Dach, Herzen aus dem Kamin =====
+  (() => {
+    const hs = $("#haus");
+    if (!hs) return;
+    const roof = hs.querySelector(".hs__roof"), cable = hs.querySelector(".hs__cable"), hook = hs.querySelector(".hs__hook");
+    const btn = hs.querySelector(".hs__btn");
+    const ease = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const LIFT = -28;
+    function pose(roofY, hookY) {
+      roof.setAttribute("transform", "translate(0 " + roofY.toFixed(2) + ")");
+      hook.setAttribute("transform", "translate(0 " + hookY.toFixed(2) + ")");
+      cable.setAttribute("y2", (50 + hookY).toFixed(2));
+    }
+    function done() { pose(0, -26); hs.classList.add("is-drawn", "is-lit"); }
+    if (reduce || !("IntersectionObserver" in window)) { done(); }
+    else {
+      hs.classList.add("js");
+      pose(LIFT, LIFT);
+      let t0 = 0;
+      const tick = (now) => {
+        const t = (now - t0) / 1000;
+        if (t < 0) return requestAnimationFrame(tick);
+        if (t < 1.7) { const y = LIFT * (1 - ease(t / 1.7)); pose(y, y); return requestAnimationFrame(tick); }
+        if (t < 2.6) { pose(0, -26 * ease((t - 1.7) / .9)); return requestAnimationFrame(tick); }
+        done();
+      };
+      const io = new IntersectionObserver((en) => {
+        if (!en[0].isIntersecting) return;
+        io.disconnect();
+        hs.classList.add("is-drawn");
+        t0 = performance.now() + 1700;
+        requestAnimationFrame(tick);
+      }, { threshold: .45 });
+      io.observe(hs);
+    }
+    btn.addEventListener("click", () => {
+      if (!hs.classList.contains("is-lit")) return;
+      for (let i = 0; i < 5; i++) {
+        const h = document.createElement("i");
+        h.className = "hs__love";
+        h.textContent = "\u2665";
+        h.style.setProperty("--x", (Math.random() * 40 - 14).toFixed(0) + "px");
+        h.style.setProperty("--r", (Math.random() * 40 - 20).toFixed(0) + "deg");
+        h.style.animationDelay = (i * 0.14).toFixed(2) + "s";
+        h.style.fontSize = (11 + Math.random() * 8).toFixed(0) + "px";
+        btn.appendChild(h);
+        h.addEventListener("animationend", () => h.remove());
+      }
     });
   })();
 })();
