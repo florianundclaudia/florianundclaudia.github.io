@@ -819,6 +819,33 @@ html:not(.js) .scratch__foil { display: none; }
 @keyframes hsBeat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.25); } 24% { transform: scale(1); } 36% { transform: scale(1.18); } 50% { transform: scale(1); } }
 @keyframes hsLove { 0% { opacity: 0; transform: translate(-50%, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), -52px) scale(1.15) rotate(var(--r)); } }
 @media (prefers-reduced-motion: reduce) { .hs.is-lit .hs__smoke, .hs.is-lit .hs__heart { animation: none; } }
+
+/* ===== Sitzplan-Button ===== */
+.spb__lede { max-width: 32ch; margin: -.9rem auto 1.4rem; font-style: italic; color: var(--ink-soft); }
+.spb { position: relative; display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; max-width: 26rem; margin: 0 auto; padding: 1rem 1rem 1rem 1.05rem; text-align: left; text-decoration: none; color: var(--ink); background: var(--noise), var(--card); border: 1px solid var(--rule); box-shadow: 0 16px 40px rgba(60, 40, 30, .12); transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s; -webkit-tap-highlight-color: transparent; }
+.spb::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(184, 137, 62, .4); pointer-events: none; }
+.spb::after { content: ""; position: absolute; top: -1px; left: 50%; width: 3.2rem; height: 3px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.spb:hover { transform: translateY(-3px); box-shadow: 0 22px 48px rgba(60, 40, 30, .16); }
+.spb:active { transform: scale(.985); }
+.spb__mini { display: block; width: 100%; height: auto; overflow: visible; }
+.m-floor { fill: #FBF8F3; }
+.m-wall { fill: none; stroke: #8E7F73; stroke-width: 2.2; stroke-linejoin: round; }
+.m-table { fill: #F4EADB; stroke: #C29A55; stroke-width: .9; stroke-linejoin: round; }
+.m-ch rect { fill: #D9C9B2; }
+.m-way { fill: none; stroke: var(--wax); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .1 4; animation: mWay 1.4s linear infinite; }
+.m-glow { fill: #F2B65C; opacity: .5; transform-box: fill-box; transform-origin: center; animation: mGlow 2s ease-in-out infinite; }
+.m-me { fill: var(--wax); }
+.m-arrow { fill: var(--wax); }
+.spb__txt { display: grid; gap: .1rem; min-width: 0; }
+.spb__kick { font: 500 .56rem/1.3 var(--f-display); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); }
+.spb__title { font: 400 1.85rem/1.05 var(--f-script); color: var(--wax); }
+.spb__sub { font-size: .9rem; font-style: italic; color: var(--ink-soft); }
+.spb__go { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: linear-gradient(180deg, #A0262D, var(--wax-deep)); color: #FBF1E3; box-shadow: 0 0 0 1px rgba(233, 190, 110, .55) inset, 0 6px 14px rgba(90, 14, 19, .25); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.spb__go svg { width: 1.15rem; height: 1.15rem; }
+.spb:hover .spb__go { transform: translateX(3px); }
+@keyframes mWay { to { stroke-dashoffset: -4.1; } }
+@keyframes mGlow { 0%, 100% { transform: scale(.8); opacity: .35; } 50% { transform: scale(1.25); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .m-way, .m-glow { animation: none; } }
 </style>
 </head>
 <body>
@@ -1199,15 +1226,23 @@ html:not(.js) .scratch__foil { display: none; }
     <p class="swipe" aria-hidden="true">← Posuňte →</p>
   </section>
 
-  <section id="lied">
-    <header class="sh"><p class="label">Naša pieseň</p><h2>Spring 1</h2></header>
-    <div class="song">
-      <p class="song__meta">Max Richter podľa Vivaldiho, zo seriálu Bridgerton</p>
-      <div class="actions" style="margin-top:.6rem">
-        <a class="btn btn--spotify" id="spotify-link" href="https://open.spotify.com/search/Spring%201%20Max%20Richter" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9.2c3.5-1 7.3-.7 10.2.9M7.6 12.3c2.9-.8 6-.5 8.4.8M8.2 15.2c2.3-.6 4.6-.4 6.6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Vypočuť na Spotify</a>
-      </div>
-      <p class="small-print">Hudba pri otvorení pozvánky je naša vlastná nahrávka.</p>
-    </div>
+  <section id="sitzplan">
+    <header class="sh"><p class="label">Kde sedím?</p><h2>Zasadací poriadok</h2></header>
+    <p class="spb__lede">Aby ste večer nemuseli hľadať: zadajte svoje meno a uvidíte, kde je vaše miesto a ako sa k nemu dostanete od vchodu.</p>
+    <a class="spb" href="sk/sitzplan/">
+      <svg class="spb__mini" viewBox="0 0 120 100" aria-hidden="true">
+  <rect x="5" y="5" width="110" height="86" rx="2" class="m-floor"/>
+  <path class="m-wall" d="M52 91H5V5H115V91H68"/>
+  <path class="m-table" d="M30 30H94V62H30V54H88V38H30Z"/>
+  <g class="m-ch"><rect x="31.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="31.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="31.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="31.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="37.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="37.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="37.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="37.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="43.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="43.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="43.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="43.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="49.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="49.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="49.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="49.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="55.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="55.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="55.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="55.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="61.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="61.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="61.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="61.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="67.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="67.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="67.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="67.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="73.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="73.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="73.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="73.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="79.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="79.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="79.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="79.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="85.4" y="24.9" width="3.2" height="3.2" rx=".8"/><rect x="85.4" y="39.9" width="3.2" height="3.2" rx=".8"/><rect x="85.4" y="48.9" width="3.2" height="3.2" rx=".8"/><rect x="85.4" y="63.9" width="3.2" height="3.2" rx=".8"/><rect x="96.9" y="30.4" width="3.2" height="3.2" rx=".8"/><rect x="96.9" y="35.4" width="3.2" height="3.2" rx=".8"/><rect x="96.9" y="40.4" width="3.2" height="3.2" rx=".8"/><rect x="96.9" y="50.4" width="3.2" height="3.2" rx=".8"/><rect x="96.9" y="55.4" width="3.2" height="3.2" rx=".8"/></g>
+  <path class="m-way" d="M60 99V72H105V46.5H101"/>
+  <circle class="m-glow" cx="98.5" cy="46.5" r="7"/>
+  <rect class="m-me" x="96.5" y="44.5" width="4" height="4" rx="1"/>
+  <path class="m-arrow" d="M60 93l-3.4 5.4h6.8z"/>
+</svg>
+      <span class="spb__txt"><span class="spb__kick">Zasadací poriadok</span><span class="spb__title">Nájsť moje miesto</span><span class="spb__sub">S cestou od vchodu</span></span>
+      <span class="spb__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
   </section>
 
   <section id="zusage">
@@ -1728,7 +1763,7 @@ html:not(.js) .scratch__foil { display: none; }
 
   // Fotos groß ansehen: blättern mit Pfeilen, Tastatur oder Wischen
   const lb = $("#lightbox"), lbImg = $("#lightbox-img"), lbCap = $("#lightbox-cap"), lbCount = $("#lb-count");
-  if (CONFIG.spotify) $("#spotify-link").href = CONFIG.spotify;
+  if (CONFIG.spotify && $("#spotify-link")) $("#spotify-link").href = CONFIG.spotify;
   let group = [], idx = 0;
   function showPhoto(i) {
     idx = (i + group.length) % group.length;
