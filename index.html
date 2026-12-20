@@ -1614,7 +1614,7 @@ html:not(.js) .scratch__foil { display: none; }
   }
   // Weiße 3D-Tauben (Three.js, wird erst nach dem Öffnen des Umschlags geladen)
   let doveLib = null;
-  const loadDoves = () => doveLib || (doveLib = import("./js/tauben.min.js").catch(() => { doveLib = null; return null; }));
+  const loadDoves = () => doveLib || (doveLib = import(new URL("js/tauben.min.js", document.baseURI).href).catch(() => { doveLib = null; return null; }));
   function doves(el) {
     if (reduce) return;
     loadDoves().then((m) => { if (m) m.fly(el); });
