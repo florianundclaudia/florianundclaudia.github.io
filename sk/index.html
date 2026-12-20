@@ -759,18 +759,16 @@ html:not(.js) .scratch__foil { display: none; }
 .gz__s { margin-top: .3rem; font-size: .82rem; font-style: italic; line-height: 1.3; color: var(--ink-soft); }
 .tz__hint { margin-bottom: 1.3rem; font: 500 .62rem/1.4 var(--f-display); letter-spacing: .18em; text-transform: uppercase; color: var(--wax); }
 .tz { display: grid; gap: 1.15rem; max-width: 26rem; margin: 0 auto; padding: 0; list-style: none; }
-.tz__card { position: relative; perspective: 1200px; transform: rotate(var(--tilt, -.7deg)); }
+.tz__card { position: relative; transform: rotate(var(--tilt, -.7deg)); }
 .tz__card:nth-child(2) { --tilt: .8deg; }
 .tz__card:nth-child(3) { --tilt: -.35deg; }
-.tz__inner { position: relative; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.2, .7, .2, 1); }
-.tz__card.is-flipped .tz__inner { transform: rotateY(180deg); }
-.tz__face { position: relative; margin: 0; background: var(--noise), var(--card); border: 1px solid var(--rule); box-shadow: 0 12px 30px rgba(60, 40, 30, .1); -webkit-backface-visibility: hidden; backface-visibility: hidden; color: var(--ink); font: inherit; }
+.tz__inner { position: relative; transform-origin: 50% 50%; }
+.tz__face { position: relative; margin: 0; background: var(--noise), var(--card); border: 1px solid var(--rule); box-shadow: 0 12px 30px rgba(60, 40, 30, .1); color: var(--ink); font: inherit; }
 .tz__face::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(184, 137, 62, .35); pointer-events: none; }
-.tz__front { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 1rem; align-items: center; width: 100%; padding: 1.05rem 1.05rem 1.1rem; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; visibility: visible; transition: visibility 0s 0s; }
-.tz__card.is-flipped .tz__front { visibility: hidden; transition: visibility 0s .42s; }
-.tz__photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 50%; background: #EFE5D9; box-shadow: 0 0 0 2px #C9A15B, 0 0 0 5px #FBF8F3, 0 0 0 6px rgba(184, 137, 62, .5), 0 8px 18px rgba(60, 40, 30, .22); -webkit-mask-image: -webkit-radial-gradient(white, black); }
-.tz__photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.1) saturate(.94); transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
-.tz__front:hover .tz__photo img { transform: scale(1.05); }
+.tz__front { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 1rem; align-items: center; width: 100%; padding: 1.05rem 1.05rem 1.1rem; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tz__card.is-flipped .tz__front { visibility: hidden; }
+.tz__photo { display: block; aspect-ratio: 4 / 5; border-radius: 50%; background: #EFE5D9; box-shadow: 0 0 0 2px #C9A15B, 0 0 0 5px #FBF8F3, 0 0 0 6px rgba(184, 137, 62, .5), 0 8px 18px rgba(60, 40, 30, .22); }
+.tz__photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .tz__txt { display: block; min-width: 0; }
 .tz__role { display: block; font: 500 .56rem/1.35 var(--f-display); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
 .tz__name { display: block; margin: .05rem 0 .1rem; font: 400 2.05rem/1.05 var(--f-script); color: var(--wax); }
@@ -779,8 +777,8 @@ html:not(.js) .scratch__foil { display: none; }
 .tz__tap { display: inline-flex; align-items: center; gap: .45rem; margin-top: .6rem; font: 600 .56rem/1 var(--f-display); letter-spacing: .18em; text-transform: uppercase; color: var(--wax); }
 .tz__tap::before { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: var(--wax); animation: tzPing 2.6s ease-out infinite; }
 @keyframes tzPing { 0% { box-shadow: 0 0 0 0 rgba(140, 28, 34, .45); } 70%, 100% { box-shadow: 0 0 0 .5rem rgba(140, 28, 34, 0); } }
-.tz__back { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .9rem 1rem; text-align: center; transform: rotateY(180deg); visibility: hidden; transition: visibility 0s .42s; }
-.tz__card.is-flipped .tz__back { visibility: visible; transition: visibility 0s 0s; }
+.tz__back { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .9rem 1rem; text-align: center; visibility: hidden; }
+.tz__card.is-flipped .tz__back { visibility: visible; }
 .tz__back .tz__name { font-size: 1.7rem; margin: 0; }
 .tz__num { display: block; margin: .1rem 0 .45rem; font: 500 1.3rem/1.1 var(--f-display); letter-spacing: .04em; font-variant-numeric: lining-nums; color: var(--ink); }
 .tz__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
@@ -791,7 +789,7 @@ html:not(.js) .scratch__foil { display: none; }
   .tz { max-width: 31rem; gap: 1.4rem; }
   .tz__front { grid-template-columns: 7.6rem minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem 1.35rem 1.3rem; }
 }
-@media (prefers-reduced-motion: reduce) { .tz__inner { transition: none; } .tz__tap::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tz__tap::before { animation: none; } }
 
 /* ===== Kleines Haus bei den Geschenken ===== */
 .hs { position: relative; max-width: 16.5rem; margin: 1.1rem 0 0; color: #B8893E; }
@@ -2053,7 +2051,14 @@ html:not(.js) .scratch__foil { display: none; }
     const box = $("#tz");
     if (!box) return;
     const dec = (s) => atob(s).split("").reverse().join("");
+    // Umdrehen in 2D (Karte wird schmal, Seite wechselt, Karte wird wieder breit):
+    // ohne 3D gibt es in Safari kein Flackern oder gespiegeltes Foto
+    function swap(card, open) {
+      card.classList.toggle("is-flipped", open);
+      card.querySelector(".tz__front").setAttribute("aria-expanded", String(open));
+    }
     function flip(card, open) {
+      if (card.dataset.busy) return;
       if (open && !card.dataset.ready) {
         const n = dec(card.dataset.n), d = n.replace(/[^\d+]/g, "");
         card.querySelector(".tz__num").textContent = n;
@@ -2061,11 +2066,21 @@ html:not(.js) .scratch__foil { display: none; }
         card.querySelector(".tz__wa").href = "https://wa.me/" + d.replace("+", "");
         card.dataset.ready = "1";
       }
-      card.classList.toggle("is-flipped", open);
-      const front = card.querySelector(".tz__front");
-      front.setAttribute("aria-expanded", String(open));
-      if (open) setTimeout(() => burst(card, 8, 30), 380);
-      else front.focus({ preventScroll: true });
+      const inner = card.querySelector(".tz__inner");
+      const after = () => {
+        delete card.dataset.busy;
+        if (open) burst(card, 8, 30);
+        else card.querySelector(".tz__front").focus({ preventScroll: true });
+      };
+      if (reduce || !inner.animate) { swap(card, open); after(); return; }
+      card.dataset.busy = "1";
+      const a = inner.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0.02)" }], { duration: 190, easing: "cubic-bezier(.55, 0, .8, .2)", fill: "forwards" });
+      a.onfinish = () => {
+        swap(card, open);
+        const b = inner.animate([{ transform: "scaleX(0.02)" }, { transform: "scaleX(1)" }], { duration: 300, easing: "cubic-bezier(.2, .9, .3, 1.15)" });
+        a.cancel();
+        b.onfinish = after;
+      };
     }
     box.addEventListener("click", (e) => {
       const card = e.target.closest(".tz__card");
