@@ -41,6 +41,9 @@ h1 { margin-top: .55rem; font: italic 400 clamp(2.5rem, 11vw, 3.3rem)/1.02 var(-
 
 .card { position: relative; margin-top: 1.5rem; padding: 1.3rem 1.25rem 1.35rem; background: var(--noise), var(--card); border: 1px solid var(--rule); box-shadow: 0 16px 44px rgba(60, 40, 30, .1); }
 .card::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(184, 137, 62, .38); pointer-events: none; }
+.note { display: flex; gap: .6rem; align-items: flex-start; margin: 0 0 1.1rem; padding: .7rem .8rem; border-radius: 4px; background: rgba(233, 190, 110, .14); font-size: .95rem; line-height: 1.4; color: var(--ink-soft); }
+.note svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .1rem; color: var(--gold-ink); }
+.note b { font-weight: 600; color: var(--ink); }
 .f { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1rem; }
 .fld { display: grid; gap: .25rem; }
 .fld span { font: 500 .6rem/1.2 var(--f-display); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); }
@@ -141,6 +144,7 @@ h1 { margin-top: .55rem; font: italic 400 clamp(2.5rem, 11vw, 3.3rem)/1.02 var(-
   </header>
 
   <section class="card" id="find" aria-live="polite">
+    <p class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></g></svg><span>Der fixe Sitzplan steht erst <b>vier Wochen vor der Hochzeit</b> fest. Bis dahin kann es sein, dass euer Platz noch nicht erscheint. Bitte habt noch etwas Geduld.</span></p>
     <form class="f" id="f" autocomplete="off" novalidate>
       <label class="fld"><span>Vorname</span><input id="fn" name="fn" type="text" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
       <label class="fld"><span>Nachname</span><input id="ln" name="ln" type="text" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
@@ -328,7 +332,9 @@ h1 { margin-top: .55rem; font: italic 400 clamp(2.5rem, 11vw, 3.3rem)/1.02 var(-
 <script>
 (() => {
   "use strict";
-  const T = {"hello": "Hallo, {n}!", "area_h": "am Kopf der Tafel", "area_l": "an der langen Seite", "nb2": "Neben dir sitzen {a} und {b}.", "nb1": "Neben dir sitzt {a}.", "choose": "Wir haben mehrere Gäste mit diesem Namen gefunden. Wer bist du?", "e_empty": "Bitte gebt euren Vor- und Nachnamen ein.", "e_first": "Bitte gebt auch euren Nachnamen ein.", "e_none": "Diesen Namen finden wir leider nicht. Prüft bitte die Schreibweise. Klappt es trotzdem nicht, fragt gern <a href=\"/#trauzeugen\">unsere Trauzeugen</a>.", "e_tech": "Das hat leider nicht geklappt. Bitte ladet die Seite neu."}, G = [{"k":["00f64f49233aee76"],"n":"Thomas","r":"Vater des Bräutigams","s":1},{"k":["80105ace6a8b7d01"],"n":"Christa","r":"Mutter des Bräutigams","s":2},{"k":["208ef31e2133b9ec"],"n":"Fabian","r":"Trauzeuge & Moderator","s":3},{"k":["62221f809bd307ba"],"n":"Florian","r":"Bräutigam","s":4},{"k":["ee1c37d61bcb8cbe","a4df19421fe8f75d"],"n":"Claudia","r":"Braut","s":5},{"k":["3af974ac9c98a830"],"n":"Kathrin","r":"Trauzeugin & Moderatorin","s":6,"f":1},{"k":["387ff08528b95795"],"n":"Andrea","r":"Mutter der Braut","s":7},{"k":["5ab923b6f642345a"],"n":"Sead","r":"Vater der Braut","s":8},{"k":["34ee89fe903808bb"],"n":"Andreas","r":"Bruder der Braut","s":9}], S = {"1":["H",852.5,384.0],"2":["H",852.5,407.2],"3":["H",852.5,430.4],"4":["H",852.5,453.6],"5":["H",852.5,476.8],"6":["H",852.5,499.9],"7":["H",852.5,523.1],"8":["H",852.5,546.3],"9":["H",852.5,569.5],"10":["A",402.5,359.5],"11":["A",425.0,359.5],"12":["A",448.0,359.5],"13":["A",472.0,359.5],"14":["A",495.0,359.5],"15":["A",517.0,359.5],"16":["A",542.0,359.5],"17":["A",565.0,359.5],"18":["A",587.0,359.5],"19":["A",612.0,359.5],"20":["A",634.5,359.5],"21":["A",657.0,359.5],"22":["A",682.0,359.5],"23":["A",704.0,359.5],"24":["A",727.0,359.5],"25":["A",751.5,359.5],"26":["A",774.0,359.5],"27":["A",797.0,359.5],"28":["A",824.5,359.5],"29":["B",402.5,447.0],"30":["B",425.0,447.0],"31":["B",448.0,447.0],"32":["B",472.0,447.0],"33":["B",495.0,447.0],"34":["B",517.0,447.0],"35":["B",542.0,447.0],"36":["B",565.0,447.0],"37":["B",587.0,447.0],"38":["B",612.0,447.0],"39":["B",634.0,447.0],"40":["B",657.0,447.0],"41":["B",682.0,447.0],"42":["B",704.0,447.0],"43":["B",727.0,447.0],"44":["B",751.5,447.0],"45":["B",774.0,447.0],"46":["B",797.0,447.0],"47":["C",402.5,506.0],"48":["C",425.0,506.0],"49":["C",448.0,506.0],"50":["C",472.0,506.0],"51":["C",495.0,506.0],"52":["C",517.0,506.0],"53":["C",542.0,506.0],"54":["C",565.0,506.0],"55":["C",587.0,506.0],"56":["C",612.0,506.0],"57":["C",634.5,506.0],"58":["C",657.0,506.0],"59":["C",682.0,506.0],"60":["C",704.0,506.0],"61":["C",727.0,506.0],"62":["C",751.5,506.0],"63":["C",774.0,506.0],"64":["C",797.0,506.0],"65":["D",402.5,594.5],"66":["D",425.0,594.5],"67":["D",448.0,594.5],"68":["D",472.0,594.5],"69":["D",495.0,594.5],"70":["D",517.0,594.5],"71":["D",542.0,594.5],"72":["D",565.0,594.5],"73":["D",587.0,594.5],"74":["D",612.0,594.5],"75":["D",634.5,594.5],"76":["D",657.0,594.5],"77":["D",682.0,594.5],"78":["D",704.0,594.5],"79":["D",727.0,594.5],"80":["D",751.5,594.5],"81":["D",774.0,594.5],"82":["D",797.0,594.5],"83":["D",824.5,594.5]}, VB = [95, 45, 1000, 940];
+  const T = {"hello": "Hallo, {n}!", "area_h": "am Kopf der Tafel", "area_l": "an der langen Seite", "nb2": "Neben dir sitzen {a} und {b}.", "nb1": "Neben dir sitzt {a}.", "choose": "Wir haben mehrere Gäste mit diesem Namen gefunden. Wer bist du?", "e_empty": "Bitte gebt euren Vor- und Nachnamen ein.", "e_first": "Bitte gebt auch euren Nachnamen ein.", "e_none": "Diesen Namen finden wir noch nicht. Der Sitzplan steht erst vier Wochen vor der Hochzeit fest, vielleicht ist euer Platz einfach noch nicht eingetragen. Prüft sonst bitte die Schreibweise oder fragt <a href=\"/#trauzeugen\">unsere Trauzeugen</a>.", "e_tech": "Das hat leider nicht geklappt. Bitte ladet die Seite neu."}, S = {"1":["H",852.5,384.0],"2":["H",852.5,407.2],"3":["H",852.5,430.4],"4":["H",852.5,453.6],"5":["H",852.5,476.8],"6":["H",852.5,499.9],"7":["H",852.5,523.1],"8":["H",852.5,546.3],"9":["H",852.5,569.5],"10":["A",402.5,359.5],"11":["A",425.0,359.5],"12":["A",448.0,359.5],"13":["A",472.0,359.5],"14":["A",495.0,359.5],"15":["A",517.0,359.5],"16":["A",542.0,359.5],"17":["A",565.0,359.5],"18":["A",587.0,359.5],"19":["A",612.0,359.5],"20":["A",634.5,359.5],"21":["A",657.0,359.5],"22":["A",682.0,359.5],"23":["A",704.0,359.5],"24":["A",727.0,359.5],"25":["A",751.5,359.5],"26":["A",774.0,359.5],"27":["A",797.0,359.5],"28":["A",824.5,359.5],"29":["B",402.5,447.0],"30":["B",425.0,447.0],"31":["B",448.0,447.0],"32":["B",472.0,447.0],"33":["B",495.0,447.0],"34":["B",517.0,447.0],"35":["B",542.0,447.0],"36":["B",565.0,447.0],"37":["B",587.0,447.0],"38":["B",612.0,447.0],"39":["B",634.0,447.0],"40":["B",657.0,447.0],"41":["B",682.0,447.0],"42":["B",704.0,447.0],"43":["B",727.0,447.0],"44":["B",751.5,447.0],"45":["B",774.0,447.0],"46":["B",797.0,447.0],"47":["C",402.5,506.0],"48":["C",425.0,506.0],"49":["C",448.0,506.0],"50":["C",472.0,506.0],"51":["C",495.0,506.0],"52":["C",517.0,506.0],"53":["C",542.0,506.0],"54":["C",565.0,506.0],"55":["C",587.0,506.0],"56":["C",612.0,506.0],"57":["C",634.5,506.0],"58":["C",657.0,506.0],"59":["C",682.0,506.0],"60":["C",704.0,506.0],"61":["C",727.0,506.0],"62":["C",751.5,506.0],"63":["C",774.0,506.0],"64":["C",797.0,506.0],"65":["D",402.5,594.5],"66":["D",425.0,594.5],"67":["D",448.0,594.5],"68":["D",472.0,594.5],"69":["D",495.0,594.5],"70":["D",517.0,594.5],"71":["D",542.0,594.5],"72":["D",565.0,594.5],"73":["D",587.0,594.5],"74":["D",612.0,594.5],"75":["D",634.5,594.5],"76":["D",657.0,594.5],"77":["D",682.0,594.5],"78":["D",704.0,594.5],"79":["D",727.0,594.5],"80":["D",751.5,594.5],"81":["D",774.0,594.5],"82":["D",797.0,594.5],"83":["D",824.5,594.5]}, VB = [95, 45, 1000, 940], LANG = "de";
+  let G = [];
+  const ready = fetch("/sitzplan/gaeste.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((j) => { G = j.pub || []; });
   const $ = (s) => document.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const svg = $("#pl"), steps = $("#pl-steps"), route = $("#pl-route"), dot = $("#pl-dot"), me = $("#pl-me"), tag = $("#pl-tag");
@@ -346,6 +352,7 @@ h1 { margin-top: .55rem; font: italic 400 clamp(2.5rem, 11vw, 3.3rem)/1.02 var(-
     return [...new Uint8Array(buf)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
   }
   async function lookup(first, last) {
+    await ready;
     const full = norm(first + " " + last);
     if (!full) return { err: "e_empty" };
     const tok = full.split(" ");
@@ -461,11 +468,11 @@ h1 { margin-top: .55rem; font: italic 400 clamp(2.5rem, 11vw, 3.3rem)/1.02 var(-
     const [row] = S[g.s];
     const nbs = [g.s - 1, g.s + 1].filter((k) => S[k] && S[k][0] === row).map((k) => G.find((x) => x.s === k)).filter(Boolean).map((x) => x.n);
     $("#r-hi").textContent = T.hello.replace("{n}", g.n);
-    $("#r-role").textContent = g.r || "";
+    $("#r-role").textContent = (g.r && g.r[LANG]) || "";
     $("#r-no").textContent = g.s;
     $("#r-area").textContent = row === "H" ? T.area_h : T.area_l;
     $("#r-nb").textContent = nbs.length === 2 ? T.nb2.replace("{a}", nbs[0]).replace("{b}", nbs[1]) : nbs.length === 1 ? T.nb1.replace("{a}", nbs[0]) : "";
-    form.hidden = true; res.hidden = false;
+    form.hidden = true; res.hidden = false; $(".note").hidden = true;
     res.classList.remove("res"); void res.offsetWidth; res.classList.add("res");
     // Plan
     svg.querySelectorAll(".ch.is-me, .ch.is-nb").forEach((c) => c.classList.remove("is-me", "is-nb"));
@@ -489,7 +496,7 @@ h1 { margin-top: .55rem; font: italic 400 clamp(2.5rem, 11vw, 3.3rem)/1.02 var(-
     svg.classList.remove("is-found", "is-arrived", "is-walking");
     svg.querySelectorAll(".ch.is-me, .ch.is-nb").forEach((c) => c.classList.remove("is-me", "is-nb"));
     zoomTo(VB, 700);
-    res.hidden = true; form.hidden = false; pick.hidden = true; msg.textContent = "";
+    res.hidden = true; form.hidden = false; $(".note").hidden = false; pick.hidden = true; msg.textContent = "";
     fIn.value = ""; lIn.value = "";
     try { localStorage.removeItem("cf-sitz"); } catch (e) {}
     fIn.focus({ preventScroll: true });
@@ -505,7 +512,7 @@ h1 { margin-top: .55rem; font: italic 400 clamp(2.5rem, 11vw, 3.3rem)/1.02 var(-
     msg.textContent = T.choose; pick.textContent = ""; pick.hidden = false;
     out.hit.forEach((g) => {
       const b = document.createElement("button");
-      b.type = "button"; b.textContent = g.n + (g.r ? " · " + g.r : "");
+      b.type = "button"; const rl = g.r && g.r[LANG]; b.textContent = g.n + (rl ? " · " + rl : "");
       b.addEventListener("click", () => show(g));
       pick.appendChild(b);
     });

@@ -1,0 +1,113 @@
+{
+ "v": 2,
+ "updated": "2026-12-20T21:37:14+00:00",
+ "pub": [
+  {
+   "n": "Thomas",
+   "r": {
+    "de": "Vater des Bräutigams",
+    "sk": "Otec ženícha"
+   },
+   "s": 1,
+   "k": [
+    "00f64f49233aee76"
+   ]
+  },
+  {
+   "n": "Christa",
+   "r": {
+    "de": "Mutter des Bräutigams",
+    "sk": "Mama ženícha"
+   },
+   "s": 2,
+   "k": [
+    "80105ace6a8b7d01"
+   ]
+  },
+  {
+   "n": "Fabian",
+   "r": {
+    "de": "Trauzeuge & Moderator",
+    "sk": "Svedok a moderátor"
+   },
+   "s": 3,
+   "k": [
+    "208ef31e2133b9ec"
+   ]
+  },
+  {
+   "n": "Florian",
+   "r": {
+    "de": "Bräutigam",
+    "sk": "Ženích"
+   },
+   "s": 4,
+   "k": [
+    "62221f809bd307ba"
+   ]
+  },
+  {
+   "n": "Claudia",
+   "r": {
+    "de": "Braut",
+    "sk": "Nevesta"
+   },
+   "s": 5,
+   "k": [
+    "ee1c37d61bcb8cbe",
+    "a4df19421fe8f75d"
+   ]
+  },
+  {
+   "n": "Kathrin",
+   "r": {
+    "de": "Trauzeugin & Moderatorin",
+    "sk": "Svedkyňa a moderátorka"
+   },
+   "s": 6,
+   "k": [
+    "3af974ac9c98a830"
+   ],
+   "f": 1
+  },
+  {
+   "n": "Andrea",
+   "r": {
+    "de": "Mutter der Braut",
+    "sk": "Mama nevesty"
+   },
+   "s": 7,
+   "k": [
+    "387ff08528b95795"
+   ]
+  },
+  {
+   "n": "Sead",
+   "r": {
+    "de": "Vater der Braut",
+    "sk": "Otec nevesty"
+   },
+   "s": 8,
+   "k": [
+    "5ab923b6f642345a"
+   ]
+  },
+  {
+   "n": "Andreas",
+   "r": {
+    "de": "Bruder der Braut",
+    "sk": "Brat nevesty"
+   },
+   "s": 9,
+   "k": [
+    "34ee89fe903808bb"
+   ]
+  }
+ ],
+ "enc": {
+  "salt": "JRzshxsNEu81xMXWEXc52g==",
+  "iv": "yblHZTEVYat+P7mG",
+  "ct": "10RznE/0PQVVFWWZyLzIQvpvml4UFWGbfNRfdAF+eS8YnefWtH/mrN3LdheSh3XI+9rdnNWXyaCxJH6B721H+kTKgwKuI/ryHx2HBjNmGMlChJHNpoT2wYsiaNZFweBE9IdzaqG4IwGlVKRfNUQrjmmax4NeMABYvqPuwdF9ruVWnYxPLbDm5Yet5BkbEx6ZMByDrHUBZol6dYfraz1czNv00qQ0EPxkVTytEzOBLTS8DfcWvNLK0gRbr8viy14LIrMmz6X1TPfhXM5KxsILiJC1P4SzhtPTRIIcs92v4TD2/4jDaXrvUIj97rZkuVpnFWkAempWo0byulxn9efjZrGgxE0T0wctwkx7ihdxDoJzKJGOiQ1PVdwReP1T+rOrTq+mtlGhW4/kXH3cHB76bmsoPY8Qsu7I0fAZVmxrOENHh0Dc2LfhK8na3Cnh/lLf/llH1+I7J2jnChm6KljrS9fKco2cA04COPnAGRcT5BYb6tMPMd6T1qydtuwfQy7iQgFwqS89DdM5TXn7wbyrpI1IDF0g+qkOrdPAu6sEAMAeLenA1b+4AtWxyCxNQzIxE+fWY2HP0/3d/OtqiINhFYQu1e6Lf16lznxqj1OW3Ed0R1Tg+KorkHtV76ffhpWYL9OpCC5Jatj7/AAGT8xMhz/o1okS2VHVjt4iRdDHMbqh8zboN0r6lBGLnjj/eFJTxgQKlsomNoOizhXjTJ4rM4ya+z9x/kvewGXOJO6d/cBZekWn8TLZmMsptMuvVK9IaKwz3FJ38xH/2x+ndLUiEjjR0ghVW4mtMKlZGHjPhdnenFI7KJtWs5ZFB5HceyfYwKZANxvTxYSJAhJGiXvXRjFCwgGK+hLZaa+SC1voXSiX4tlojoBE6b/5IuHHrALnxoZEHLq4JlAwQC1xJzN9tW7Ea/xTsfoVDO0Y8oyf2BGvo1Rix6oaTqNJxvRH5qKMcNYDiIKiGe3a5SqHyqaUmELnAURfzSV7RB6rgOnHP6cnxEa45F5cFaoUF6Eg0m4Tl8aNNFr25C3Fchj3+96jJEq0RViylw7H9bUpd8xQ6V5AET6DNJfzVsBQrTXw1pZLD96zBF8FIZHf+4EcVHdZVGjva1S1wbT4MVZVJ/rMEK1edbkXgooIVg==",
+  "it": 200000
+ }
+}

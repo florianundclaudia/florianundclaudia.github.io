@@ -841,6 +841,7 @@ html:not(.js) .scratch__foil { display: none; }
 .spb__sub { font-size: .9rem; font-style: italic; color: var(--ink-soft); }
 .spb__go { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: linear-gradient(180deg, #A0262D, var(--wax-deep)); color: #FBF1E3; box-shadow: 0 0 0 1px rgba(233, 190, 110, .55) inset, 0 6px 14px rgba(90, 14, 19, .25); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
 .spb__go svg { width: 1.15rem; height: 1.15rem; }
+.spb__note { max-width: 30ch; margin: 1rem auto 0; font-size: .86rem; font-style: italic; color: var(--ink-soft); }
 .spb:hover .spb__go { transform: translateX(3px); }
 @keyframes mWay { to { stroke-dashoffset: -4.1; } }
 @keyframes mGlow { 0%, 100% { transform: scale(.8); opacity: .35; } 50% { transform: scale(1.25); opacity: .7; } }
@@ -1242,6 +1243,7 @@ html:not(.js) .scratch__foil { display: none; }
       <span class="spb__txt"><span class="spb__kick">Zum Sitzplan</span><span class="spb__title">Meinen Platz finden</span><span class="spb__sub">Mit Weg vom Eingang</span></span>
       <span class="spb__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
+    <p class="spb__note">Der fixe Sitzplan steht vier Wochen vor der Hochzeit fest. Bis dahin bitte noch etwas Geduld.</p>
   </section>
 
   <section id="zusage">
@@ -1877,7 +1879,7 @@ html:not(.js) .scratch__foil { display: none; }
       std.classList.toggle("is-open", open);
       tassel.setAttribute("aria-expanded", open ? "true" : "false");
       tassel.setAttribute("aria-label", open ? tassel.dataset.close : tassel.dataset.open);
-      if (open) { paper.style.height = "auto"; burst(inner, 7, 34); doves(std.querySelector(".std__scroll")); }
+      if (open) { paper.style.height = "auto"; burst(inner, 7, 34); }
     }
     function go(target) {
       cancelAnimationFrame(raf);

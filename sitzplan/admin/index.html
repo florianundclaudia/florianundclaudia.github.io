@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sitzplan · Admin</title>
+<meta name="theme-color" content="#F2ECE4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%238C1C22'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap">
+<style>
+:root { --paper: #F2ECE4; --card: #FBF8F3; --ink: #2A201C; --ink-soft: #6C5E55; --rule: rgba(42, 32, 28, .16); --wax: #8C1C22; --wax-deep: #5A0E13; --gold: #E9BE6E; --gold-ink: #B8893E;
+  --f-script: "Pinyon Script", cursive; --f-display: "Bodoni Moda", Didot, Georgia, serif; --f-body: "EB Garamond", Garamond, Georgia, serif; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.06rem/1.5 var(--f-body); -webkit-font-smoothing: antialiased; padding-bottom: 6.5rem; }
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 34rem; margin: 0 auto; padding: 1rem 1rem 2rem; }
+.hd { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.hd h1 { margin: 0; font: italic 400 1.9rem/1.1 var(--f-display); }
+.hd small { display: block; font: 500 .6rem/1.3 var(--f-display); letter-spacing: .24em; text-transform: uppercase; color: var(--ink-soft); }
+.lnk { padding: .4rem .2rem; border: 0; background: none; font: 500 .6rem/1 var(--f-display); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+.card { position: relative; margin-top: 1rem; padding: 1.1rem 1rem; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 10px 30px rgba(60, 40, 30, .08); }
+.card h2 { margin: 0 0 .5rem; font: italic 400 1.4rem/1.2 var(--f-display); }
+.card p { margin: 0 0 .6rem; }
+.fld { display: grid; gap: .2rem; margin-bottom: .8rem; }
+.fld span { font: 500 .58rem/1.2 var(--f-display); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+.fld input { width: 100%; padding: .55rem .6rem; border: 1px solid rgba(42, 32, 28, .25); border-radius: 6px; background: #fff; font-size: 1.1rem; }
+.fld input:focus { outline: 2px solid var(--wax); outline-offset: 0; border-color: transparent; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.9rem; padding: .6rem 1.1rem; border: 1px solid var(--ink); border-radius: 999px; background: transparent; font: 600 .7rem/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.btn--main { border: 0; background: linear-gradient(180deg, #A0262D, var(--wax-deep)); color: #FBF1E3; box-shadow: 0 6px 16px rgba(90, 14, 19, .25); }
+.btn--wide { width: 100%; }
+.btn[disabled] { opacity: .5; }
+.err { color: var(--wax); font-style: italic; }
+.steps { margin: .3rem 0 .8rem; padding-left: 1.2rem; }
+.steps li { margin-bottom: .35rem; }
+.steps code { padding: .05rem .3rem; border-radius: 3px; background: #F1E7D9; font-size: .9em; }
+.info { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .95rem; color: var(--ink-soft); }
+.banner { margin-top: .8rem; padding: .6rem .8rem; border-radius: 6px; background: #F6E3C4; font-size: .95rem; }
+.banner button { margin-left: .4rem; }
+.plan { padding: .6rem .4rem .4rem; }
+.ap { display: block; width: 100%; max-width: 24rem; height: auto; margin: 0 auto; touch-action: manipulation; }
+.ap-table { fill: #F4EADB; stroke: #C29A55; stroke-width: 1.2; }
+.ap-lab { font: 600 9px var(--f-display); letter-spacing: .16em; text-transform: uppercase; fill: var(--ink-soft); }
+.ap-lab--s { font-size: 7.5px; fill: #B79F7E; }
+.as { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.as-hit { fill: transparent; }
+.as-ch { fill: #ECE3D6; stroke: #B7A68F; stroke-width: 1; transition: fill .2s; }
+.as-no { font: 500 6.6px var(--f-display); fill: #8E7F73; text-anchor: middle; }
+.as-in { font: 700 8.4px var(--f-display); fill: #FBF1E3; text-anchor: middle; letter-spacing: .02em; }
+.as.is-taken .as-ch { fill: var(--wax); stroke: var(--wax-deep); }
+.as.is-taken .as-no { display: none; }
+.as.is-sel .as-ch { stroke: #E9BE6E; stroke-width: 3; }
+.ap.is-moving .as:not(.is-src) .as-ch { stroke: #E9BE6E; stroke-width: 1.6; }
+.as.is-src .as-ch { fill: #E9BE6E; }
+.as.is-flash .as-ch { animation: flash 1s ease-out 2; }
+@keyframes flash { 50% { fill: #E9BE6E; } }
+.legend { display: flex; justify-content: center; gap: 1rem; margin-top: .4rem; font-size: .85rem; color: var(--ink-soft); }
+.legend i { display: inline-block; width: .8rem; height: .8rem; margin-right: .3rem; border-radius: 3px; vertical-align: -1px; }
+.list input { width: 100%; padding: .5rem .6rem; border: 1px solid rgba(42, 32, 28, .2); border-radius: 6px; background: #fff; margin-bottom: .5rem; }
+.gl { margin: 0; padding: 0; list-style: none; }
+.gl button { display: flex; justify-content: space-between; gap: .6rem; width: 100%; padding: .55rem .2rem; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; cursor: pointer; }
+.gl small { color: var(--ink-soft); font-style: italic; }
+.gl b { flex: none; font: 600 .78rem/1.6 var(--f-display); color: var(--wax); }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: rgba(251, 248, 243, .96); border-top: 1px solid var(--rule); box-shadow: 0 -8px 24px rgba(60, 40, 30, .08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.bar .in { display: flex; align-items: center; gap: .8rem; max-width: 34rem; margin: 0 auto; }
+.bar .st { flex: 1; min-width: 0; font-size: .92rem; line-height: 1.25; color: var(--ink-soft); }
+.bar .st b { color: var(--ink); }
+.bar .btn--main { flex: none; }
+.sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; background: rgba(42, 32, 28, .35); }
+.sheet .pn { width: 100%; max-width: 34rem; max-height: 92vh; overflow: auto; padding: 1.1rem 1.1rem calc(1rem + env(safe-area-inset-bottom)); background: var(--card); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .2); animation: up .28s ease-out; }
+.sheet h3 { margin: 0; font: italic 400 1.5rem/1.2 var(--f-display); }
+.sheet .sub { margin: 0 0 .9rem; font: 500 .6rem/1.4 var(--f-display); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .7rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
+.row .btn { flex: 1 1 auto; }
+.hintx { font-size: .85rem; color: var(--ink-soft); font-style: italic; margin: -.4rem 0 .8rem; }
+.movebar { position: sticky; top: 0; z-index: 15; margin: 0 -.4rem .5rem; padding: .55rem .8rem; background: #E9BE6E; color: var(--ink); font-size: .95rem; text-align: center; }
+.movebar button { margin-left: .5rem; }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+.toast { position: fixed; left: 50%; bottom: 5.8rem; z-index: 40; transform: translateX(-50%); padding: .6rem 1rem; border-radius: 999px; background: var(--ink); color: var(--card); font-size: .92rem; box-shadow: 0 8px 20px rgba(0, 0, 0, .2); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hd"><div><small>Claudia &amp; Florian</small><h1>Sitzplan · Admin</h1></div><a class="lnk" href="/sitzplan/">Zur Sitzplan-Seite</a></header>
+
+  <section id="gate" class="card">
+    <h2>Anmelden</h2>
+    <form id="login">
+      <label class="fld"><span>Passwort</span><input id="pw" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="login-err" role="alert"></p>
+      <button class="btn btn--main btn--wide" type="submit">Öffnen</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <div class="banner" id="draft" hidden>Auf diesem Gerät gibt es Änderungen, die noch nicht veröffentlicht sind.<button class="lnk" id="discard" type="button">Verwerfen</button></div>
+    <section class="card plan">
+      <div class="movebar" id="movebar" hidden><span id="mv-t"></span><button class="lnk" id="mv-x" type="button">Abbrechen</button></div>
+      <p class="info"><span>Tippe auf einen Platz, um einen Namen einzutragen.</span></p>
+      <svg class="ap" id="ap" viewBox="0 0 285 532" role="group" aria-label="Sitzplan zum Antippen">
+<polygon class="ap-table" points="36,516 36,64 247,64 247,516 182,516 182,95 100,95 100,516"/>
+<text class="ap-lab" x="142" y="14" text-anchor="middle">Kopf der Tafel</text>
+<text class="ap-lab ap-lab--s" x="68" y="300" text-anchor="middle" transform="rotate(-90 68 300)">obere Tafel</text>
+<text class="ap-lab ap-lab--s" x="214.5" y="300" text-anchor="middle" transform="rotate(-90 214.5 300)">untere Tafel</text>
+<g class="as" data-n="1" transform="translate(49.0 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">1</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="2" transform="translate(72.2 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">2</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="3" transform="translate(95.4 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">3</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="4" transform="translate(118.6 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">4</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="5" transform="translate(141.8 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">5</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="6" transform="translate(164.9 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">6</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="7" transform="translate(188.1 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">7</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="8" transform="translate(211.3 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">8</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="9" transform="translate(234.5 52.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">9</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="10" transform="translate(24.5 502.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">10</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="11" transform="translate(24.5 480.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">11</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="12" transform="translate(24.5 457.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">12</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="13" transform="translate(24.5 433.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">13</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="14" transform="translate(24.5 410.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">14</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="15" transform="translate(24.5 388.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">15</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="16" transform="translate(24.5 363.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">16</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="17" transform="translate(24.5 340.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">17</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="18" transform="translate(24.5 318.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">18</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="19" transform="translate(24.5 293.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">19</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="20" transform="translate(24.5 270.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">20</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="21" transform="translate(24.5 248.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">21</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="22" transform="translate(24.5 223.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">22</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="23" transform="translate(24.5 201.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">23</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="24" transform="translate(24.5 178.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">24</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="25" transform="translate(24.5 153.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">25</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="26" transform="translate(24.5 131.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">26</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="27" transform="translate(24.5 108.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">27</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="28" transform="translate(24.5 80.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">28</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="29" transform="translate(112.0 502.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">29</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="30" transform="translate(112.0 480.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">30</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="31" transform="translate(112.0 457.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">31</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="32" transform="translate(112.0 433.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">32</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="33" transform="translate(112.0 410.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">33</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="34" transform="translate(112.0 388.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">34</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="35" transform="translate(112.0 363.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">35</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="36" transform="translate(112.0 340.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">36</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="37" transform="translate(112.0 318.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">37</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="38" transform="translate(112.0 293.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">38</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="39" transform="translate(112.0 271.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">39</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="40" transform="translate(112.0 248.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">40</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="41" transform="translate(112.0 223.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">41</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="42" transform="translate(112.0 201.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">42</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="43" transform="translate(112.0 178.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">43</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="44" transform="translate(112.0 153.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">44</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="45" transform="translate(112.0 131.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">45</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="46" transform="translate(112.0 108.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">46</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="47" transform="translate(171.0 502.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">47</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="48" transform="translate(171.0 480.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">48</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="49" transform="translate(171.0 457.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">49</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="50" transform="translate(171.0 433.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">50</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="51" transform="translate(171.0 410.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">51</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="52" transform="translate(171.0 388.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">52</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="53" transform="translate(171.0 363.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">53</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="54" transform="translate(171.0 340.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">54</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="55" transform="translate(171.0 318.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">55</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="56" transform="translate(171.0 293.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">56</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="57" transform="translate(171.0 270.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">57</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="58" transform="translate(171.0 248.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">58</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="59" transform="translate(171.0 223.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">59</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="60" transform="translate(171.0 201.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">60</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="61" transform="translate(171.0 178.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">61</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="62" transform="translate(171.0 153.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">62</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="63" transform="translate(171.0 131.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">63</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="64" transform="translate(171.0 108.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">64</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="65" transform="translate(259.5 502.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">65</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="66" transform="translate(259.5 480.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">66</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="67" transform="translate(259.5 457.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">67</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="68" transform="translate(259.5 433.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">68</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="69" transform="translate(259.5 410.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">69</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="70" transform="translate(259.5 388.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">70</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="71" transform="translate(259.5 363.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">71</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="72" transform="translate(259.5 340.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">72</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="73" transform="translate(259.5 318.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">73</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="74" transform="translate(259.5 293.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">74</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="75" transform="translate(259.5 270.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">75</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="76" transform="translate(259.5 248.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">76</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="77" transform="translate(259.5 223.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">77</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="78" transform="translate(259.5 201.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">78</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="79" transform="translate(259.5 178.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">79</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="80" transform="translate(259.5 153.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">80</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="81" transform="translate(259.5 131.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">81</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="82" transform="translate(259.5 108.0)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">82</text><text class="as-in" y="3"></text></g>
+<g class="as" data-n="83" transform="translate(259.5 80.5)"><rect class="as-hit" x="-11.5" y="-11.5" width="23" height="23"/><rect class="as-ch" x="-9.5" y="-9.5" width="19" height="19" rx="4"/><text class="as-no" y="2.6">83</text><text class="as-in" y="3"></text></g>
+</svg>
+      <p class="legend"><span><i style="background:#ECE3D6;border:1px solid #B7A68F"></i>frei</span><span><i style="background:#8C1C22"></i>vergeben</span></p>
+      <p class="info" style="justify-content:center"><span id="count"></span></p>
+    </section>
+    <section class="card list">
+      <h2>Gästeliste</h2>
+      <input id="q" type="search" placeholder="Gast suchen …" autocomplete="off">
+      <ul class="gl" id="gl"></ul>
+      <p id="empty" class="hintx" hidden>Kein Gast gefunden.</p>
+    </section>
+    <section class="card">
+      <h2>Speichern über GitHub</h2>
+      <p id="keystate"></p>
+      <button class="btn" id="keybtn" type="button">Schlüssel einrichten</button>
+      <p style="margin-top:.8rem"><button class="lnk" id="logout" type="button">Abmelden</button></p>
+    </section>
+  </div>
+</main>
+
+<div class="bar" id="bar" hidden><div class="in"><p class="st" id="st"></p><button class="btn btn--main" id="pub" type="button" disabled>Veröffentlichen</button></div></div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="pn" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <h3 id="sh-t"></h3><p class="sub" id="sh-s"></p>
+    <form autocomplete="off">
+      <div class="two">
+        <label class="fld"><span>Vorname</span><input id="f-first" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
+        <label class="fld"><span>Nachname</span><input id="f-last" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <label class="fld"><span>Rolle (optional)</span><input id="f-role" list="roles" placeholder="z. B. Tante, Freundin …" autocorrect="off"></label>
+      <datalist id="roles"><option value="Bräutigam"><option value="Braut"><option value="Brautpaar"><option value="Trauzeuge"><option value="Trauzeugin"><option value="Trauzeuge & Moderator"><option value="Trauzeugin & Moderatorin"><option value="Moderator"><option value="Moderatorin"><option value="Mutter des Bräutigams"><option value="Vater des Bräutigams"><option value="Mutter der Braut"><option value="Vater der Braut"><option value="Bruder des Bräutigams"><option value="Schwester des Bräutigams"><option value="Bruder der Braut"><option value="Schwester der Braut"><option value="Tochter des Brautpaars"><option value="Oma"><option value="Opa"><option value="Tante"><option value="Onkel"><option value="Cousin"><option value="Cousine"><option value="Nichte"><option value="Neffe"><option value="Patenkind"><option value="Taufpate"><option value="Taufpatin"><option value="Familie"><option value="Freund"><option value="Freundin"><option value="Freund der Familie"><option value="Freundin der Familie"><option value="Kollege"><option value="Kollegin"><option value="Nachbar"><option value="Nachbarin"></datalist>
+      <button class="lnk" id="altshow" type="button" style="margin:-.3rem 0 .6rem">+ weitere Schreibweise</button>
+      <div id="altbox" hidden>
+        <label class="fld"><span>Auch finden unter (optional)</span><input id="f-alt" placeholder="z. B. Claudia Aubruner" autocorrect="off" spellcheck="false"></label>
+        <p class="hintx">Mehrere Namen mit Komma trennen.</p>
+      </div>
+      <p class="err" id="sh-err" role="alert"></p>
+      <button class="btn btn--main btn--wide" type="submit">Übernehmen</button>
+      <div class="row">
+        <button class="btn" id="b-move" type="button">Umsetzen</button>
+        <button class="btn" id="b-clear" type="button">Platz leeren</button>
+        <button class="btn" id="b-close" type="button">Schließen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="key" hidden>
+  <div class="pn" role="dialog" aria-modal="true">
+    <h3>Schlüssel einrichten</h3><p class="sub">Einmalig pro Gerät</p>
+    <p>Damit „Veröffentlichen“ funktioniert, braucht die Seite einmal einen Schlüssel von GitHub:</p>
+    <ol class="steps">
+      <li>Bei <b>github.com</b> mit dem Konto anmelden, dem die Hochzeitsseite gehört.</li>
+      <li>Diese Seite öffnen: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+      <li>Name: <code>Sitzplan</code>, Ablauf: <code>1 Jahr</code> (oder länger).</li>
+      <li>Bei <b>Repository access</b> „Only select repositories“ und <code>florianundclaudia.github.io</code> wählen.</li>
+      <li>Bei <b>Permissions</b> → <b>Contents</b> auf <code>Read and write</code> stellen.</li>
+      <li>Unten auf <b>Generate token</b> tippen, den Schlüssel (beginnt mit <code>github_pat_</code>) kopieren und hier einfügen.</li>
+    </ol>
+    <label class="fld"><span>Schlüssel</span><input id="key-in" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p class="err" id="key-err" role="alert"></p>
+    <p class="hintx">Der Schlüssel bleibt nur auf diesem Gerät gespeichert und steht nirgends auf der Seite.</p>
+    <button class="btn btn--main btn--wide" id="key-save" type="button">Schlüssel speichern</button>
+    <div class="row"><button class="btn" id="key-x" type="button">Abbrechen</button></div>
+  </div>
+</div>
+<p class="toast" id="toast" role="status" hidden></p>
+<script>
+(() => {
+  "use strict";
+  const S = {"1": ["H"], "2": ["H"], "3": ["H"], "4": ["H"], "5": ["H"], "6": ["H"], "7": ["H"], "8": ["H"], "9": ["H"], "10": ["A"], "11": ["A"], "12": ["A"], "13": ["A"], "14": ["A"], "15": ["A"], "16": ["A"], "17": ["A"], "18": ["A"], "19": ["A"], "20": ["A"], "21": ["A"], "22": ["A"], "23": ["A"], "24": ["A"], "25": ["A"], "26": ["A"], "27": ["A"], "28": ["A"], "29": ["B"], "30": ["B"], "31": ["B"], "32": ["B"], "33": ["B"], "34": ["B"], "35": ["B"], "36": ["B"], "37": ["B"], "38": ["B"], "39": ["B"], "40": ["B"], "41": ["B"], "42": ["B"], "43": ["B"], "44": ["B"], "45": ["B"], "46": ["B"], "47": ["C"], "48": ["C"], "49": ["C"], "50": ["C"], "51": ["C"], "52": ["C"], "53": ["C"], "54": ["C"], "55": ["C"], "56": ["C"], "57": ["C"], "58": ["C"], "59": ["C"], "60": ["C"], "61": ["C"], "62": ["C"], "63": ["C"], "64": ["C"], "65": ["D"], "66": ["D"], "67": ["D"], "68": ["D"], "69": ["D"], "70": ["D"], "71": ["D"], "72": ["D"], "73": ["D"], "74": ["D"], "75": ["D"], "76": ["D"], "77": ["D"], "78": ["D"], "79": ["D"], "80": ["D"], "81": ["D"], "82": ["D"], "83": ["D"]}, ROLES = {"Bräutigam": "Ženích", "Braut": "Nevesta", "Brautpaar": "Novomanželia", "Trauzeuge": "Svedok", "Trauzeugin": "Svedkyňa", "Trauzeuge & Moderator": "Svedok a moderátor", "Trauzeugin & Moderatorin": "Svedkyňa a moderátorka", "Moderator": "Moderátor", "Moderatorin": "Moderátorka", "Mutter des Bräutigams": "Mama ženícha", "Vater des Bräutigams": "Otec ženícha", "Mutter der Braut": "Mama nevesty", "Vater der Braut": "Otec nevesty", "Bruder des Bräutigams": "Brat ženícha", "Schwester des Bräutigams": "Sestra ženícha", "Bruder der Braut": "Brat nevesty", "Schwester der Braut": "Sestra nevesty", "Tochter des Brautpaars": "Dcéra novomanželov", "Oma": "Babka", "Opa": "Dedko", "Tante": "Teta", "Onkel": "Strýko", "Cousin": "Bratranec", "Cousine": "Sesternica", "Nichte": "Neter", "Neffe": "Synovec", "Patenkind": "Krstné dieťa", "Taufpate": "Krstný otec", "Taufpatin": "Krstná mama", "Familie": "Rodina", "Freund": "Priateľ", "Freundin": "Priateľka", "Freund der Familie": "Priateľ rodiny", "Freundin der Familie": "Priateľka rodiny", "Kollege": "Kolega", "Kollegin": "Kolegyňa", "Nachbar": "Sused", "Nachbarin": "Susedka"}, ROWNAME = {"H": "Kopf der Tafel", "A": "obere Reihe außen", "B": "obere Reihe innen", "C": "untere Reihe innen", "D": "untere Reihe außen"}, ITER = 200000;
+  const REPO = "florianundclaudia/florianundclaudia.github.io", PATH = "sitzplan/gaeste.json";
+  const API = "https://api.github.com/repos/" + REPO + "/contents/" + PATH;
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const te = new TextEncoder(), td = new TextDecoder();
+  let pw = null, list = [], base = "", dirty = false, moving = null, cur = null;
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  let token = ls.get("cf-gh") || "";
+
+  // ----- Hilfen -----
+  const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = (s) => Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+  async function keyFrom(p, salt, it) {
+    const k = await crypto.subtle.importKey("raw", te.encode(p), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: it || ITER, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function decrypt(e, p) {
+    const k = await keyFrom(p, unb64(e.salt), e.it);
+    return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.iv) }, k, unb64(e.ct))));
+  }
+  async function encrypt(o, p) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const k = await keyFrom(p, salt, ITER);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, te.encode(JSON.stringify(o))));
+    return { salt: b64(salt), iv: b64(iv), ct: b64(ct), it: ITER };
+  }
+  const norm = (s) => {
+    s = s.toLowerCase();
+    [["ß", "ss"], ["đ", "d"], ["ł", "l"], ["ø", "o"], ["æ", "ae"], ["œ", "oe"]].forEach(([a, b]) => { s = s.split(a).join(b); });
+    s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/g, " ").trim();
+    return s.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u").replace(/ +/g, " ");
+  };
+  async function hash(s) {
+    const buf = await crypto.subtle.digest("SHA-256", te.encode("cf26:" + norm(s)));
+    return [...new Uint8Array(buf)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  const full = (g) => (g.first + " " + g.last).trim();
+  const toast = (t, ms) => { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, ms || 2600); };
+  const gh = (extra) => Object.assign({ Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, extra || {});
+
+  async function loadFile() {
+    if (token) {
+      try {
+        const r = await fetch(API + "?ref=main&t=" + Date.now(), { headers: gh(), cache: "no-store" });
+        if (r.ok) { const j = await r.json(); return JSON.parse(td.decode(unb64(j.content))); }
+      } catch (e) {}
+    }
+    const r = await fetch("/" + PATH + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("load");
+    return r.json();
+  }
+
+  // ----- Anmelden -----
+  $("#login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p = $("#pw").value, err = $("#login-err"), btn = $("#login button");
+    err.textContent = ""; btn.disabled = true; btn.textContent = "Einen Moment …";
+    try {
+      const file = await loadFile();
+      let data;
+      try { data = await decrypt(file.enc, p); } catch (x) { err.textContent = "Das Passwort stimmt nicht."; return; }
+      pw = p; base = file.updated || ""; list = data;
+      try { sessionStorage.setItem("cf-pw", p); } catch (x) {}
+      const draft = JSON.parse(ls.get("cf-admin-draft") || "null");
+      if (draft && draft.dirty) { list = draft.list; dirty = true; $("#draft").hidden = false; }
+      $("#gate").hidden = true; $("#app").hidden = false; $("#bar").hidden = false;
+      render();
+    } catch (x) {
+      err.textContent = "Die Daten konnten nicht geladen werden. Bitte später nochmal versuchen.";
+    } finally { btn.disabled = false; btn.textContent = "Öffnen"; }
+  });
+  try { const p = sessionStorage.getItem("cf-pw"); if (p) { $("#pw").value = p; $("#login").requestSubmit(); } } catch (e) {}
+  $("#logout").addEventListener("click", () => { try { sessionStorage.removeItem("cf-pw"); } catch (e) {} location.reload(); });
+  $("#discard").addEventListener("click", () => { if (!confirm("Nicht veröffentlichte Änderungen auf diesem Gerät verwerfen?")) return; ls.del("cf-admin-draft"); location.reload(); });
+
+  // ----- Darstellung -----
+  function saveDraft() { dirty = true; ls.set("cf-admin-draft", JSON.stringify({ dirty: true, list, base })); render(); }
+  function render() {
+    const bySeat = {};
+    list.forEach((g) => { bySeat[g.seat] = g; });
+    $$(".as").forEach((el) => {
+      const g = bySeat[el.dataset.n];
+      el.classList.toggle("is-taken", !!g);
+      el.querySelector(".as-in").textContent = g ? ((g.first[0] || "") + (g.last[0] || "")).toUpperCase() : "";
+      el.setAttribute("aria-label", "Platz " + el.dataset.n + (g ? ": " + full(g) : ": frei"));
+    });
+    const total = Object.keys(S).length;
+    $("#count").textContent = list.length + " Gäste · " + (total - list.length) + " Plätze frei";
+    const q = norm($("#q").value || "");
+    const rows = list.slice().sort((a, b) => (a.last || a.first).localeCompare(b.last || b.first, "de") || a.first.localeCompare(b.first, "de"))
+      .filter((g) => !q || norm(full(g) + " " + (g.alt || "")).includes(q));
+    $("#gl").innerHTML = "";
+    rows.forEach((g) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = "<span></span><b></b>";
+      b.firstChild.textContent = (g.last ? g.last + ", " : "") + g.first;
+      if (g.role) { const sm = document.createElement("small"); sm.textContent = " · " + g.role; b.firstChild.appendChild(sm); }
+      b.lastChild.textContent = "Platz " + g.seat;
+      b.addEventListener("click", () => { flash(g.seat); open(g.seat); });
+      li.appendChild(b); $("#gl").appendChild(li);
+    });
+    $("#empty").hidden = rows.length > 0;
+    const st = $("#st");
+    if (dirty) st.innerHTML = "<b>Nicht veröffentlicht</b><br>Änderungen sind auf diesem Gerät gespeichert.";
+    else st.innerHTML = "<b>Alles veröffentlicht</b><br>Gäste sehen den aktuellen Stand.";
+    $("#pub").disabled = !dirty;
+  }
+  function flash(n) {
+    const el = $('.as[data-n="' + n + '"]');
+    el.classList.remove("is-flash"); void el.getBoundingClientRect(); el.classList.add("is-flash");
+    $("#ap").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  $("#q").addEventListener("input", render);
+
+  // ----- Platz antippen -----
+  $("#ap").addEventListener("click", (e) => {
+    const el = e.target.closest(".as");
+    if (!el) return;
+    const n = +el.dataset.n;
+    if (moving) { moveTo(n); return; }
+    open(n);
+  });
+  function open(n) {
+    cur = n;
+    const g = list.find((x) => x.seat === n);
+    $$(".as.is-sel").forEach((x) => x.classList.remove("is-sel"));
+    $('.as[data-n="' + n + '"]').classList.add("is-sel");
+    $("#sh-t").textContent = "Platz " + n;
+    $("#sh-s").textContent = ROWNAME[S[n][0]] + (g ? " · vergeben" : " · frei");
+    $("#f-first").value = g ? g.first : ""; $("#f-last").value = g ? g.last : "";
+    $("#f-role").value = g ? g.role : ""; $("#f-alt").value = g ? (g.alt || "") : "";
+    $("#altbox").hidden = !(g && g.alt);
+    $("#altshow").hidden = !$("#altbox").hidden;
+    $("#sh-err").textContent = "";
+    $("#b-move").hidden = $("#b-clear").hidden = !g;
+    $("#sheet").hidden = false;
+    if (!g) setTimeout(() => $("#f-first").focus(), 250);
+  }
+  function close() { $("#sheet").hidden = true; $$(".as.is-sel").forEach((x) => x.classList.remove("is-sel")); cur = null; }
+  $("#b-close").addEventListener("click", close);
+  $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") close(); });
+  $("#altshow").addEventListener("click", () => { $("#altbox").hidden = false; $("#altshow").hidden = true; $("#f-alt").focus(); });
+  $("#sheet form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const first = $("#f-first").value.trim(), last = $("#f-last").value.trim(), role = $("#f-role").value.trim(), alt = $("#f-alt").value.trim();
+    if (!first) { $("#sh-err").textContent = "Bitte mindestens den Vornamen eintragen."; return; }
+    const twin = list.find((x) => x.seat !== cur && norm(full(x)) === norm(first + " " + last));
+    if (twin && !confirm(first + " " + last + " sitzt schon auf Platz " + twin.seat + ". Trotzdem hier auch eintragen?")) return;
+    list = list.filter((x) => x.seat !== cur);
+    list.push({ first, last, alt, role, seat: cur });
+    close(); saveDraft();
+    toast((first + " " + last).trim() + " → Platz " + list[list.length - 1].seat);
+  });
+  $("#b-clear").addEventListener("click", () => {
+    const g = list.find((x) => x.seat === cur);
+    if (!g || !confirm(full(g) + " von Platz " + cur + " entfernen?")) return;
+    list = list.filter((x) => x.seat !== cur); close(); saveDraft(); toast("Platz " + g.seat + " ist wieder frei");
+  });
+  $("#b-move").addEventListener("click", () => {
+    const g = list.find((x) => x.seat === cur);
+    moving = g; const src = cur; close();
+    $('.as[data-n="' + src + '"]').classList.add("is-src");
+    $("#ap").classList.add("is-moving");
+    $("#mv-t").textContent = "Tippe auf den neuen Platz für " + g.first + ".";
+    $("#movebar").hidden = false;
+  });
+  function endMove() { moving = null; $("#movebar").hidden = true; $("#ap").classList.remove("is-moving"); $$(".as.is-src").forEach((x) => x.classList.remove("is-src")); }
+  $("#mv-x").addEventListener("click", endMove);
+  function moveTo(n) {
+    const g = moving, other = list.find((x) => x.seat === n);
+    if (n === g.seat) { endMove(); return; }
+    if (other) other.seat = g.seat;
+    g.seat = n; endMove(); saveDraft();
+    toast(other ? g.first + " und " + other.first + " haben getauscht" : g.first + " sitzt jetzt auf Platz " + n);
+  }
+
+  // ----- GitHub-Schlüssel -----
+  function openKey() { $("#key").hidden = false; $("#key-in").value = ""; $("#key-err").textContent = ""; }
+  $("#keybtn").addEventListener("click", openKey);
+  $("#key-x").addEventListener("click", () => { $("#key").hidden = true; });
+  $("#key-save").addEventListener("click", async () => {
+    const t = $("#key-in").value.trim(), err = $("#key-err");
+    if (!t) { err.textContent = "Bitte den Schlüssel einfügen."; return; }
+    err.textContent = "Wird geprüft …";
+    try {
+      const r = await fetch("https://api.github.com/repos/" + REPO, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } });
+      if (!r.ok) { err.textContent = "Dieser Schlüssel funktioniert nicht (Fehler " + r.status + "). Bitte nochmal prüfen."; return; }
+      const j = await r.json();
+      if (j.permissions && j.permissions.push === false) { err.textContent = "Der Schlüssel darf nichts ändern. Bitte bei „Contents“ „Read and write“ wählen."; return; }
+    } catch (e) { err.textContent = "Keine Verbindung zu GitHub."; return; }
+    token = t; ls.set("cf-gh", t); $("#key").hidden = true; keyState(); toast("Schlüssel gespeichert");
+  });
+  function keyState() { $("#keystate").textContent = token ? "Schlüssel ist auf diesem Gerät gespeichert." : "Noch kein Schlüssel auf diesem Gerät."; $("#keybtn").textContent = token ? "Schlüssel ändern" : "Schlüssel einrichten"; }
+  keyState();
+
+  // ----- Veröffentlichen -----
+  async function pubData() {
+    const pub = [];
+    for (const g of list) {
+      const item = { n: g.first, r: { de: g.role || "", sk: ROLES[g.role] || "" }, s: g.seat };
+      if (g.last) {
+        const names = [full(g)].concat((g.alt || "").split(",").map((x) => x.trim()).filter(Boolean));
+        item.k = await Promise.all(names.map(hash));
+      } else { item.k = [await hash(g.first)]; item.f = 1; }
+      pub.push(item);
+    }
+    return pub;
+  }
+  $("#pub").addEventListener("click", async () => {
+    if (!token) { openKey(); toast("Zum Veröffentlichen braucht es einmalig den Schlüssel"); return; }
+    const btn = $("#pub"); btn.disabled = true; btn.textContent = "Wird gespeichert …";
+    try {
+      const data = { v: 2, updated: new Date().toISOString().slice(0, 19) + "Z", pub: await pubData(), enc: await encrypt(list, pw) };
+      let sha;
+      const g = await fetch(API + "?ref=main&t=" + Date.now(), { headers: gh(), cache: "no-store" });
+      if (g.ok) sha = (await g.json()).sha;
+      else if (g.status === 401 || g.status === 403) throw Object.assign(new Error("key"), { st: g.status });
+      const body = { message: "Sitzplan aktualisiert (" + list.length + " Gäste)", content: b64(te.encode(JSON.stringify(data, null, 1))), branch: "main" };
+      if (sha) body.sha = sha;
+      const r = await fetch(API, { method: "PUT", headers: gh({ "Content-Type": "application/json" }), body: JSON.stringify(body) });
+      if (r.status === 401 || r.status === 403) throw Object.assign(new Error("key"), { st: r.status });
+      if (!r.ok) throw Object.assign(new Error("put"), { st: r.status });
+      dirty = false; base = data.updated; ls.del("cf-admin-draft"); $("#draft").hidden = true;
+      render(); toast("Gespeichert! In ca. 1 Minute ist der Sitzplan für alle sichtbar.", 4500);
+    } catch (e) {
+      if (e.message === "key") { toast("Der Schlüssel funktioniert nicht mehr. Bitte neu einrichten.", 4500); openKey(); }
+      else toast("Speichern hat nicht geklappt (" + (e.st || "Verbindung") + "). Deine Änderungen bleiben auf diesem Gerät.", 5000);
+    } finally { btn.textContent = "Veröffentlichen"; btn.disabled = !dirty; }
+  });
+  addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+})();
+</script>
+</body>
+</html>
