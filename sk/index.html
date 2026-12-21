@@ -1626,7 +1626,7 @@ html:not(.js) .scratch__foil { display: none; }
     whatsapp: "436604444471", // Nummer für Zusagen (mit Ländervorwahl, ohne + und Leerzeichen)
     rsvpBy: "",               // Zusage bis, slowakisch, z. B. "1. marca 2027"
     spotify: "",
-    songsApi: "",             // Web-App-URL (Google Apps Script) für die gemeinsame Musikwunsch-Liste              // Link zu „Spring 1“ auf Spotify (Teilen → Link kopieren); leer = Spotify-Suche
+    songsApi: "https://script.google.com/macros/s/AKfycbxYUgkR6Ie3wuP5p2dcIX4IPbO5KxPG9pENhi7fZr2u6ust9za0QnjTPmrH2A06IfKP/exec",             // Web-App-URL (Google Apps Script) für die gemeinsame Musikwunsch-Liste              // Link zu „Spring 1“ auf Spotify (Teilen → Link kopieren); leer = Spotify-Suche
     ceremony: Date.UTC(2027, 5, 26, 11, 0, 0) // Trauung 13:00 Uhr in Wien (Sommerzeit = UTC+2)
   };
 
@@ -2505,7 +2505,8 @@ html:not(.js) .scratch__foil { display: none; }
   (() => {
     const box = $("#mw");
     if (!box) return;
-    const D = box.dataset, api = CONFIG.songsApi || "";
+    const D = box.dataset;
+    let api = CONFIG.songsApi || "";
     const form = $("#mw-form"), list = $("#mw-list"), cnt = $("#mw-count"), st = $("#mw-status"), btn = form.querySelector(".mw__go");
     const nameIn = $("#mw-name");
     const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -2525,8 +2526,9 @@ html:not(.js) .scratch__foil { display: none; }
       try {
         const r = await fetch(api + (api.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
         const j = await r.json();
+        if (!j.ok) throw new Error("api");
         songs = j.songs || []; render(false);
-      } catch (e) { list.innerHTML = '<li class="mw__empty">' + esc(D.mwErr) + "</li>"; }
+      } catch (e) { api = ""; box.classList.add("is-off"); st.textContent = D.mwOff; }
     }
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
