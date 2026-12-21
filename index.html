@@ -1047,10 +1047,12 @@ html:not(.js) .scratch__foil { display: none; }
 .wx-star { animation: hint 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .wx-sun, .wx-cl, .wx-cl2, .wx-drop, .wx-bolt, .wx-star { animation: none; } }
 @media (max-width: 360px) { .wx__top { grid-template-columns: 5rem 1fr; } .wx__art { width: 5rem; height: 4.4rem; } .wx__t b { font-size: 2.4rem; } }
+
+.is-back #intro { display: none !important; }
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add("js", "is-locked");</script>
+<script>(function(){var r=document.documentElement,b=false;try{b=sessionStorage.getItem("cf-open")==="1"}catch(e){}r.classList.add("js",b?"is-back":"is-locked");if(b&&"scrollRestoration" in history)history.scrollRestoration="manual";})();</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1823,6 +1825,7 @@ html:not(.js) .scratch__foil { display: none; }
 
   function reveal() {
     intro.hidden = true;
+    try { sessionStorage.setItem("cf-open", "1"); } catch (e) {}
     root.classList.remove("is-locked");
     root.classList.add("is-revealed");
     layoutTl();
@@ -1847,7 +1850,7 @@ html:not(.js) .scratch__foil { display: none; }
     timers = [];
     anims.forEach((a) => a.cancel());
     anims = [];
-    root.classList.remove("is-opening", "is-blooming", "is-revealed");
+    root.classList.remove("is-opening", "is-blooming", "is-revealed", "is-back");
     root.classList.add("is-locked");
     intro.hidden = false;
     void intro.offsetWidth;
@@ -2101,6 +2104,28 @@ html:not(.js) .scratch__foil { display: none; }
       if (ic) { ic.innerHTML = art(c, false, false); ic.classList.add("is-live"); ic.querySelector("svg").style.width = "2.2rem"; }
     }).catch(() => {});
   })();
+
+
+  // Zurück von einer Unterseite: Umschlag nicht noch einmal zeigen, sondern an die alte Stelle springen
+  const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  const yKey = "cf-y:" + location.pathname;
+  if (root.classList.contains("is-back")) {
+    ready = true; opening = true; idleOn = false;
+    reveal();
+    const nav = ((performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {}).type;
+    let fromSub = false;
+    try { const u = new URL(document.referrer); fromSub = u.origin === location.origin && /\/(hotels|musik|sitzplan)\//.test(u.pathname); } catch (e) {}
+    const y = +ss.get(yKey) || 0;
+    if (y > 0 && (nav === "back_forward" || nav === "reload" || fromSub)) {
+      const go = () => window.scrollTo(0, y);
+      go(); requestAnimationFrame(go); setTimeout(go, 150); setTimeout(go, 600);
+      addEventListener("load", go, { once: true });
+    }
+  }
+  const saveY = () => { if (!root.classList.contains("is-locked")) ss.set(yKey, String(Math.round(window.scrollY))); };
+  addEventListener("pagehide", saveY);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveY(); });
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("a[href]")) saveY(); }, true);
 
   // Blütenregen nach der Zusage
   let raining = false;

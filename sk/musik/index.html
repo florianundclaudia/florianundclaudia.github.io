@@ -220,5 +220,18 @@ input:focus { outline: 2px solid var(--wax); outline-offset: 1px; border-color: 
   })();
 
 </script>
+<script>
+(function () {
+  var depth = history.length;
+  document.querySelectorAll("a.back, a.mono").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      try {
+        var ref = document.referrer ? new URL(document.referrer) : null, to = new URL(a.href);
+        if (ref && ref.origin === location.origin && ref.pathname === to.pathname && history.length === depth && history.length > 1) { e.preventDefault(); history.back(); }
+      } catch (x) {}
+    });
+  });
+})();
+</script>
 </body>
 </html>

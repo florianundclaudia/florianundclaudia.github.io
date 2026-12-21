@@ -186,5 +186,18 @@ h1 { margin-top: .5rem; font: italic 400 clamp(2.4rem, 10vw, 3.2rem)/1.04 var(--
   <aside class="card notes"><h2>Dobré vedieť</h2><ul><li>Ceny sú orientačné za dvojlôžkovú izbu na noc (stav december 2026). Koniec júna je hlavná sezóna, cez svadobný víkend môžu byť ceny vyššie.</li><li>Rezervujte radšej skôr, hotely v okolí sú malé.</li><li>Čas jazdy a vzdialenosti od Karolinenhofu podľa Google Maps, hodnotenia podľa Google.</li><li>Kresby ukazujú, aký typ domu to je. Skutočné fotky nájdete cez „Fotky a hodnotenia“.</li></ul></aside>
   <p class="foot">Claudia & Florian · 26. júna 2027</p>
 </main>
+<script>
+(function () {
+  var depth = history.length;
+  document.querySelectorAll("a.back, a.mono").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      try {
+        var ref = document.referrer ? new URL(document.referrer) : null, to = new URL(a.href);
+        if (ref && ref.origin === location.origin && ref.pathname === to.pathname && history.length === depth && history.length > 1) { e.preventDefault(); history.back(); }
+      } catch (x) {}
+    });
+  });
+})();
+</script>
 </body>
 </html>
