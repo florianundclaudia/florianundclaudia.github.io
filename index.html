@@ -1049,6 +1049,15 @@ html:not(.js) .scratch__foil { display: none; }
 @media (max-width: 360px) { .wx__top { grid-template-columns: 5rem 1fr; } .wx__art { width: 5rem; height: 4.4rem; } .wx__t b { font-size: 2.4rem; } }
 
 .is-back #intro { display: none !important; }
+
+/* ===== Zusage speichern ===== */
+button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.wax-btn.is-busy { pointer-events: none; }
+.wax-btn.is-busy .wax-btn__seal { animation: rsvpBusy 1s ease-in-out infinite; }
+@keyframes rsvpBusy { 0%, 100% { transform: scale(.94); opacity: .75; } 50% { transform: scale(1); opacity: 1; } }
+.rsvp-fail { display: grid; gap: .7rem; justify-items: center; padding: .9rem 1rem; border-left: 2px solid var(--wax); background: rgba(140, 28, 34, .06); text-align: center; }
+.rsvp-fail[hidden] { display: none; }
+.rsvp-fail p { margin: 0; }
 </style>
 </head>
 <body>
@@ -1624,24 +1633,20 @@ html:not(.js) .scratch__foil { display: none; }
         </div>
         <p class="diet__warn" id="diet-warn" data-t="Bitte für alle {n} Personen auswählen." hidden></p>
         <p class="diet__hint diet__hint--all">Allergien oder Unverträglichkeiten</p>
-        <div class="chips" id="all-chips"><button type="button" class="chip" aria-pressed="false" data-v="Gluten">Gluten</button><button type="button" class="chip" aria-pressed="false" data-v="Laktose">Laktose</button><button type="button" class="chip" aria-pressed="false" data-v="Nüsse">Nüsse</button><button type="button" class="chip" aria-pressed="false" data-v="Fisch & Meeresfrüchte">Fisch & Meeresfrüchte</button><button type="button" class="chip" aria-pressed="false" data-v="Ei">Ei</button><button type="button" class="chip" aria-pressed="false" data-v="Andere">Andere</button></div>
+        <div class="chips" id="all-chips"><button type="button" class="chip" aria-pressed="false" data-v="Gluten" data-de="Gluten">Gluten</button><button type="button" class="chip" aria-pressed="false" data-v="Laktose" data-de="Laktose">Laktose</button><button type="button" class="chip" aria-pressed="false" data-v="Nüsse" data-de="Nüsse">Nüsse</button><button type="button" class="chip" aria-pressed="false" data-v="Fisch & Meeresfrüchte" data-de="Fisch & Meeresfrüchte">Fisch & Meeresfrüchte</button><button type="button" class="chip" aria-pressed="false" data-v="Ei" data-de="Ei">Ei</button><button type="button" class="chip" aria-pressed="false" data-v="Andere" data-de="Andere">Andere</button></div>
         <div class="field" id="all-other-f" hidden><label for="all-other">Welche?</label><input type="text" id="all-other" maxlength="80" placeholder="z. B. Erdbeeren"></div>
       </fieldset>
       <div class="field">
         <label for="rsvp-note">Anmerkungen <span>(optional)</span></label>
         <textarea id="rsvp-note" name="note" rows="3" placeholder="z. B. Kinderstuhl, wir kommen später"></textarea>
       </div>
-      <a class="wax-btn" id="rsvp-send" href="https://wa.me/436604444471" target="_blank" rel="noopener">
-        <span class="wax-btn__seal"><img src="img/seal-wa.webp" width="480" height="480" alt=""><span class="wax-btn__glint"></span></span>
-        <span class="wax-btn__label">Antwort per WhatsApp senden</span>
-      </a>
-      <p class="small-print" style="margin:0;text-align:center">WhatsApp öffnet sich mit eurer fertigen Nachricht an Claudia &amp; Florian. Dort nur noch auf Senden tippen.</p>
-      <p class="done" id="rsvp-done" hidden>Danke! Falls sich WhatsApp nicht geöffnet hat, kopiert einfach den Text unten und schickt ihn uns an +43 660 4444471.</p>
-      <details class="copy" id="rsvp-copy-box">
-        <summary>Kein WhatsApp? Text anzeigen und kopieren</summary>
-        <pre id="rsvp-preview"></pre>
-        <button class="btn" type="button" id="rsvp-copy">Text kopieren</button>
-      </details>
+      <button class="wax-btn" id="rsvp-send" type="button">
+        <span class="wax-btn__seal"><img src="img/seal-rings.webp" width="320" height="320" alt=""><span class="wax-btn__glint"></span></span>
+        <span class="wax-btn__label">Antwort senden</span>
+      </button>
+      <p class="small-print" style="margin:0;text-align:center">Eure Antwort kommt direkt bei uns an. Ändert sich etwas? Schickt sie einfach noch einmal, es zählt immer die letzte.</p>
+      <p class="done" id="rsvp-done" role="status" hidden></p>
+      <div class="rsvp-fail" id="rsvp-fail" role="alert" hidden><p>Das hat leider nicht geklappt. Schickt uns eure Antwort bitte per WhatsApp:</p><a class="btn" id="rsvp-wa" href="https://wa.me/436604444471" target="_blank" rel="noopener">Per WhatsApp senden</a></div>
     </form>
   </section>
 
@@ -1977,8 +1982,7 @@ html:not(.js) .scratch__foil { display: none; }
     $("#diet-field").hidden = !yesEl.checked;
     const text = message();
     const num = CONFIG.whatsapp.replace(/\D/g, "");
-    send.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
-    $("#rsvp-preview").textContent = text;
+    $("#rsvp-wa").href = "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
     if (nameEl.value.trim()) $("#rsvp-error").hidden = true;
   }
   $("#rsvp").addEventListener("input", update);
@@ -1989,31 +1993,42 @@ html:not(.js) .scratch__foil { display: none; }
     el.value = Math.min(+el.max, Math.max(+el.min, clampNum(el) + Number(b.dataset.step)));
     update();
   }));
-  send.addEventListener("click", (e) => {
-    if (!nameEl.value.trim()) {
-      e.preventDefault();
-      $("#rsvp-error").hidden = false;
-      nameEl.focus();
-      return;
-    }
-    update();
-    if (yesEl.checked) celebrate();
-    setTimeout(() => { $("#rsvp-done").hidden = false; }, 600);
-  });
-  $("#rsvp-copy").addEventListener("click", () => {
-    const btn = $("#rsvp-copy");
-    const fallback = () => {
-      const r = document.createRange();
-      r.selectNodeContents($("#rsvp-preview"));
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(r);
-      btn.textContent = "Text markiert, jetzt kopieren";
-    };
-    try {
-      navigator.clipboard.writeText(message()).then(() => { btn.textContent = "Kopiert"; }, fallback);
-    } catch (e) { fallback(); }
-  });
+  const RS = {"label": "Antwort senden", "busy": "Wird gesendet …", "small": "Eure Antwort kommt direkt bei uns an. Ändert sich etwas? Schickt sie einfach noch einmal, es zählt immer die letzte.", "ok_yes": "Danke, wir freuen uns riesig! Eure Zusage ist bei uns angekommen.", "ok_no": "Schade, dass ihr nicht dabei sein könnt. Danke für eure Antwort!", "fail": "Das hat leider nicht geklappt. Schickt uns eure Antwort bitte per WhatsApp:", "fail_btn": "Per WhatsApp senden"};
+
+  // ===== Zusage speichern (Google-Tabelle), WhatsApp nur noch als Notlösung =====
+  (() => {
+    const failBox = $("#rsvp-fail"), done = $("#rsvp-done"), label = send.querySelector(".wax-btn__label");
+    let busy = false;
+    send.addEventListener("click", async () => {
+      if (busy) return;
+      if (!nameEl.value.trim()) { $("#rsvp-error").hidden = false; nameEl.focus(); return; }
+      update();
+      const yes = yesEl.checked;
+      const chips = [...document.querySelectorAll("#all-chips .chip")], other = chips[chips.length - 1];
+      const on = (c) => c.getAttribute("aria-pressed") === "true";
+      const data = {
+        type: "rsvp", name: nameEl.value.trim(), attend: yes ? "ja" : "nein", adults: clampNum(adultsEl), kids: clampNum(kidsEl),
+        meat: diet.meat, veg: diet.veg, vegan: diet.vegan,
+        allergies: chips.filter((c) => c !== other && on(c)).map((c) => c.dataset.de || c.dataset.v),
+        other: on(other) ? (($("#all-other").value || "").trim() || other.dataset.de || other.dataset.v) : "",
+        note: noteEl.value.trim(), lang: document.documentElement.lang || "de", hp: ""
+      };
+      busy = true; send.classList.add("is-busy"); label.textContent = RS.busy; failBox.hidden = true; done.hidden = true;
+      try {
+        if (!CONFIG.songsApi) throw new Error("api");
+        const r = await fetch(CONFIG.songsApi, { method: "POST", body: JSON.stringify(data) });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.err || "x");
+        done.textContent = yes ? RS.ok_yes : RS.ok_no;
+        done.hidden = false;
+        if (yes) celebrate();
+      } catch (e) {
+        failBox.hidden = false;
+      } finally {
+        busy = false; send.classList.remove("is-busy"); label.textContent = RS.label;
+      }
+    });
+  })();
   update();
 
   const WX_DE = ["sonnig", "überwiegend sonnig", "teils bewölkt", "bewölkt", "neblig", "Nieselregen", "Regen", "Schnee", "Regenschauer", "Schneeschauer", "Gewitter"];

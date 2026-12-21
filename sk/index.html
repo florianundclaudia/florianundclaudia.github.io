@@ -1050,6 +1050,15 @@ html:not(.js) .scratch__foil { display: none; }
 @media (max-width: 360px) { .wx__top { grid-template-columns: 5rem 1fr; } .wx__art { width: 5rem; height: 4.4rem; } .wx__t b { font-size: 2.4rem; } }
 
 .is-back #intro { display: none !important; }
+
+/* ===== Zusage speichern ===== */
+button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.wax-btn.is-busy { pointer-events: none; }
+.wax-btn.is-busy .wax-btn__seal { animation: rsvpBusy 1s ease-in-out infinite; }
+@keyframes rsvpBusy { 0%, 100% { transform: scale(.94); opacity: .75; } 50% { transform: scale(1); opacity: 1; } }
+.rsvp-fail { display: grid; gap: .7rem; justify-items: center; padding: .9rem 1rem; border-left: 2px solid var(--wax); background: rgba(140, 28, 34, .06); text-align: center; }
+.rsvp-fail[hidden] { display: none; }
+.rsvp-fail p { margin: 0; }
 </style>
 </head>
 <body>
@@ -1625,24 +1634,20 @@ html:not(.js) .scratch__foil { display: none; }
         </div>
         <p class="diet__warn" id="diet-warn" data-t="Vyberte, prosím, pre všetky osoby ({n})." hidden></p>
         <p class="diet__hint diet__hint--all">Alergie alebo neznášanlivosti</p>
-        <div class="chips" id="all-chips"><button type="button" class="chip" aria-pressed="false" data-v="Lepok">Lepok</button><button type="button" class="chip" aria-pressed="false" data-v="Laktóza">Laktóza</button><button type="button" class="chip" aria-pressed="false" data-v="Orechy">Orechy</button><button type="button" class="chip" aria-pressed="false" data-v="Ryby a morské plody">Ryby a morské plody</button><button type="button" class="chip" aria-pressed="false" data-v="Vajcia">Vajcia</button><button type="button" class="chip" aria-pressed="false" data-v="Iné">Iné</button></div>
+        <div class="chips" id="all-chips"><button type="button" class="chip" aria-pressed="false" data-v="Lepok" data-de="Gluten">Lepok</button><button type="button" class="chip" aria-pressed="false" data-v="Laktóza" data-de="Laktose">Laktóza</button><button type="button" class="chip" aria-pressed="false" data-v="Orechy" data-de="Nüsse">Orechy</button><button type="button" class="chip" aria-pressed="false" data-v="Ryby a morské plody" data-de="Fisch & Meeresfrüchte">Ryby a morské plody</button><button type="button" class="chip" aria-pressed="false" data-v="Vajcia" data-de="Ei">Vajcia</button><button type="button" class="chip" aria-pressed="false" data-v="Iné" data-de="Andere">Iné</button></div>
         <div class="field" id="all-other-f" hidden><label for="all-other">Aké?</label><input type="text" id="all-other" maxlength="80" placeholder="napr. jahody"></div>
       </fieldset>
       <div class="field">
         <label for="rsvp-note">Poznámky <span>(nepovinné)</span></label>
         <textarea id="rsvp-note" name="note" rows="3" placeholder="napr. detská stolička, prídeme neskôr"></textarea>
       </div>
-      <a class="wax-btn" id="rsvp-send" href="https://wa.me/436604444471" target="_blank" rel="noopener">
-        <span class="wax-btn__seal"><img src="img/seal-wa.webp" width="480" height="480" alt=""><span class="wax-btn__glint"></span></span>
-        <span class="wax-btn__label">Odpovedať cez WhatsApp</span>
-      </a>
-      <p class="small-print" style="margin:0;text-align:center">Otvorí sa WhatsApp s hotovou správou pre Claudiu a Floriana. Stačí už len ťuknúť na Odoslať.</p>
-      <p class="done" id="rsvp-done" hidden>Ďakujeme! Ak sa WhatsApp neotvoril, skopírujte text nižšie a pošlite nám ho na +43 660 4444471.</p>
-      <details class="copy" id="rsvp-copy-box">
-        <summary>Nemáte WhatsApp? Zobraziť a skopírovať text</summary>
-        <pre id="rsvp-preview"></pre>
-        <button class="btn" type="button" id="rsvp-copy">Skopírovať text</button>
-      </details>
+      <button class="wax-btn" id="rsvp-send" type="button">
+        <span class="wax-btn__seal"><img src="img/seal-rings.webp" width="320" height="320" alt=""><span class="wax-btn__glint"></span></span>
+        <span class="wax-btn__label">Odoslať odpoveď</span>
+      </button>
+      <p class="small-print" style="margin:0;text-align:center">Vaša odpoveď príde priamo k nám. Ak sa niečo zmení, jednoducho ju pošlite znova, platí vždy posledná.</p>
+      <p class="done" id="rsvp-done" role="status" hidden></p>
+      <div class="rsvp-fail" id="rsvp-fail" role="alert" hidden><p>Nepodarilo sa. Pošlite nám, prosím, odpoveď cez WhatsApp:</p><a class="btn" id="rsvp-wa" href="https://wa.me/436604444471" target="_blank" rel="noopener">Poslať cez WhatsApp</a></div>
     </form>
   </section>
 
@@ -1978,8 +1983,7 @@ html:not(.js) .scratch__foil { display: none; }
     $("#diet-field").hidden = !yesEl.checked;
     const text = message();
     const num = CONFIG.whatsapp.replace(/\D/g, "");
-    send.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
-    $("#rsvp-preview").textContent = text;
+    $("#rsvp-wa").href = "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
     if (nameEl.value.trim()) $("#rsvp-error").hidden = true;
   }
   $("#rsvp").addEventListener("input", update);
@@ -1990,31 +1994,42 @@ html:not(.js) .scratch__foil { display: none; }
     el.value = Math.min(+el.max, Math.max(+el.min, clampNum(el) + Number(b.dataset.step)));
     update();
   }));
-  send.addEventListener("click", (e) => {
-    if (!nameEl.value.trim()) {
-      e.preventDefault();
-      $("#rsvp-error").hidden = false;
-      nameEl.focus();
-      return;
-    }
-    update();
-    if (yesEl.checked) celebrate();
-    setTimeout(() => { $("#rsvp-done").hidden = false; }, 600);
-  });
-  $("#rsvp-copy").addEventListener("click", () => {
-    const btn = $("#rsvp-copy");
-    const fallback = () => {
-      const r = document.createRange();
-      r.selectNodeContents($("#rsvp-preview"));
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(r);
-      btn.textContent = "Text je označený, teraz ho skopírujte";
-    };
-    try {
-      navigator.clipboard.writeText(message()).then(() => { btn.textContent = "Skopírované"; }, fallback);
-    } catch (e) { fallback(); }
-  });
+  const RS = {"label": "Odoslať odpoveď", "busy": "Odosiela sa …", "small": "Vaša odpoveď príde priamo k nám. Ak sa niečo zmení, jednoducho ju pošlite znova, platí vždy posledná.", "ok_yes": "Ďakujeme, veľmi sa tešíme! Vaša odpoveď k nám dorazila.", "ok_no": "Škoda, že nemôžete prísť. Ďakujeme za odpoveď!", "fail": "Nepodarilo sa. Pošlite nám, prosím, odpoveď cez WhatsApp:", "fail_btn": "Poslať cez WhatsApp"};
+
+  // ===== Zusage speichern (Google-Tabelle), WhatsApp nur noch als Notlösung =====
+  (() => {
+    const failBox = $("#rsvp-fail"), done = $("#rsvp-done"), label = send.querySelector(".wax-btn__label");
+    let busy = false;
+    send.addEventListener("click", async () => {
+      if (busy) return;
+      if (!nameEl.value.trim()) { $("#rsvp-error").hidden = false; nameEl.focus(); return; }
+      update();
+      const yes = yesEl.checked;
+      const chips = [...document.querySelectorAll("#all-chips .chip")], other = chips[chips.length - 1];
+      const on = (c) => c.getAttribute("aria-pressed") === "true";
+      const data = {
+        type: "rsvp", name: nameEl.value.trim(), attend: yes ? "ja" : "nein", adults: clampNum(adultsEl), kids: clampNum(kidsEl),
+        meat: diet.meat, veg: diet.veg, vegan: diet.vegan,
+        allergies: chips.filter((c) => c !== other && on(c)).map((c) => c.dataset.de || c.dataset.v),
+        other: on(other) ? (($("#all-other").value || "").trim() || other.dataset.de || other.dataset.v) : "",
+        note: noteEl.value.trim(), lang: document.documentElement.lang || "de", hp: ""
+      };
+      busy = true; send.classList.add("is-busy"); label.textContent = RS.busy; failBox.hidden = true; done.hidden = true;
+      try {
+        if (!CONFIG.songsApi) throw new Error("api");
+        const r = await fetch(CONFIG.songsApi, { method: "POST", body: JSON.stringify(data) });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.err || "x");
+        done.textContent = yes ? RS.ok_yes : RS.ok_no;
+        done.hidden = false;
+        if (yes) celebrate();
+      } catch (e) {
+        failBox.hidden = false;
+      } finally {
+        busy = false; send.classList.remove("is-busy"); label.textContent = RS.label;
+      }
+    });
+  })();
   update();
 
   const WX_DE = ["slnečno", "prevažne slnečno", "polojasno", "zamračené", "hmla", "mrholenie", "dážď", "sneh", "prehánky", "snehové prehánky", "búrky"];
