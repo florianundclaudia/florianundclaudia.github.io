@@ -138,7 +138,7 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
     <input type="range" id="time" min="5" max="21.5" step="0.25" value="14" aria-label="Uhrzeit">
     <div class="out"><b id="timeOut"></b><span id="sunOut"></span></div>
   </div>
-  <p class="note">Ausrichtung angenommen: Straße im Südwesten, Garten im Nordosten. Gestaltung als Vorschlag: Vinylboden in Eichenoptik, Wände in Beige, Bad und WC in Marmoroptik, Holzlamellen im Vorraum, am Fernseher und hinter dem Bett. Haus 2 hat den Standardgrundriss im EG.</p>
+  <p class="note">Ausrichtung angenommen: Straße im Südwesten, Garten im Nordosten. Gestaltung als Vorschlag: Vinylboden in Eichenoptik, Wände in Beige mit weißen Sockelleisten, Bad und WC in Marmoroptik, Holzlamellen im Vorraum, am Fernseher und hinter dem Bett, Deko und Pflanzen nur zur Stimmung. Haus 2 hat den Standardgrundriss im EG.</p>
 </aside>
 <div id="hint"></div>
 <div id="mapBox" class="card"><canvas id="map" aria-label="Lageplan mit deiner Position, antippen zum Hinspringen"></canvas><span id="lvl">EG</span></div>
@@ -373,7 +373,7 @@ const FURN = [
   { k: 'wc', lv: 1, r: [0.93, 6.25, 1.29, 6.80], o: 'y-' },                   // WC hinter der T-Wand, Fenster F14
   { k: 'shower', lv: 1, r: [1.93, 5.55, 3.40, 6.80], hd: [2.66, 6.70] },       // Walk-in-Dusche hinter der T-Wand
   { k: 'cab', lv: 1, r: [2.85, 3.51, 3.40, 3.95], z1: 2.00, o: 'y+', solid: 1 },                // Hochschrank
-  { k: 'panel', lv: 1, r: [2.22, 3.50, 2.78, 3.57], z0: 0.50, z1: 1.60, m: 'black' },           // Handtuchheizkörper
+  { k: 'rad', lv: 1, r: [2.22, 3.50, 2.78, 3.555], z0: 0.50, z1: 1.60, o: 'y+', towel: 1 },       // Handtuchheizkörper mit Handtuch
   { k: 'spot', lv: 1, at: [0.90, 4.60] }, { k: 'spot', lv: 1, at: [2.66, 6.15] }, { k: 'spot', lv: 1, at: [1.30, 6.20] },
   // Kinderzimmer 2
   { k: 'cab', lv: 1, r: [0.33, 7.12, 2.40, 7.70], z1: 2.20, o: 'y+', solid: 1 },
@@ -390,12 +390,81 @@ const FURN = [
   { k: 'sconce', lv: 1, at: [0.335, 12.98], z: 1.30, o: 'x+' }, { k: 'sconce', lv: 1, at: [0.335, 15.32], z: 1.30, o: 'x+' },
   { k: 'rug', lv: 1, r: [2.40, 13.40, 3.30, 14.90], m: 'rugC' },
   { k: 'curtain', lv: 1, r: [0.85, 15.44, 1.10, 15.48] }, { k: 'curtain', lv: 1, r: [2.30, 15.44, 2.55, 15.48] },
-  { k: 'curtain', lv: 1, r: [0.32, 11.60, 0.36, 11.85] }, { k: 'curtain', lv: 1, r: [0.32, 12.85, 0.36, 13.04] },
+  { k: 'curtain', lv: 1, r: [0.32, 11.42, 0.36, 11.85] },
   // Ankleide: Eichenfronten mit langen schwarzen Griffen und Licht unten
   { k: 'cab', lv: 1, r: [3.50, 12.48, 4.10, 14.90], z1: 2.40, o: 'x+', led: 1, solid: 1 },
   { k: 'cab', lv: 1, r: [5.00, 12.48, 5.60, 14.90], z1: 2.40, o: 'x-', led: 1, solid: 1 },
   { k: 'spot', lv: 1, at: [4.55, 13.20] }, { k: 'spot', lv: 1, at: [4.55, 14.60] },
-  { k: 'shelf', lv: 1, r: [5.20, 9.66, 5.60, 11.20], z1: 2.00, solid: 1 }
+  { k: 'shelf', lv: 1, r: [5.20, 9.66, 5.60, 11.20], z1: 2.00, solid: 1 },
+  // ---- Details und Deko, beide Häuser
+  // Vorraum: Mäntel und Tasche an den Haken, Schuhe unter der Bank, Bild
+  { k: 'coat', lv: 0, at: [5.57, 1.85], o: 'x-', z: 1.72, len: 0.95, m: 'coatC' },
+  { k: 'coat', lv: 0, at: [5.57, 2.45], o: 'x-', z: 1.72, len: 0.85, m: 'coatG' },
+  { k: 'coat', lv: 0, at: [5.57, 3.05], o: 'x-', z: 1.72, len: 0.42, w: 0.32, dp: 0.08, m: 'basket', bag: 1 },
+  { k: 'shoes', lv: 0, at: [5.38, 1.82] }, { k: 'shoes', lv: 0, at: [5.38, 2.42], m: 'sole' },
+  { k: 'art', lv: 0, r: [3.50, 1.95, 3.522, 2.85], z0: 1.15, z1: 2.05, o: 'x+', v: 1 },
+  // WC: Papierhalter, Seifenspender, Duschrinne
+  { k: 'tp', lv: 0, at: [0.505, 1.80], o: 'x+', z: 0.72 },
+  { k: 'disp', lv: 0, at: [0.56, 0.48], z: 0.90, m: 'amber' },
+  { k: 'box', lv: 0, r: [0.45, 2.80, 1.65, 2.85], z0: 0.003, z1: 0.0065, m: 'ring' },
+  // Küche: Kaffeemaschine, Schneidbretter, Kräuter, Insel mit Zweigen, Obstschale, Kochbüchern
+  { k: 'coffee', lv: 0, r: [0.33, 10.00, 0.62, 10.27], o: 'x+' },
+  { k: 'board', lv: 0, r: [0.315, 7.45, 0.335, 7.85], z0: 0.905, z1: 1.32, wall: 'x-' },
+  { k: 'board', lv: 0, r: [0.34, 7.52, 0.358, 7.80], z0: 0.905, z1: 1.20, wall: 'x-' },
+  { k: 'vase', lv: 0, at: [0.55, 9.62], z: 0.90, m: 'potT', s: 0.75, stems: 6, sl: 0.4, ll: 0.035, lw: 0.75, lc: 0x5d7f43, per: 16, seed: 41 },
+  { k: 'vase', lv: 0, at: [2.45, 8.15], z: 0.92, m: 'vaseW', s: 1.25, stems: 6, sl: 1.0, ll: 0.06, lw: 0.32, lc: 0x7d8c66, per: 30, seed: 43 },
+  { k: 'bowl', lv: 0, at: [2.32, 9.50], z: 0.92, fruit: 1 },
+  { k: 'books', lv: 0, at: [2.68, 9.48], z: 0.92, n: 2, lie: 1, seed: 5 },
+  // Essen: Tischläufer, Vase mit Eukalyptus, Kerzen
+  { k: 'box', lv: 0, r: [2.27, 11.00, 2.63, 12.70], z0: 0.76, z1: 0.763, m: 'linen' },
+  { k: 'vase', lv: 0, at: [2.45, 11.85], z: 0.763, m: 'vaseS', shape: 1, s: 0.9, stems: 7, sl: 0.42, ll: 0.035, lw: 0.95, lc: 0x8fa597, per: 22, seed: 45 },
+  { k: 'candle', lv: 0, at: [2.45, 11.42], z: 0.763, hh: 0.22 }, { k: 'candle', lv: 0, at: [2.45, 12.28], z: 0.763, hh: 0.16 },
+  // Wohnen: Bogenleuchte, Bild über dem Sofa, Deko auf Couchtisch und Lowboard, Steckdose
+  { k: 'arclamp', lv: 0, at: [5.36, 15.30], to: [4.80, 14.45] },
+  { k: 'art', lv: 0, r: [5.576, 13.45, 5.598, 14.75], z0: 1.18, z1: 2.08, o: 'x-', v: 0 },
+  { k: 'tray', lv: 0, r: [3.08, 13.45, 3.50, 13.75], z: 0.38, m: 'black', th: 0.015 },
+  { k: 'candle', lv: 0, at: [3.18, 13.60], z: 0.395, hh: 0.12 },
+  { k: 'vase', lv: 0, at: [3.38, 13.62], z: 0.395, m: 'vaseW', s: 0.7 },
+  { k: 'books', lv: 0, at: [3.55, 13.95], z: 0.38, n: 3, lie: 1, seed: 8 },
+  { k: 'books', lv: 0, at: [0.55, 13.50], z: 0.52, n: 3, lie: 1, seed: 12 },
+  { k: 'pampas', lv: 0, at: [0.55, 14.98], z: 0.52 },
+  { k: 'socket', lv: 0, at: [5.598, 12.88], o: 'x-', z: 0.30, n: 2 },
+  // Vorhangschienen an der Decke
+  { k: 'track', lv: 0, r: [0.72, 15.42, 5.18, 15.47] },
+  { k: 'track', lv: 1, r: [0.75, 0.33, 2.65, 0.38] }, { k: 'track', lv: 1, r: [3.85, 0.33, 5.45, 0.38] },
+  { k: 'track', lv: 1, r: [0.33, 8.15, 0.38, 10.25] },
+  { k: 'track', lv: 1, r: [0.85, 15.42, 2.55, 15.47] }, { k: 'track', lv: 1, r: [0.33, 11.40, 0.38, 12.85] },
+  // Bad: Badematte, Spender, Zweige, Kerzen auf dem Wannenrand, Pflanze auf der Ablage, Papierhalter, Duschrinne
+  { k: 'bathmat', lv: 1, r: [1.45, 4.40, 2.25, 4.88] },
+  { k: 'disp', lv: 1, at: [1.81, 5.31], z: 0.90, m: 'amber' }, { k: 'disp', lv: 1, at: [1.89, 5.31], z: 0.90, m: 'potD' },
+  { k: 'vase', lv: 1, at: [2.42, 5.27], z: 0.90, m: 'vaseW', s: 0.6, stems: 4, sl: 0.45, ll: 0.04, lw: 0.9, lc: 0x6f8c63, per: 16, seed: 47 },
+  { k: 'candle', lv: 1, at: [2.11, 3.75], z: 0.585, hh: 0.12 }, { k: 'candle', lv: 1, at: [2.11, 3.95], z: 0.585, hh: 0.08 },
+  { k: 'vase', lv: 1, at: [0.375, 5.10], z: 1.205, m: 'potD', s: 0.55, stems: 5, sl: 0.5, ll: 0.12, lw: 0.9, lc: 0x3f6b35, per: 6, seed: 49 },
+  { k: 'tp', lv: 1, at: [1.45, 6.795], o: 'y-', z: 0.72 },
+  { k: 'box', lv: 1, r: [2.05, 6.70, 3.30, 6.75], z0: 0.003, z1: 0.0065, m: 'ring' },
+  // Kinderzimmer 1: Bilder über dem Babybett, Spielzeugkorb
+  { k: 'art', lv: 1, r: [2.82, 0.302, 3.22, 0.322], z0: 1.30, z1: 1.70, o: 'y+', v: 3, fm: 'oak' },
+  { k: 'art', lv: 1, r: [3.34, 0.302, 3.66, 0.322], z0: 1.36, z1: 1.68, o: 'y+', v: 3, fm: 'oak' },
+  { k: 'basket', lv: 1, at: [2.78, 3.08], fill: 'toys' },
+  // Kinderzimmer 2: Bild, Schreibtischleuchte, Bücher
+  { k: 'art', lv: 1, r: [0.302, 10.50, 0.322, 11.10], z0: 1.10, z1: 1.70, o: 'x+', v: 3, fm: 'oak' },
+  { k: 'dlamp', lv: 1, at: [0.45, 8.65], z: 0.75, to: [0.62, 8.75] },
+  { k: 'books', lv: 1, at: [0.50, 9.70], z: 0.75, n: 3, lie: 1, seed: 21 },
+  // Schlafzimmer: Bücher und Vase auf den Nachtkastln, Pflanze, Bild, Leuchte und Steckdose am Schreibtisch
+  { k: 'books', lv: 1, at: [0.56, 12.98], z: 0.45, n: 2, lie: 1, seed: 31 },
+  { k: 'vase', lv: 1, at: [0.62, 15.30], z: 0.45, m: 'vaseS', s: 0.6 },
+  { k: 'plant', lv: 1, at: [3.12, 15.22] },
+  { k: 'art', lv: 1, r: [3.378, 13.55, 3.40, 14.75], z0: 1.15, z1: 1.98, o: 'x-', v: 0 },
+  { k: 'dlamp', lv: 1, at: [2.12, 11.52], z: 0.75, to: [1.95, 11.62] },
+  { k: 'socket', lv: 1, at: [1.95, 11.352], o: 'y+', z: 0.95, n: 2 },
+  // Flur OG: Bild, Pflanze
+  { k: 'art', lv: 1, r: [3.50, 9.10, 3.522, 10.02], z0: 1.10, z1: 2.25, o: 'x+', v: 2 },
+  { k: 'plant', lv: 1, at: [5.30, 11.70] },
+  // Decke: Rauchwarnmelder und Lüftungsventile
+  { k: 'smoke', lv: 0, at: [3.80, 12.20] }, { k: 'smoke', lv: 1, at: [4.00, 7.05] }, { k: 'smoke', lv: 1, at: [1.60, 2.00] },
+  { k: 'smoke', lv: 1, at: [1.90, 9.20] }, { k: 'smoke', lv: 1, at: [1.90, 12.60] }, { k: 'smoke', hs: 0, lv: 0, at: [1.80, 5.00] },
+  { k: 'vent', lv: 0, at: [1.10, 2.40] }, { k: 'vent', lv: 1, at: [1.30, 4.90] }, { k: 'vent', lv: 0, at: [1.50, 9.00] },
+  { k: 'vent', lv: 0, at: [2.00, 14.80] }, { k: 'vent', lv: 1, at: [2.60, 14.70] }, { k: 'vent', lv: 1, at: [0.90, 2.60] }, { k: 'vent', lv: 1, at: [2.60, 10.60] }
 ];
 
 // ---------- Grundlagen ----------
@@ -440,23 +509,7 @@ function noise(x, n, a, r, base) {
   for (let i = 0; i < n * n / 6; i++) { const v = (r() - 0.5) * a; x.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; x.fillRect(r() * n, r() * n, 2, 2); }
 }
 const TX = {
-  wood: ctex(1024, (x, n) => { // Vinylboden in Eichenoptik: Dielen 20 × 120 cm, Kachel 2 × 2 m
-    const r = rnd(7), rows = 10, ph = n / rows, L = n * 0.6;
-    for (let row = 0; row < rows; row++) {
-      let px = -r() * L;
-      while (px < n) {
-        x.fillStyle = `hsl(${27 + r() * 5},${42 + r() * 10}%,${43 + r() * 9}%)`; x.fillRect(px, row * ph, L, ph);
-        for (let k = 0; k < 16; k++) {
-          const yy = row * ph + r() * ph;
-          x.strokeStyle = `rgba(${70 + r() * 20},${42 + r() * 10},20,${0.06 + r() * 0.1})`; x.lineWidth = 0.6 + r() * 1.6;
-          x.beginPath(); x.moveTo(px, yy); x.bezierCurveTo(px + L * .3, yy + (r() - .5) * 8, px + L * .7, yy + (r() - .5) * 8, px + L, yy + (r() - .5) * 4); x.stroke();
-        }
-        if (r() < 0.3) { x.fillStyle = 'rgba(70,40,18,.35)'; x.beginPath(); x.ellipse(px + r() * L, row * ph + ph * (0.3 + r() * 0.4), 5 + r() * 5, 2 + r() * 2, 0, 0, 7); x.fill(); }
-        x.fillStyle = 'rgba(55,35,18,.5)'; x.fillRect(px, row * ph, 2, ph); px += L;
-      }
-      x.fillStyle = 'rgba(55,35,18,.42)'; x.fillRect(0, row * ph, n, 2);
-    }
-  }),
+  wood: null, woodB: null,
   marbleT: marbleTex(512, '#ebe5dc', 'rgba(120,108,95,A)', 41, 'rgba(165,155,142,.7)', 2),    // Fliesen 60 × 120 Marmoroptik
   marbleTop: marbleTex(512, '#efebe6', 'rgba(105,100,96,A)', 43, null, 0),                     // Arbeitsplatte
   showerF: marbleTex(256, '#9f978d', 'rgba(70,64,58,A)', 47, 'rgba(75,70,64,.7)', 4),          // Duschboden dunkler Stein
@@ -492,36 +545,144 @@ function marbleTex(n, base, vein, seed, grout, tilesX) {   // Marmor: weiche Wol
     if (grout) { x.fillStyle = grout; x.fillRect(0, 0, n, 2); for (let i = 0; i < tilesX; i++) x.fillRect(i * n / tilesX, 0, 2, n); }
   });
 }
+
+// Vinylboden Eiche: Farbe und Relief (Fugen, Struktur) aus derselben Zeichnung
+(function woodFloor() {
+  const n = 1024, c1 = document.createElement('canvas'), c2 = document.createElement('canvas'); c1.width = c1.height = c2.width = c2.height = n;
+  const x = c1.getContext('2d'), b = c2.getContext('2d'), r = rnd(7), rows = 10, ph = n / rows, L = n * 0.6;
+  b.fillStyle = '#b4b4b4'; b.fillRect(0, 0, n, n);
+  for (let row = 0; row < rows; row++) {
+    let px = -r() * L;
+    while (px < n) {
+      x.fillStyle = `hsl(${29 + r() * 5},${30 + r() * 8}%,${50 + r() * 7}%)`; x.fillRect(px, row * ph, L, ph);
+      const g = x.createLinearGradient(px, 0, px + L, 0); g.addColorStop(0, `rgba(255,240,220,${r() * 0.06})`); g.addColorStop(0.5, `rgba(60,35,15,${r() * 0.05})`); g.addColorStop(1, `rgba(255,240,220,${r() * 0.06})`);
+      x.fillStyle = g; x.fillRect(px, row * ph, L, ph);
+      for (let k = 0; k < 22; k++) {
+        const yy = row * ph + r() * ph, w = 0.5 + r() * 1.6, dy1 = (r() - .5) * 8, dy2 = (r() - .5) * 8, dy3 = (r() - .5) * 4;
+        x.strokeStyle = `rgba(${70 + r() * 20},${42 + r() * 10},20,${0.05 + r() * 0.1})`; x.lineWidth = w;
+        x.beginPath(); x.moveTo(px, yy); x.bezierCurveTo(px + L * .3, yy + dy1, px + L * .7, yy + dy2, px + L, yy + dy3); x.stroke();
+        b.strokeStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${0.08 + r() * 0.1})`; b.lineWidth = w;
+        b.beginPath(); b.moveTo(px, yy); b.bezierCurveTo(px + L * .3, yy + dy1, px + L * .7, yy + dy2, px + L, yy + dy3); b.stroke();
+      }
+      if (r() < 0.3) { const ex = px + r() * L, ey = row * ph + ph * (0.3 + r() * 0.4), ea = 5 + r() * 5, eb = 2 + r() * 2;
+        x.fillStyle = 'rgba(70,40,18,.35)'; x.beginPath(); x.ellipse(ex, ey, ea, eb, 0, 0, 7); x.fill();
+        b.fillStyle = 'rgba(0,0,0,.25)'; b.beginPath(); b.ellipse(ex, ey, ea, eb, 0, 0, 7); b.fill(); }
+      x.fillStyle = 'rgba(55,35,18,.45)'; x.fillRect(px, row * ph, 2, ph);
+      b.fillStyle = '#000'; b.fillRect(px - 1, row * ph, 3, ph); px += L;
+    }
+    x.fillStyle = 'rgba(55,35,18,.4)'; x.fillRect(0, row * ph, n, 2); x.fillRect(0, row * ph, 2, ph);
+    b.fillStyle = '#000'; b.fillRect(0, row * ph - 1, n, 3); b.fillRect(0, row * ph, 2, ph);
+  }
+  const mk = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; return t; };
+  TX.wood = mk(c1, true); TX.woodB = mk(c2, false);   // Dielen in Längsrichtung des Hauses
+})();
+Object.assign(TX, {
+  oak: ctex(512, (x, n) => {   // Eichenmaserung für Möbel, Türen, Lamellen (hell, die Farbe kommt vom Material)
+    const r = rnd(61); x.fillStyle = '#f3eee6'; x.fillRect(0, 0, n, n);
+    for (let i = 0; i < 14; i++) { const x0 = r() * n, w = 10 + r() * 60; x.fillStyle = `rgba(${r() < 0.5 ? '255,250,240' : '120,90,60'},${0.04 + r() * 0.05})`; x.fillRect(x0, 0, w, n); }
+    for (let i = 0; i < 150; i++) {
+      let xx = r() * n; const a = 0.04 + r() * 0.14, w = 0.4 + r() * 1.8;
+      x.strokeStyle = `rgba(${95 + r() * 30},${68 + r() * 20},${40 + r() * 15},${a})`; x.lineWidth = w; x.beginPath(); x.moveTo(xx, -5);
+      for (let yy = 0; yy <= n + 20; yy += 32) { xx += (r() - 0.5) * 3; x.lineTo(xx + Math.sin(yy / 90 + i) * 2, yy); }
+      x.stroke();
+    }
+    for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(90,60,35,${0.05 + r() * 0.08})`; x.fillRect(r() * n, r() * n, 1 + r() * 2, 6 + r() * 20); }
+  }),
+  fab: ctex(256, (x, n) => {   // Stoff: feines Leinengewebe
+    const r = rnd(71); x.fillStyle = '#f1eee9'; x.fillRect(0, 0, n, n);
+    for (let i = 0; i < n; i += 2) { x.fillStyle = `rgba(0,0,0,${0.02 + r() * 0.035})`; x.fillRect(0, i, n, 1); x.fillStyle = `rgba(0,0,0,${0.02 + r() * 0.03})`; x.fillRect(i, 0, 1, n); }
+    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${0.03 + r() * 0.05})`; x.fillRect(r() * n, r() * n, 1 + r() * 5, 1); }
+  }),
+  rug: ctex(256, (x, n) => {   // Teppich: Schlingen mit feinem Rautenmuster
+    const r = rnd(73); x.fillStyle = '#eee9e1'; x.fillRect(0, 0, n, n);
+    for (let i = 0; i < 5000; i++) { const v = r(); x.fillStyle = v < 0.5 ? `rgba(0,0,0,${0.04 + r() * 0.06})` : `rgba(255,255,255,${0.05 + r() * 0.08})`; x.beginPath(); x.arc(r() * n, r() * n, 0.8 + r() * 1.4, 0, 7); x.fill(); }
+    x.strokeStyle = 'rgba(120,100,80,.10)'; x.lineWidth = 3;
+    for (let k = -n; k < n * 2; k += 32) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + n, n); x.stroke(); x.beginPath(); x.moveTo(k, n); x.lineTo(k + n, 0); x.stroke(); }
+  }),
+  leafy: ctex(256, (x, n) => {   // Hecke: dichtes Laub
+    const r = rnd(79); x.fillStyle = '#3f5e31'; x.fillRect(0, 0, n, n);
+    for (let i = 0; i < 2600; i++) { x.fillStyle = `hsla(${85 + r() * 35},${30 + r() * 25}%,${16 + r() * 30}%,.75)`; x.beginPath(); x.ellipse(r() * n, r() * n, 2 + r() * 4, 1 + r() * 2.5, r() * 3, 0, 7); x.fill(); }
+  })
+});
+// Bilder: abstrakte Motive in Erdtönen (Leinwand mit weißem Passepartout)
+function artTex(v) {
+  const [W, H] = [[520, 360], [450, 450], [400, 520], [420, 420]][v], c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rnd(90 + v);
+  x.fillStyle = '#f6f3ee'; x.fillRect(0, 0, W, H);
+  const m = v === 3 ? 0 : 34; x.fillStyle = ['#e7dccd', '#ebe3d8', '#efe9e0', '#e9dfd2'][v]; x.fillRect(m, m, W - 2 * m, H - 2 * m);
+  x.save(); x.beginPath(); x.rect(m, m, W - 2 * m, H - 2 * m); x.clip();
+  if (v === 0) {   // Bogen und Sonne
+    x.fillStyle = '#c58b67'; x.beginPath(); x.arc(W * 0.58, H * 0.62, 120, Math.PI, 0); x.lineTo(W * 0.58 + 120, H); x.lineTo(W * 0.58 - 120, H); x.fill();
+    x.fillStyle = '#d9b48f'; x.beginPath(); x.arc(W * 0.36, H * 0.36, 58, 0, 7); x.fill();
+    x.fillStyle = '#7d6a58'; x.fillRect(m, H * 0.84, W, 8);
+    x.strokeStyle = '#2f2a26'; x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.2, H * 0.2); x.bezierCurveTo(W * 0.5, H * 0.1, W * 0.6, H * 0.45, W * 0.85, H * 0.3); x.stroke();
+  } else if (v === 1) {   // Pinselstrich in Schwarz und Sand
+    x.fillStyle = '#d8c7b0'; x.beginPath(); x.ellipse(W * 0.5, H * 0.55, 140, 170, 0.3, 0, 7); x.fill();
+    for (let i = 0; i < 60; i++) { x.strokeStyle = `rgba(30,28,26,${0.15 + r() * 0.3})`; x.lineWidth = 2 + r() * 6; x.beginPath(); const y0 = H * 0.3 + r() * 30;
+      x.moveTo(W * 0.15, y0); x.bezierCurveTo(W * 0.4, y0 - 60 + r() * 20, W * 0.6, y0 + 140 + r() * 30, W * 0.88, y0 + 90 + r() * 20); x.stroke(); }
+  } else if (v === 2) {   // Linien und Kreise
+    x.fillStyle = '#b7a48f'; x.beginPath(); x.arc(W * 0.5, H * 0.42, 90, 0, 7); x.fill();
+    x.fillStyle = '#ece5db'; x.beginPath(); x.arc(W * 0.56, H * 0.4, 62, 0, 7); x.fill();
+    x.strokeStyle = '#3a3530'; x.lineWidth = 2; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(m, H * 0.7 + i * 12); x.lineTo(W - m, H * 0.66 + i * 14); x.stroke(); }
+  } else {   // Kinderbild: Hügel, Sonne, Wolke in Pastell
+    x.fillStyle = '#f3e3c8'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#e9b993'; x.beginPath(); x.arc(W * 0.7, H * 0.3, 55, 0, 7); x.fill();
+    x.fillStyle = '#b9c7b0'; x.beginPath(); x.ellipse(W * 0.3, H * 0.95, 220, 170, 0, 0, 7); x.fill();
+    x.fillStyle = '#d7c3a8'; x.beginPath(); x.ellipse(W * 0.85, H * 1.0, 200, 150, 0, 0, 7); x.fill();
+    x.fillStyle = '#ffffff'; [[0.28, 0.25, 40], [0.36, 0.22, 48], [0.44, 0.26, 36]].forEach(([a, b2, rr]) => { x.beginPath(); x.arc(W * a, H * b2, rr, 0, 7); x.fill(); });
+  }
+  x.restore();
+  for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(0,0,0,${r() * 0.035})`; x.fillRect(r() * W, r() * H, 1, 1); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
 function std(color, rough = 0.9, metal = 0, extra = {}) { return new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(color).convertSRGBToLinear(), roughness: rough, metalness: metal }, extra)); }
 const over = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
 const M = {
-  render: std(0xf2f0eb, 0.95), inner: std(0xd3c2ad, 0.95), slab: std(0xf1f0ec, 0.95), plinth: std(0x6e7175, 0.9),
+  render: std(0xf2f0eb, 0.95), inner: std(0xcdb8a0, 0.95), slab: std(0xf1f0ec, 0.95), plinth: std(0x6e7175, 0.9),
   frame: std(0x33373c, 0.55, 0.1), cap: std(0x3d4146, 0.5, 0.15),
-  glass: std(0xb6cad6, 0.05, 0.1, { transparent: true, opacity: 0.2, depthWrite: false }),
-  frost: std(0xeef2f4, 0.4, 0, { transparent: true, opacity: 0.86 }),
+  glass: std(0xb6cad6, 0.02, 0.1, { transparent: true, opacity: 0.16, depthWrite: false }),
+  frost: std(0xeef2f4, 0.35, 0, { transparent: true, opacity: 0.88 }),
   sillIn: std(0xe7e4dd, 0.5),
-  wood: std(0xffffff, 0.6, 0, { map: TX.wood }), tile: std(0xffffff, 0.45, 0, Object.assign({ map: TX.stone }, over)),
+  wood: std(0xffffff, 0.55, 0, { map: TX.wood, bumpMap: TX.woodB, bumpScale: 0.0035 }), tile: std(0xffffff, 0.45, 0, Object.assign({ map: TX.stone }, over)),
   tileDark: std(0xffffff, 0.45, 0, Object.assign({ map: TX.showerF }, over)), tileMid: std(0xffffff, 0.25, 0, Object.assign({ map: TX.marbleT }, over)), screed: std(0xffffff, 0.95, 0, Object.assign({ map: TX.screed }, over)),
   gravel: std(0xffffff, 1, 0, { map: TX.gravel }), grass: std(0xffffff, 1, 0, { map: TX.grass }), meadow: std(0xd9e3c4, 1, 0, { map: TX.grass }),
   kies: std(0xffffff, 1, 0, Object.assign({ map: TX.gravel }, over)),
   pave: std(0xffffff, 0.95, 0, { map: TX.pave }), terr: std(0xffffff, 0.85, 0, { map: TX.terr }), asphalt: std(0xffffff, 0.95, 0, { map: TX.asphalt }),
   rubber: std(0xffffff, 0.95, 0, Object.assign({ map: TX.rubber }, over)),
   curb: std(0xc9c6bf, 0.9), line: std(0xf4f1e6, 0.9, 0, over),
-  door: std(0xd9c4a0, 0.6), zarge: std(0xc8b08a, 0.6), front: std(0x30343a, 0.5, 0.15), steel: std(0xb4b9be, 0.35, 0.25),
-  white: std(0xf3f2ee, 0.55), greige: std(0xd9d3c8, 0.6), oak: std(0xc6a57c, 0.7), dark: std(0x2c2d2f, 0.45),
-  fabric: std(0x8d949b, 0.98), fabric2: std(0x5f7383, 0.98), linen: std(0xf1eee7, 0.95), black: std(0x16171a, 0.35),
-  ceramic: std(0xfbfbfa, 0.2), tubIn: std(0xe3e9ec, 0.2), leaf: std(0x4f7d45, 0.85), trunk: std(0x6b5440, 0.9), rug: std(0xbdb5a8, 1, 0, over),
-  mirror: std(0xdfe7ec, 0.08, 0), tileW: std(0xffffff, 0.22, 0, { map: TX.marbleT }),
-  cab: std(0xb48a5f, 0.6), cabG: std(0x6f5238, 0.7), kitch: std(0x8ea488, 0.6), anth: std(0x4a4e54, 0.5),
-  tank: std(0x9fb3c6, 0.4, 0.15), kitchBeige: std(0xd6cbbd, 0.5), kitchG: std(0xb9ad9e, 0.6), marbleTop: std(0xffffff, 0.18, 0, { map: TX.marbleTop }),
-  stoneTop: std(0xd8ccbb, 0.55), basinIn: std(0xc2b4a1, 0.5), sofaB: std(0xd9d2c7, 0.98), cushion: std(0xc8bba9, 0.98), lowboard: std(0xd2cdc6, 0.4),
-  walnut: std(0x6b4e3b, 0.55), felt: std(0x2a2623, 0.95), slat: std(0xb5875a, 0.6), curtain: std(0xf3eee6, 1), throw: std(0xcbbca8, 0.98),
-  rugC: std(0xe6ded2, 1, 0, over), doormat: std(0x2f3033, 1, 0, over),
+  door: std(0xe6d4b4, 0.55, 0, { map: TX.oak }), zarge: std(0xd8c19d, 0.55, 0, { map: TX.oak }), front: std(0x30343a, 0.45, 0.15), steel: std(0xc9cdd1, 0.22, 0.9),
+  white: std(0xf3f2ee, 0.5), greige: std(0xd9d3c8, 0.6), oak: std(0xd6b48a, 0.6, 0, { map: TX.oak }), dark: std(0x2c2d2f, 0.45),
+  fabric: std(0x8d949b, 0.98), fabric2: std(0x5f7383, 0.98), linen: std(0xf4f1eb, 1, 0, { map: TX.fab }), black: std(0x18191c, 0.32, 0.35),
+  ceramic: std(0xfbfbfa, 0.1), tubIn: std(0xf0f1f0, 0.12), leaf: std(0x4f7d45, 0.85), trunk: std(0x6b5440, 0.9), rug: std(0xbdb5a8, 1, 0, over),
+  mirror: std(0xdfe3e4, 0.0, 1), tileW: std(0xffffff, 0.2, 0, { map: TX.marbleT }),
+  cab: std(0xcaa074, 0.55, 0, { map: TX.oak }), cabG: std(0x6f5238, 0.7), kitch: std(0x8ea488, 0.6), anth: std(0x4a4e54, 0.5),
+  tank: std(0x9fb3c6, 0.4, 0.15), kitchBeige: std(0xcfc2b0, 0.45), kitchG: std(0xb9ad9e, 0.6), marbleTop: std(0xffffff, 0.14, 0, { map: TX.marbleTop }),
+  stoneTop: std(0xd8ccbb, 0.45), basinIn: std(0xc8baa7, 0.35), sofaB: std(0xe0d9ce, 1, 0, { map: TX.fab }), cushion: std(0xd3c6b4, 1, 0, { map: TX.fab }), lowboard: std(0xd6d1ca, 0.35),
+  walnut: std(0x7d5b44, 0.5, 0, { map: TX.oak }), felt: std(0x2a2623, 1, 0, { map: TX.fab }), slat: std(0xc8986b, 0.6, 0, { map: TX.oak }), curtain: std(0xf5f1ea, 1, 0, { map: TX.fab, side: THREE.DoubleSide }), throw: std(0xd2c3ad, 1, 0, { map: TX.fab }),
+  rugC: std(0xece6dc, 1, 0, Object.assign({ map: TX.rug }, over)), doormat: std(0x2f3033, 1, 0, Object.assign({ map: TX.rug }, over)),
   led: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0dc).convertSRGBToLinear(), toneMapped: false }),
   opal: std(0xfff3e2, 0.5, 0, { emissive: new THREE.Color(0xffdcae).convertSRGBToLinear(), emissiveIntensity: 0.85 }),
   globe: std(0xd8c39f, 0.05, 0.25, { transparent: true, opacity: 0.32, depthWrite: false }),
   glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc890).convertSRGBToLinear(), transparent: true, opacity: 0.22, depthWrite: false, toneMapped: false }), app: std(0xbfc6cd, 0.45), ev: std(0x7d848c, 0.55), blueF: std(0x6f88a3, 0.6), concrete: std(0xbfbcb6, 0.9), bin: std(0x3b3f44, 0.6), binY: std(0xe2b321, 0.5)
 };
+
+
+const MC = (c, ro = 0.85, me = 0, ex = {}) => std(c, ro, me, ex);
+Object.assign(M, {
+  skirt: std(0xf3f1ec, 0.45), skirtS: std(0xc7c2ba, 0.5), plate: std(0xf8f7f3, 0.3), screen: std(0x0a0b0d, 0.06, 0.3),
+  leafI: std(0xffffff, 0.7, 0, { side: THREE.DoubleSide }), stem: std(0x5b6e3e, 0.8),
+  potC: std(0xd8d1c6, 0.7), potD: std(0x37342f, 0.55), potT: std(0xb98767, 0.8), vaseW: std(0xeee9e1, 0.35), vaseS: std(0xcab79d, 0.6),
+  books: [0xd9d0c1, 0x9c8e7b, 0x5e6c65, 0xc4a68b, 0x3f4348, 0xe9e3d7, 0x8b705b, 0xb4b8b0].map(c => MC(c, 0.85)),
+  fruitO: MC(0xd98a2e, 0.45), fruitG: MC(0x92ab45, 0.45), fruitY: MC(0xe4c650, 0.4),
+  coatC: std(0xb38c62, 1, 0, { map: TX.fab }), coatLine: MC(0x3a3027, 0.9), coatG: std(0x56575a, 1, 0, { map: TX.fab }), shoe: MC(0x2b2b2d, 0.5), sole: MC(0xf1eee8, 0.7),
+  towel: std(0xe6ddd0, 1, 0, { map: TX.rug }), towel2: std(0xbfac95, 1, 0, { map: TX.rug }), basket: std(0xc8ab80, 1, 0, { map: TX.rug }),
+  shade: std(0xf2ece2, 0.95, 0, { map: TX.fab, side: THREE.DoubleSide, emissive: new THREE.Color(0xffe3bf).convertSRGBToLinear(), emissiveIntensity: 0.18 }),
+  candle: MC(0xf6f1e7, 0.6), redL: new THREE.MeshBasicMaterial({ color: 0xff3020 }), amber: MC(0x7a4a24, 0.2, 0.1), hob: std(0x111214, 0.05, 0.3), ring: MC(0x3b3d40, 0.4),
+  hedge: std(0xffffff, 1, 0, { map: TX.leafy }), teak: std(0xa77a52, 0.7, 0, { map: TX.oak }), cushionO: std(0xe5ded3, 1, 0, { map: TX.fab }),
+  toy1: MC(0xe6c9a8, 0.9), toy2: MC(0xb9c7b0, 0.9), cushT: std(0xb9876a, 1, 0, { map: TX.fab }), cushG: std(0x9a9c95, 1, 0, { map: TX.fab }),
+  art: [0, 1, 2, 3].map(v => std(0xffffff, 0.85, 0, { map: artTex(v) })),
+  bowlM: std(0xe9e3d9, 0.4, 0, { side: THREE.DoubleSide }), basketD: std(0xc8ab80, 1, 0, { map: TX.rug, side: THREE.DoubleSide }), shadeB: std(0x1c1d20, 0.4, 0.3, { side: THREE.DoubleSide })
+});
 
 // ---------- Geometrie-Helfer ----------
 function box(X0, Y0, Z0, X1, Y1, Z1, mat, grp, o = {}) {
@@ -544,6 +705,57 @@ function pplane(h, r, y, mat, tile, grp, floor) { const [X0, Z0, X1, Z1] = wr(h,
 function cyl(x, z, r, y0, y1, mat, grp, seg = 24) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, seg), mat); m.position.set(x, (y0 + y1) / 2, z);
   m.castShadow = m.receiveShadow = true; grp.add(m); rayTargets.push(m); return m;
+}
+
+// gerundete Kiste (wie RoundedBoxGeometry): mittlere Reihe flach, Rand rund
+function rgeo(w, hh, d, rad, sg = 2) {
+  rad = Math.max(0.001, Math.min(rad, w / 2 - 1e-4, hh / 2 - 1e-4, d / 2 - 1e-4));
+  const n = sg * 2 + 1, g = new THREE.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, nr = g.attributes.normal;
+  const bx = w / 2 - rad, by = hh / 2 - rad, bz = d / 2 - rad, hs = 0.5 / n, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.set(p.getX(i), p.getY(i), p.getZ(i));
+    const sx = Math.sign(v.x), sy = Math.sign(v.y), sz = Math.sign(v.z);
+    v.x -= sx * hs; v.y -= sy * hs; v.z -= sz * hs; v.normalize();
+    p.setXYZ(i, sx * bx + v.x * rad, sy * by + v.y * rad, sz * bz + v.z * rad); nr.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+}
+function rbox(X0, Y0, Z0, X1, Y1, Z1, mat, grp, rad, o = {}) {
+  const m = new THREE.Mesh(rgeo(Math.max(X1 - X0, 0.002), Math.max(Y1 - Y0, 0.002), Math.max(Z1 - Z0, 0.002), rad, o.sg || 2), mat);
+  m.position.set((X0 + X1) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2);
+  m.castShadow = o.cast !== false; m.receiveShadow = true; grp.add(m);
+  if (o.ray !== false) rayTargets.push(m);
+  return m;
+}
+function addMesh(geo, mat, grp, x, y, z, cast = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; grp.add(m); return m; }
+function tube(pts, rad, mat, grp, seg = 32) {   // Rohr entlang Weltpunkten (Armaturen, Leuchten)
+  const c = new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(q[0], q[1], q[2])));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(c, seg, rad, rad < 0.006 ? 4 : rad > 0.04 ? 7 : 8, false), mat); m.castShadow = true; m.receiveShadow = true; grp.add(m); return m;
+}
+// Blatt: Fläche in xy, Spitze bei y = 1
+const LEAFG = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(0.42, 0.18, 0.36, 0.78, 0, 1); sh.bezierCurveTo(-0.36, 0.78, -0.42, 0.18, 0, 0);
+  const g = new THREE.ShapeGeometry(sh, 4); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, -0.18 * x * x - 0.08 * Math.sin(y * Math.PI)); }   // leicht gewölbt
+  g.computeVertexNormals(); return g; })();
+const LEAFL = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.45, 0.4, 0, 1); sh.quadraticCurveTo(-0.45, 0.4, 0, 0); const g = new THREE.ShapeGeometry(sh, 2); g.computeVertexNormals(); return g; })();
+// Laub als Instanzen: Blätter in einer Ellipsoid-Krone, Farbe je Blatt leicht verschieden
+function foliage(grp, cl, o) {   // cl: Kronen [X, Y, Z, rx, ry, rz]
+  const im = new THREE.InstancedMesh(o.low ? LEAFL : LEAFG, M.leafI, o.n), m4 = new THREE.Matrix4(), c = new THREE.Color(), r = rnd(o.seed || 5);
+  const d = new THREE.Vector3(), up = new THREE.Vector3(), xa = new THREE.Vector3(), cols = [].concat(o.col);
+  for (let i = 0; i < o.n; i++) {
+    const [X, Y, Z, rx, ry, rz] = cl[i % cl.length];
+    const u = r() * 2 - 1, th = r() * Math.PI * 2, rr = Math.pow(r(), o.core || 0.4), sq = Math.sqrt(1 - u * u);
+    const lx = Math.cos(th) * sq * rr, ly = u * rr, lz = Math.sin(th) * sq * rr;
+    d.set(lx + (r() - 0.5) * 0.9, ly * 0.6 + (o.lift != null ? o.lift : 0.45) + (r() - 0.5) * 0.7, lz + (r() - 0.5) * 0.9).normalize();
+    up.set((r() - 0.5) * 0.9, 1, (r() - 0.5) * 0.9); up.addScaledVector(d, -up.dot(d)); if (up.lengthSq() < 1e-4) up.set(1, 0, 0); up.normalize();
+    xa.crossVectors(d, up).normalize();
+    const sc = o.len * (0.65 + r() * 0.7);
+    m4.makeBasis(xa.clone().multiplyScalar(sc * (o.wid || 1)), d.clone().multiplyScalar(sc), up.clone().multiplyScalar(sc));
+    m4.setPosition(X + lx * rx, Y + ly * ry, Z + lz * (rz || rx));
+    im.setMatrixAt(i, m4);
+    c.set(cols[i % cols.length]).offsetHSL((r() - 0.5) * 0.05, (r() - 0.5) * 0.15, (r() - 0.5) * (o.vary || 0.14)).convertSRGBToLinear(); im.setColorAt(i, c);
+  }
+  im.castShadow = true; im.receiveShadow = true; grp.add(im); return im;
 }
 const col = (lv, h, r, f) => COL[lv].push(wr(h, r).concat(f || 0));
 function strip(r, side, d) {
@@ -613,6 +825,16 @@ function buildOpening(h, w, o, grp) {
     g.castShadow = false; g.renderOrder = 2;
     if (!o.frost) { g.userData.glass = true; rayTargets.pop(); }
   }
+  if (!o.door && o.t - o.s > 0.5) {   // Fenstergriffe innen am Flügelrahmen (große Fixfelder ohne Griff)
+    const lv0 = o.s >= LV.og ? LV.og : LV.eg, inn = dir > 0 ? dB : dA, q = (a1, a2) => [inn + dir * a1, inn + dir * a2].sort((u, v) => u - v);
+    for (let i = 0; i < bars.length; i += 2) {
+      const sa = bars[i], sb = bars[i + 1]; if (sb - sa > 1.3) continue;
+      const c = sb + 0.035, zc = Math.min(o.s + (o.t - o.s) * 0.5, lv0 + 1.5);
+      add(c - 0.016, c + 0.016, zc - 0.036, zc + 0.036, M.black, ...q(0, 0.012));
+      add(c - 0.008, c + 0.008, zc - 0.008, zc + 0.008, M.black, ...q(0.01, 0.034));
+      add(c - 0.009, c + 0.009, zc - 0.13, zc + 0.012, M.black, ...q(0.026, 0.044));
+    }
+  }
   if (o.s > 0.1) { // Fensterbänke außen (Alu) und innen
     const ext = w.face - dir * 0.04, inF = w.face + dir * 0.32;
     if (dir > 0) { add(o.a - 0.03, o.b + 0.03, o.s - 0.04, o.s, M.cap, ext, dA); add(o.a, o.b, o.s - 0.03, o.s, M.sillIn, dB, inF); }
@@ -638,7 +860,15 @@ function buildDoor(h, d) {
   } else {
     leaf(0.016, W - 0.016, 0.01, d.h - 0.02, mat);
     if (d.k === 'front') { const s = leaf(W * 0.62, W * 0.8, 0.5, d.h - 0.4, M.frost, th + 0.004); s.castShadow = false; leaf(W - 0.16, W - 0.13, 0.65, 1.75, M.steel, th + 0.09); }
-    else { leaf(W - 0.14, W - 0.05, 1.03, 1.06, M.black, th + 0.11); }
+    else {   // Drücker mit Rosette und Schlüsselrosette auf beiden Seiten, Bänder an der Bandseite
+      [1, -1].forEach(sg => {
+        const cy = (r, hh, z, yy) => { const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hh, 14), M.black); g.rotation.x = Math.PI / 2; g.position.set(W - 0.085, yy, z); g.castShadow = true; piv.add(g); };
+        cy(0.026, 0.008, sg * (th / 2 + 0.004), 1.045); cy(0.009, 0.05, sg * (th / 2 + 0.025), 1.045); cy(0.018, 0.006, sg * (th / 2 + 0.003), 0.905);
+        const lb = new THREE.Mesh(rgeo(0.14, 0.018, 0.018, 0.008, 1), M.black); lb.position.set(W - 0.145, 1.045, sg * (th / 2 + 0.05)); lb.castShadow = true; piv.add(lb);
+      });
+      const vs = Math.sign(-uz * vx + ux * vz) || 1;
+      [0.24, 1.78].forEach(yy => { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.11, 10), M.black); g.position.set(0.006, yy, vs * (th / 2 - 0.003)); piv.add(g); });
+    }
   }
   const cx = (hp[0] + cp[0]) / 2, cy = (hp[1] + cp[1]) / 2;
   DOORS.push({ piv, a0, da, lv: d.lv, x: WX(h, cx), z: HZ + cy, t: 0, id: d.id, h, ux, uz, nx: vx, nz: vz, hw: W / 2 });
@@ -677,9 +907,27 @@ function buildStair(h) {
   STAIRS.push({ h, X0, X1, zBot: HZ + S.yBot, zTop: HZ + S.yTop, zEntry: HZ + 6.95 });
   col(0, h, [S.x0, 5.32, S.x1, 6.95]);   // Abstellraum: weiter hinten zu niedrig zum Stehen
 }
+const MIRRORS = [];
+function mirrorBox(h, lv, rm, z0, z1, o, grp) {   // Spiegel mit eigenem Spiegelbild (Würfelkamera 1 m davor in Augenhöhe)
+  const Y = lvY(lv), mat = M.mirror.clone(), b = pbox(h, rm, Y + z0, Y + z1, mat, grp), c = wr(h, rm);
+  const nx = o[0] === 'x' ? (o === 'x+' ? 1 : -1) * (h ? -1 : 1) : 0, nz = o[0] === 'y' ? (o === 'y+' ? 1 : -1) : 0;
+  MIRRORS.push({ mat, mesh: b, pos: [(c[0] + c[2]) / 2 + nx * 1.0, Y + 1.5, (c[1] + c[3]) / 2 + nz * 1.0] });
+  return b;
+}
+function captureMirror() {
+  const mi = MIRRORS.find(q => !q.done); if (!mi) return false;
+  mi.done = true;
+  const rt = new THREE.WebGLCubeRenderTarget(TOUCH ? 128 : 256, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, encoding: THREE.sRGBEncoding });
+  const cc = new THREE.CubeCamera(0.05, 40, rt); cc.position.set(...mi.pos); scene.add(cc);
+  const lab = G.labels.visible; G.labels.visible = false; mi.mesh.visible = false;
+  cc.update(renderer, scene);
+  mi.mesh.visible = true; G.labels.visible = lab; scene.remove(cc);
+  mi.mat.envMap = rt.texture; mi.mat.envMapIntensity = 1; mi.mat.needsUpdate = true;
+  return true;
+}
 function mirrorLED(rm, z0, z1, o, frame) {   // Spiegel, dahinter Lichtkante (oder schwarzer Rahmen)
   const h = mirrorLED.h, lv = mirrorLED.lv, Y = lvY(lv), grp = lv ? G.furnOG : G.furnEG;
-  pbox(h, rm, Y + z0, Y + z1, M.mirror, grp);
+  mirrorBox(h, lv, rm, z0, z1, o, grp);
   const ax = o[0] === 'x', e = frame ? 0.015 : 0.01, bk = strip(rm, opp(o), 0.004);
   const back = ax ? [bk[0] + (o === 'x+' ? -0.004 : 0.004), bk[1] - e, bk[2] + (o === 'x+' ? -0.004 : 0.004), bk[3] + e]
     : [bk[0] - e, bk[1] + (o === 'y+' ? -0.004 : 0.004), bk[2] + e, bk[3] + (o === 'y+' ? -0.004 : 0.004)];
@@ -689,6 +937,10 @@ function buildFurniture(h, f) {
   mirrorLED.h = h; mirrorLED.lv = f.lv;
   const lv = f.lv, Y = lvY(lv), grp = f.grp ? G[f.grp] : (lv ? G.furnOG : G.furnEG), r = f.r;
   const B = (rr, a, b, m, o) => pbox(h, rr, Y + a, Y + b, m, grp, o);
+  const RB = (rr, a, b, m, rad, o) => { const [X0, Z0, X1, Z1] = wr(h, rr); return rbox(X0, Y + a, Z0, X1, Y + b, Z1, m, grp, rad, o); };
+  const band = (q, sd, d0, d1) => sd === 'x-' ? [q[0] + d0, q[1], q[0] + d1, q[3]] : sd === 'x+' ? [q[2] - d1, q[1], q[2] - d0, q[3]] : sd === 'y-' ? [q[0], q[1] + d0, q[2], q[1] + d1] : [q[0], q[3] - d1, q[2], q[3] - d0];
+  const tilt = (m, sd, ang) => { if (sd[0] === 'x') m.rotation.z = -ang * (sd === 'x+' ? 1 : -1) * (h ? -1 : 1); else m.rotation.x = ang * (sd === 'y+' ? 1 : -1); return m; };
+  const P3 = (x, z, y) => [WX(h, x), Y + z, HZ + y];
   if (f.solid && r) col(lv, h, r, 1);
   switch (f.k) {
     case 'cab': { // Schrank: Fronten Eiche mit langen schwarzen Griffen (Küche: beige, grifflos)
@@ -718,9 +970,11 @@ function buildFurniture(h, f) {
     case 'kitchen': {
       B([r[0], r[1], r[2] - 0.05, r[3]], 0, 0.10, M.dark); B(r, 0.10, 0.86, M.kitchBeige);
       wuv(B([r[0], r[1], r[2] + 0.02, r[3]], 0.86, 0.90, M.marbleTop), 0.9);
-      B([r[0] + 0.12, f.sink[0], r[0] + 0.5, f.sink[1]], 0.88, 0.905, M.black);
+      const sk = [r[0] + 0.12, f.sink[0], r[0] + 0.5, f.sink[1]]; B(sk, 0.88, 0.9015, M.hob); recessAO(h, grp, inset(sk, 0.02), Y + 0.902, 0.55, 0.05);
       const sc = (f.sink[0] + f.sink[1]) / 2;
-      B([r[0] + 0.06, sc - 0.02, r[0] + 0.1, sc + 0.02], 0.9, 1.22, M.black); B([r[0] + 0.06, sc - 0.015, r[0] + 0.28, sc + 0.015], 1.19, 1.22, M.black); break;
+      cyl(WX(h, r[0] + 0.08), HZ + sc, 0.022, Y + 0.9, Y + 0.96, M.black, grp, 16);
+      tube([P3(r[0] + 0.08, 0.95, sc), P3(r[0] + 0.08, 1.22, sc), P3(r[0] + 0.13, 1.33, sc), P3(r[0] + 0.24, 1.3, sc), P3(r[0] + 0.29, 1.16, sc)], 0.011, M.black, grp, 40);
+      B([r[0] + 0.11, sc + 0.04, r[0] + 0.13, sc + 0.06], 0.96, 1.06, M.black); break;
     }
     case 'island': {   // Kochinsel: Fronten Eiche, Marmor mit Wangen bis zum Boden, Lichtleiste unten
       wuv(B(r, 0.88, 0.92, M.marbleTop), 0.9);
@@ -729,7 +983,8 @@ function buildFurniture(h, f) {
       B([r[0] + 0.08, r[1] + 0.04, r[2] - 0.08, r[3] - 0.04], 0, 0.10, M.dark);
       B([r[0] + 0.07, r[1] + 0.04, r[2] - 0.07, r[3] - 0.04], 0.092, 0.10, M.led, { ray: false });
       for (const t of [1 / 3, 2 / 3]) { const y = r[1] + 0.04 + t * (r[3] - r[1] - 0.08); B([r[0] + 0.015, y - 0.003, r[0] + 0.02, y + 0.003], 0.12, 0.86, M.cabG); B([r[2] - 0.02, y - 0.003, r[2] - 0.015, y + 0.003], 0.12, 0.86, M.cabG); }
-      B([r[0] + 0.15, r[1] + 0.6, r[2] - 0.15, r[1] + 1.4], 0.92, 0.926, M.black);
+      B([r[0] + 0.15, r[1] + 0.6, r[2] - 0.15, r[1] + 1.4], 0.92, 0.926, M.hob);
+      [[0.3, 0.8, 0.1], [0.6, 0.8, 0.08], [0.3, 1.2, 0.08], [0.6, 1.2, 0.1]].forEach(([dx, dy, rr]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.0025, 4, 48), M.ring); t.rotation.x = Math.PI / 2; const q = P3(r[0] + dx, 0.9265, r[1] + dy); t.position.set(...q); grp.add(t); });
       pplane(h, [r[0] - 0.25, r[1] - 0.1, r[2] + 0.25, r[3] + 0.1], Y + 0.005, M.glow, 1, grp, false);
       break;
     }
@@ -751,8 +1006,18 @@ function buildFurniture(h, f) {
       if (f.mir) mirrorLED(f.mir, 1.15, 1.95, f.o, false);
       break;
     }
-    case 'tub': B(r, 0, 0.58, M.white); B(inset(r, 0.07), 0.58, 0.584, M.tubIn); B(f.tap || [r[0] + 0.06, r[3] - 0.12, r[0] + 0.12, r[3] - 0.06], 0.58, 0.72, M.steel); break;
-    case 'wc': { const back = opp(f.o), bowl = strip(r, back, 0.54); B(bowl, 0.25, 0.42, M.ceramic); B(strip(r, back, 0.02), 0.85, 1.05, M.black); break; }
+    case 'tub': {
+      wuv(B([r[0], r[1] + 0.006, r[2], r[3]], 0, 0.55, M.tileW), 1.2);
+      RB([r[0] - 0.004, r[1], r[2] + 0.004, r[3] + 0.004], 0.55, 0.585, M.ceramic, 0.012);
+      const ib = inset(r, 0.075); RB(ib, 0.584, 0.5865, M.tubIn, 0.05, { cast: false }); recessAO(h, grp, ib, Y + 0.587, 0.5, 0.09);
+      const tp = f.tap || [r[0] + 0.06, r[3] - 0.12, r[0] + 0.12, r[3] - 0.06], tx = (tp[0] + tp[2]) / 2, ty = (tp[1] + tp[3]) / 2, ix = tx < (r[0] + r[2]) / 2 ? 1 : -1;
+      cyl(WX(h, tx), HZ + ty, 0.02, Y + 0.585, Y + 0.62, M.black, grp, 14);
+      tube([P3(tx, 0.6, ty), P3(tx, 0.68, ty), P3(tx + ix * 0.06, 0.71, ty), P3(tx + ix * 0.13, 0.66, ty)], 0.011, M.black, grp, 24);
+      break;
+    }
+    case 'wc': { const back = opp(f.o), bowl = strip(r, back, 0.54); RB(band(bowl, back, 0.01, 0.54), 0.24, 0.405, M.ceramic, 0.075); RB(band(bowl, back, 0.06, 0.53), 0.405, 0.43, M.ceramic, 0.03);
+      const pl = strip(r, back, 0.012), ax = back[0] === 'x', cm = ax ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, pq = ax ? [pl[0], cm - 0.12, pl[2], cm + 0.12] : [cm - 0.12, pl[1], cm + 0.12, pl[3]];
+      RB(pq, 0.92, 1.08, M.black, 0.004); break; }
     case 'shower': {
       pplane(h, r, Y + 0.003, M.tileDark, 1.2, grp);
       if (f.glass) { const g = B(f.glass, 0.02, 2.00, M.glass, { cast: false, ray: false }); g.renderOrder = 2; col(lv, h, f.glass, 0); }
@@ -774,20 +1039,21 @@ function buildFurniture(h, f) {
     case 'tank': { const c = wr(h, r); cyl((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, (c[2] - c[0]) / 2, Y, Y + 1.85, M.tank, grp); } break;
     case 'sinkU': B(r, 0, 0.86, M.anth); B(r, 0.86, 0.9, M.steel); break;
     case 'panel': B(r, f.z0, f.z1, f.m ? M[f.m] : M.ev); break;
-    case 'mirror': B(r, f.z0, f.z1, M.mirror); break;
+    case 'mirror': mirrorBox(h, lv, r, f.z0, f.z1, f.o || 'x-', grp); break;
     case 'shelf': {
       const long = r[2] - r[0] > r[3] - r[1];
       B(strip(r, long ? 'x-' : 'y-', 0.02), 0, f.z1, M.oak); B(strip(r, long ? 'x+' : 'y+', 0.02), 0, f.z1, M.oak);
       for (let z = 0.05; z < f.z1; z += 0.4) B(r, z, z + 0.025, M.oak);
       break;
     }
-    case 'table': B(r, 0.72, 0.76, M.oak);
+    case 'table': RB(r, 0.72, 0.76, M.oak, 0.008);
       [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => { const x = a ? r[2] - 0.1 : r[0] + 0.06, y = b ? r[3] - 0.1 : r[1] + 0.06; B([x, y, x + 0.04, y + 0.04], 0, 0.72, M.dark); }); break;
-    case 'ctable': B(r, 0.30, 0.38, M.walnut); B(inset(r, 0.06), 0, 0.30, M.walnut); cyl(WX(h, (r[0] + r[2]) / 2), HZ + (r[1] + r[3]) / 2, 0.11, Y + 0.38, Y + 0.44, M.white, grp, 18); break;
+    case 'ctable': RB(r, 0.30, 0.38, M.walnut, 0.02); RB(inset(r, 0.07), 0, 0.30, M.walnut, 0.01); break;
     case 'chair': {
       const [x, y] = f.at, s = 0.22, rr = [x - s, y - s, x + s, y + s];
-      B(rr, 0.42, 0.49, M.sofaB); B(strip(rr, opp(f.o), 0.06), 0.49, 0.86, M.sofaB);
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => B([x + a * 0.18 - 0.012, y + b * 0.18 - 0.012, x + a * 0.18 + 0.012, y + b * 0.18 + 0.012], 0, 0.42, M.black));
+      RB(inset(rr, 0.01), 0.42, 0.5, M.sofaB, 0.035);
+      tilt(RB(band(rr, opp(f.o), 0.015, 0.075), 0.49, 0.88, M.sofaB, 0.03), opp(f.o), 0.08);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => cyl(WX(h, x + a * 0.17), HZ + y + b * 0.17, 0.011, Y, Y + 0.42, M.black, grp, 8));
       break;
     }
     case 'rug': pplane(h, r, Y + 0.006, f.m ? M[f.m] : M.rug, 1, grp); break;
@@ -800,11 +1066,26 @@ function buildFurniture(h, f) {
       break;
     }
     case 'sofa': {
-      const back = opp(f.o), long = r[3] - r[1] > r[2] - r[0];
-      B(inset(r, 0.04), 0, 0.08, M.black); B(r, 0.08, 0.44, M.sofaB); B(strip(r, back, 0.24), 0.44, 0.84, M.sofaB);
-      B(strip(r, long ? 'y-' : 'x-', 0.16), 0.44, 0.62, M.sofaB);
-      const L2 = long ? r[3] - r[1] : r[2] - r[0], a0 = long ? r[1] : r[0];   // Kissen
-      for (const t of [0.22, 0.5, 0.78]) { const c = a0 + t * L2, fs0 = strip(r, back, 0.42); const q = long ? [fs0[0] + 0.2, c - 0.2, fs0[2] - 0.02, c + 0.2] : [c - 0.2, fs0[1] + 0.2, c + 0.2, fs0[3] - 0.02]; B(q, 0.44, 0.80, M.cushion); }
+      const back = opp(f.o), long = r[3] - r[1] > r[2] - r[0], arm = long ? 'y-' : 'x-', dep = long ? r[2] - r[0] : r[3] - r[1];
+      B(inset(r, 0.06), 0, 0.05, M.black);
+      RB(r, 0.05, 0.28, M.sofaB, 0.035);
+      RB(strip(r, arm, 0.17), 0.05, 0.6, M.sofaB, 0.06);
+      RB(strip(r, back, 0.2), 0.28, 0.68, M.sofaB, 0.05);
+      const L0 = (long ? r[1] : r[0]) + 0.17, L1 = long ? r[3] : r[2], n = Math.max(1, Math.round((L1 - L0) / 0.95)), seat = band(r, opp(back), 0, dep - 0.2);
+      const sl = (q, a, b) => long ? [q[0], a, q[2], b] : [a, q[1], b, q[3]];
+      for (let i = 0; i < n; i++) {
+        const a = L0 + i * (L1 - L0) / n + 0.006, b = L0 + (i + 1) * (L1 - L0) / n - 0.006;
+        RB(sl(seat, a, b), 0.28, 0.46, M.sofaB, 0.06);
+        tilt(RB(sl(band(r, back, 0.19, 0.38), a + 0.01, b - 0.01), 0.45, 0.88, M.sofaB, 0.07), back, 0.12);
+      }
+      const pc = [M.cushT, M.cushionO, M.cushG, M.cushionO], pt = [0.12, 0.38, 0.62, 0.86];
+      pt.forEach((t, i) => { if (i === 3 && n < 2) return; const c = L0 + t * (L1 - L0);
+        const m = tilt(RB(sl(band(r, back, 0.34, 0.47), c - 0.21, c + 0.21), 0.46, 0.9, pc[i], 0.07), back, 0.32); m.rotation.y = (i % 2 ? 0.12 : -0.1); });
+      if (long) {   // Decke über der Armlehne
+        const cx = (seat[0] + seat[2]) / 2;
+        RB([cx - 0.28, r[1] - 0.012, cx + 0.22, r[1] + 0.175], 0.6, 0.625, M.throw, 0.012);
+        RB([cx - 0.28, r[1] - 0.03, cx + 0.22, r[1] - 0.008], 0.22, 0.62, M.throw, 0.01);
+      }
       break;
     }
     case 'tvboard': B(r, 0.22, 0.58, M.oak); break;
@@ -814,7 +1095,7 @@ function buildFurniture(h, f) {
       pplane(h, [r[0], r[1] - 0.05, r[2] + 0.25, r[3] + 0.05], Y + 0.005, M.glow, 1, grp, false);
       break;
     }
-    case 'chaise': B(inset(r, 0.04), 0, 0.08, M.black); B(r, 0.08, 0.44, M.sofaB); break;
+    case 'chaise': B(inset(r, 0.06), 0, 0.05, M.black); RB(r, 0.05, 0.28, M.sofaB, 0.035); RB(inset(r, 0.006), 0.28, 0.46, M.sofaB, 0.06); break;
     case 'box': B(r, f.z0, f.z1, M[f.m], f.m === 'led' ? { ray: false } : undefined); break;
     case 'slats': {   // Holzlamellen 4 cm auf Akustikfilz, Raster 6 cm
       const al = f.o[0] === 'x' ? 'y' : 'x', a0 = al === 'y' ? r[1] : r[0], a1 = al === 'y' ? r[3] : r[2], fe = 0.012;
@@ -834,10 +1115,141 @@ function buildFurniture(h, f) {
       for (const e of lx ? ['x-', 'x+'] : ['y-', 'y+']) { const q = strip(inset(r, 0.03), e, 0.03); B(q, 0, 0.43, M.black); }
       break;
     }
+
+    case 'art': {   // gerahmtes Bild: r = Rahmen vor der Wand, o = Blickrichtung, v = Motiv
+      B(r, f.z0, f.z1, f.fm ? M[f.fm] : M.black, { ray: false });
+      const ax = f.o[0] === 'x', c = wr(h, r), W = ax ? r[3] - r[1] : r[2] - r[0], fw = 0.022;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(W - 2 * fw, f.z1 - f.z0 - 2 * fw), M.art[f.v || 0]);
+      const nx = ax ? (f.o === 'x+' ? 1 : -1) * (h ? -1 : 1) : 0, nz = ax ? 0 : (f.o === 'y+' ? 1 : -1);
+      pl.position.set(nx > 0 ? c[2] + 0.001 : nx < 0 ? c[0] - 0.001 : (c[0] + c[2]) / 2, Y + (f.z0 + f.z1) / 2, nz > 0 ? c[3] + 0.001 : nz < 0 ? c[1] - 0.001 : (c[1] + c[3]) / 2);
+      pl.rotation.y = ax ? (nx > 0 ? Math.PI / 2 : -Math.PI / 2) : (nz > 0 ? 0 : Math.PI); pl.receiveShadow = true; grp.add(pl);
+      break;
+    }
+    case 'books': {   // Bücher: Reihe (ax) oder liegender Stapel (lie)
+      const rr = rnd(f.seed || 3), [x, y] = f.at; let t = 0;
+      for (let i = 0; i < f.n; i++) {
+        const m = M.books[Math.floor(rr() * M.books.length)];
+        if (f.lie) { const w = 0.15 + rr() * 0.06, l = 0.21 + rr() * 0.07, th = 0.02 + rr() * 0.025;
+          const q = RB([x - l / 2, y - w / 2, x + l / 2, y + w / 2], f.z + t, f.z + t + th, m, 0.003, { sg: 1 }); q.rotation.y = (rr() - 0.5) * 0.35; t += th; }
+        else { const th = 0.018 + rr() * 0.024, hh = 0.17 + rr() * 0.08, dp = 0.12 + rr() * 0.06;
+          RB(f.ax === 'x' ? [x + t, y - dp / 2, x + t + th, y + dp / 2] : [x - dp / 2, y + t, x + dp / 2, y + t + th], f.z, f.z + hh, m, 0.003, { sg: 1 }); t += th + 0.002; }
+      }
+      break;
+    }
+    case 'vase': {   // Vase (gedreht) mit Zweigen
+      const [x, y] = f.at, sc = f.s || 1, X = WX(h, x), Z = HZ + y;
+      const pr = (f.shape === 1 ? [[0, 0], [0.05, 0], [0.07, 0.05], [0.075, 0.12], [0.05, 0.2], [0.03, 0.24], [0.032, 0.27]] : [[0, 0], [0.06, 0], [0.085, 0.06], [0.09, 0.1], [0.08, 0.15], [0.045, 0.19], [0.04, 0.22], [0.046, 0.24]]).map(([a, b]) => new THREE.Vector2(a * sc, b * sc));
+      rayTargets.push(addMesh(new THREE.LatheGeometry(pr, 32), M[f.m || 'vaseW'], grp, X, Y + f.z, Z));
+      if (f.stems) {
+        const r0 = rnd(f.seed || 9), top = Y + f.z + pr[pr.length - 1].y * 0.85, cl = [];
+        for (let i = 0; i < f.stems; i++) { const a = r0() * Math.PI * 2, L = (0.35 + r0() * 0.3) * (f.sl || 1), ex = Math.cos(a) * L * 0.42, ez = Math.sin(a) * L * 0.42;
+          tube([[X, top - 0.05, Z], [X + ex * 0.3, top + L * 0.5, Z + ez * 0.3], [X + ex, top + L, Z + ez]], 0.0028, M.stem, grp, 10);
+          cl.push([X + ex * 0.7, top + L * 0.78, Z + ez * 0.7, 0.07, L * 0.22]); }
+        foliage(grp, cl, { n: f.stems * (f.per || 20), len: f.ll || 0.045, wid: f.lw || 0.8, col: f.lc || 0x7f9474, seed: (f.seed || 9) + h, lift: 0.2 });
+      }
+      break;
+    }
+    case 'bowl': {   // Schale, wahlweise mit Obst
+      const [x, y] = f.at, X = WX(h, x), Z = HZ + y, rad = f.rad || 0.14;
+      const g = new THREE.SphereGeometry(rad, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); g.scale(1, 0.45, 1);
+      addMesh(g, M.bowlM, grp, X, Y + f.z + rad * 0.45, Z);
+      if (f.fruit) [[0, 0, 'fruitO', 1], [0.06, 0.035, 'fruitY', 0], [-0.055, 0.04, 'fruitG', 0], [0.03, -0.06, 'fruitO', 0], [-0.045, -0.045, 'fruitY', 0]].forEach(([dx, dz, m, up]) =>
+        addMesh(new THREE.SphereGeometry(0.037, 16, 12), M[m], grp, X + dx, Y + f.z + 0.045 + up * 0.03, Z + dz));
+      break;
+    }
+    case 'arclamp': {   // Bogenleuchte: Marmorfuß bei at, Schirm über to
+      const [x, y] = f.at, [tx, ty] = f.to, X = WX(h, x), Z = HZ + y, TX2 = WX(h, tx), TZ = HZ + ty, dx = TX2 - X, dz = TZ - Z;
+      rayTargets.push(addMesh(new THREE.CylinderGeometry(0.16, 0.17, 0.05, 40), M.marbleTop, grp, X, Y + 0.025, Z));
+      tube([[X, Y + 0.05, Z], [X, Y + 1.1, Z], [X + dx * 0.22, Y + 1.85, Z + dz * 0.22], [X + dx * 0.7, Y + 2.1, Z + dz * 0.7], [TX2, Y + 1.94, TZ]], 0.011, M.black, grp, 60);
+      addMesh(new THREE.SphereGeometry(0.2, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.shade, grp, TX2, Y + 1.73, TZ);
+      addMesh(new THREE.SphereGeometry(0.04, 12, 8), M.led, grp, TX2, Y + 1.75, TZ, false);
+      col(lv, h, [x - 0.17, y - 0.17, x + 0.17, y + 0.17], 1);
+      break;
+    }
+    case 'coat': {   // Mantel oder Tasche am Haken
+      const [x, y] = f.at, ax = f.o[0] === 'x', d = f.o === 'x+' || f.o === 'y+' ? 1 : -1, w = f.w || 0.44, dp = f.dp || 0.11, a = 0.012, b = 0.012 + dp;
+      const q = ax ? [Math.min(x + d * a, x + d * b), y - w / 2, Math.max(x + d * a, x + d * b), y + w / 2] : [x - w / 2, Math.min(y + d * a, y + d * b), x + w / 2, Math.max(y + d * a, y + d * b)];
+      if (f.bag) { RB(q, f.z - f.len, f.z - 0.12, M[f.m], Math.min(0.04, dp / 2 - 0.005)); tube([P3(ax ? x : x - 0.08, f.z - 0.13, ax ? y - 0.08 : y), P3(ax ? x + d * 0.02 : x, f.z + 0.005, ax ? y : y + d * 0.02), P3(ax ? x : x + 0.08, f.z - 0.13, ax ? y + 0.08 : y)], 0.008, M.walnut, grp, 16); break; }
+      const L = f.len, sh = new THREE.Shape(), hw = w / 2;
+      sh.moveTo(0, -0.02); sh.lineTo(hw * 0.55, -0.06); sh.lineTo(hw * 0.95, -0.13); sh.quadraticCurveTo(hw * 1.05, -0.2, hw * 1.02, -0.4);
+      sh.lineTo(hw * 1.1, -L * 0.82); sh.lineTo(hw * 0.86, -L * 0.82); sh.lineTo(hw * 0.88, -L); sh.lineTo(-hw * 0.88, -L); sh.lineTo(-hw * 0.86, -L * 0.82); sh.lineTo(-hw * 1.1, -L * 0.82);
+      sh.lineTo(-hw * 1.02, -0.4); sh.quadraticCurveTo(-hw * 1.05, -0.2, -hw * 0.95, -0.13); sh.lineTo(-hw * 0.55, -0.06); sh.lineTo(0, -0.02);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: dp - 0.04, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 3, curveSegments: 6 });
+      g.translate(0, 0, 0.02); const c3 = P3(x, f.z, y), cm = new THREE.Mesh(g, M[f.m]); cm.castShadow = cm.receiveShadow = true;
+      const nx = ax ? d * (h ? -1 : 1) : 0, nz = ax ? 0 : d;
+      cm.position.set(c3[0] + nx * 0.012, c3[1], c3[2] + nz * 0.012); cm.rotation.y = ax ? (nx > 0 ? Math.PI / 2 : -Math.PI / 2) : (nz > 0 ? 0 : Math.PI); grp.add(cm);
+      const fold = ax ? [Math.min(x + d * (b - 0.005), x + d * b), y - 0.004, Math.max(x + d * (b - 0.005), x + d * b), y + 0.004] : [x - 0.004, Math.min(y + d * (b - 0.005), y + d * b), x + 0.004, Math.max(y + d * (b - 0.005), y + d * b)];
+      B(fold, f.z - L + 0.02, f.z - 0.12, M.coatLine);
+      break;
+    }
+    case 'shoes': {   // ein Paar Schuhe
+      const [x, y] = f.at, m = M[f.m || 'shoe'];
+      [-0.06, 0.06].forEach(o2 => { const q = f.ax === 'y' ? [x + o2 - 0.048, y - 0.135, x + o2 + 0.048, y + 0.135] : [x - 0.135, y + o2 - 0.048, x + 0.135, y + o2 + 0.048];
+        RB(q, 0.014, 0.088, m, 0.035); RB(q, 0, 0.024, M.sole, 0.01); });
+      break;
+    }
+    case 'basket': {   // geflochtener Korb mit Decke oder Spielsachen
+      const [x, y] = f.at, X = WX(h, x), Z = HZ + y, rr = f.rad || 0.2, hh = f.hh || 0.34;
+      rayTargets.push(addMesh(new THREE.CylinderGeometry(rr, rr * 0.88, hh, 36, 1, true), M.basketD, grp, X, Y + hh / 2, Z));
+      addMesh(new THREE.CylinderGeometry(rr * 0.88, rr * 0.88, 0.01, 30), M.basket, grp, X, Y + 0.005, Z);
+      const t = addMesh(new THREE.TorusGeometry(rr, 0.012, 8, 48), M.basket, grp, X, Y + hh, Z); t.rotation.x = Math.PI / 2;
+      if (f.fill === 'toys') { addMesh(new THREE.SphereGeometry(0.09, 20, 14), M.toy1, grp, X - 0.05, Y + hh - 0.02, Z + 0.03); addMesh(new THREE.SphereGeometry(0.07, 20, 14), M.toy2, grp, X + 0.07, Y + hh - 0.04, Z - 0.04); }
+      else { const m = rbox(X - rr * 0.7, Y + hh - 0.14, Z - rr * 0.5, X + rr * 0.7, Y + hh + 0.07, Z + rr * 0.5, M.throw, grp, 0.06); m.rotation.y = 0.4; }
+      break;
+    }
+    case 'socket': {   // Steckdose (Doppelrahmen), at = Wandfläche
+      const [x, y] = f.at, d = f.o === 'x+' || f.o === 'y+' ? 1 : -1, ax = f.o[0] === 'x';
+      const q = (hw, dd) => ax ? [Math.min(x, x + d * dd), y - hw, Math.max(x, x + d * dd), y + hw] : [x - hw, Math.min(y, y + d * dd), x + hw, Math.max(y, y + d * dd)];
+      for (const o2 of f.n === 2 ? [-0.04, 0.04] : [0]) {
+        const sh = (qq) => ax ? [qq[0], qq[1] + o2, qq[2], qq[3] + o2] : [qq[0] + o2, qq[1], qq[2] + o2, qq[3]];
+        B(sh(q(0.04, 0.009)), f.z - 0.04, f.z + 0.04, M.plate, { ray: false, cast: false }); B(sh(q(0.026, 0.012)), f.z - 0.026, f.z + 0.026, M.plate, { ray: false, cast: false });
+        [-0.0095, 0.0095].forEach(o3 => { const c = ax ? [x + d * 0.0125, y + o2 + o3] : [x + o2 + o3, y + d * 0.0125]; B([c[0] - 0.0028, c[1] - 0.0028, c[0] + 0.0028, c[1] + 0.0028], f.z - 0.0028, f.z + 0.0028, M.dark, { ray: false, cast: false }); });
+      }
+      break;
+    }
+    case 'board': { const m = RB(r, f.z0, f.z1, M.oak, 0.008); tilt(m, f.wall, 0.1); break; }   // Schneidbrett, angelehnt
+    case 'coffee': {   // Kaffeemaschine
+      RB(r, 0.9, 1.28, M.black, 0.025); const fr = f.o || 'x+';
+      RB(band(inset(r, 0.04), fr, -0.045, 0.02), 1.0, 1.04, M.steel, 0.008); RB(band(inset(r, 0.03), fr, -0.06, 0.1), 0.9, 0.915, M.steel, 0.005);
+      break;
+    }
+    case 'rad': {   // Handtuchheizkörper (Leiter) in Schwarz, mit Handtuch
+      const lx = r[2] - r[0] > r[3] - r[1], a0 = lx ? r[0] : r[1], a1 = lx ? r[2] : r[3];
+      for (const e of [0, 1]) { const t = e ? a1 - 0.03 : a0; B(lx ? [t, r[1], t + 0.03, r[3]] : [r[0], t, r[2], t + 0.03], f.z0, f.z1, M.black); }
+      for (let z = f.z0 + 0.05; z < f.z1 - 0.02; z += 0.075) B(lx ? [a0, r[1] + 0.012, a1, r[3] - 0.012] : [r[0] + 0.012, a0, r[2] - 0.012, a1], z, z + 0.02, M.black);
+      if (f.towel) { const fr = band(r, f.o, -0.03, -0.004), q = lx ? [a0 + 0.07, fr[1], a1 - 0.07, fr[3]] : [fr[0], a0 + 0.07, fr[2], a1 - 0.07];
+        RB(q, f.z1 - 0.62, f.z1 - 0.16, M.towel, 0.01); RB(band(lx ? [a0 + 0.07, r[1] - 0.03, a1 - 0.07, r[3] + 0.03] : [r[0] - 0.03, a0 + 0.07, r[2] + 0.03, a1 - 0.07], f.o, -0.0, 0.2), f.z1 - 0.19, f.z1 - 0.15, M.towel, 0.015); }
+      break;
+    }
+    case 'smoke': { const [x, y] = f.at, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil);   // Rauchwarnmelder
+      cyl(WX(h, x), HZ + y, 0.05, top - 0.036, top - 0.001, M.white, grp, 24); cyl(WX(h, x), HZ + y + 0.03, 0.004, top - 0.0375, top - 0.036, M.redL, grp, 6); break; }
+    case 'vent': { const [x, y] = f.at, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil);   // Ventil der Wohnraumlüftung
+      cyl(WX(h, x), HZ + y, 0.085, top - 0.012, top - 0.001, M.white, grp, 28); cyl(WX(h, x), HZ + y, 0.06, top - 0.0125, top - 0.0115, M.anth, grp, 24); break; }
+    case 'bathmat': RB(r, 0, 0.012, M[f.m || 'towel'], 0.006, { cast: false }); break;
+    case 'disp': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y; addMesh(new THREE.CylinderGeometry(0.032, 0.034, 0.15, 24), M[f.m || 'amber'], grp, X, Y + f.z + 0.075, Z);
+      addMesh(new THREE.CylinderGeometry(0.011, 0.011, 0.04, 12), M.black, grp, X, Y + f.z + 0.17, Z); B([x - 0.006, y - 0.035, x + 0.006, y], f.z + 0.18, f.z + 0.19, M.black); break; }
+    case 'candle': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y, hh = f.hh || 0.18; addMesh(new THREE.CylinderGeometry(0.03, 0.03, hh, 24), M.candle, grp, X, Y + f.z + hh / 2, Z);
+      addMesh(new THREE.CylinderGeometry(0.045, 0.04, 0.02, 24), M.black, grp, X, Y + f.z + 0.01, Z); addMesh(new THREE.CylinderGeometry(0.0015, 0.0015, 0.012, 6), M.black, grp, X, Y + f.z + hh + 0.006, Z, false); break; }
+    case 'tray': RB(r, f.z, f.z + (f.th || 0.02), M[f.m || 'walnut'], 0.008); break;
+    case 'dlamp': {   // Schreibtischleuchte schwarz
+      const [x, y] = f.at, X = WX(h, x), Z = HZ + y, [ex, ey] = f.to, EX = WX(h, ex), EZ = HZ + ey, y0 = Y + f.z;
+      addMesh(new THREE.CylinderGeometry(0.07, 0.075, 0.016, 28), M.black, grp, X, y0 + 0.008, Z);
+      tube([[X, y0 + 0.01, Z], [X, y0 + 0.36, Z], [EX, y0 + 0.44, EZ]], 0.006, M.black, grp, 16);
+      const sh = addMesh(new THREE.ConeGeometry(0.07, 0.13, 28, 1, true), M.shadeB, grp, EX, y0 + 0.4, EZ); addMesh(new THREE.SphereGeometry(0.025, 10, 8), M.led, grp, EX, y0 + 0.36, EZ, false);
+      break;
+    }
+    case 'tp': {   // WC-Papierhalter
+      const [x, y] = f.at, ax = f.o[0] === 'x', d = f.o === 'x+' || f.o === 'y+' ? 1 : -1;
+      B(ax ? [Math.min(x, x + d * 0.012), y - 0.03, Math.max(x, x + d * 0.012), y + 0.03] : [x - 0.03, Math.min(y, y + d * 0.012), x + 0.03, Math.max(y, y + d * 0.012)], f.z - 0.02, f.z + 0.02, M.black);
+      const c = wr(h, ax ? [x + d * 0.07, y, x + d * 0.07, y] : [x, y + d * 0.07, x, y + d * 0.07]);
+      const rl = addMesh(new THREE.CylinderGeometry(0.055, 0.055, 0.1, 28), M.linen, grp, c[0], Y + f.z - 0.03, c[1]);
+      if (ax) rl.rotation.x = Math.PI / 2; else rl.rotation.z = Math.PI / 2;
+      break;
+    }
     case 'mirrorLED': mirrorLED(r, f.z0, f.z1, f.o, !!f.frame); break;
     case 'mat2': pplane(h, r, Y + 0.006, M.doormat, 1, grp); break;
     case 'oven': B(r, f.z0, f.z1, M.black); B(r, f.z1 - 0.07, f.z1 - 0.05, M.steel); break;
-    case 'spot': { const [x, y] = f.at, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil); cyl(WX(h, x), HZ + y, 0.045, top - 0.006, top - 0.001, M.led, grp, 14); break; }
+    case 'spot': { const [x, y] = f.at, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil); cyl(WX(h, x), HZ + y, 0.045, top - 0.006, top - 0.001, M.led, grp, 18); cyl(WX(h, x), HZ + y, 0.058, top - 0.004, top - 0.0008, M.white, grp, 24); break; }
     case 'pendant': {   // Glaskugel mit Leuchtmittel am schwarzen Kabel
       const [x, y] = f.at, X = WX(h, x), Z = HZ + y, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil), rad = 0.13, zc = Y + f.z + rad;
       cyl(X, Z, 0.004, zc + rad, top, M.black, grp, 6); cyl(X, Z, 0.05, top - 0.02, top, M.black, grp, 16);
@@ -861,8 +1273,16 @@ function buildFurniture(h, f) {
       B(qq, f.z - 0.07, f.z + 0.07, M.black); B(inset(qq, 0.01), f.z + 0.07, f.z + 0.075, M.led, { ray: false }); B(inset(qq, 0.01), f.z - 0.075, f.z - 0.07, M.led, { ray: false });
       break;
     }
-    case 'curtain': B(r, 0.03, (lv ? LV.ogCeil - LV.og : LV.egCeil) - 0.03, M.curtain); break;
-    case 'pampas': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y; cyl(X, Z, 0.09, Y, Y + 0.45, M.black, grp, 16);
+    case 'curtain': {   // Vorhang in Falten (Wellenband), unten leicht ausschwingend
+      const top = (lv ? LV.ogCeil - LV.og : LV.egCeil) - 0.025, lx = r[2] - r[0] > r[3] - r[1], L = lx ? r[2] - r[0] : r[3] - r[1], hh = top - 0.015;
+      const n = Math.max(3, Math.round(L / 0.06)), g = new THREE.PlaneGeometry(L, hh, n * 8, 6), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), yy = p.getY(i) / hh + 0.5; p.setZ(i, Math.sin((x / L + 0.5) * n * Math.PI * 2) * (0.014 + 0.006 * (1 - yy))); }
+      g.computeVertexNormals();
+      const c = wr(h, r), m = addMesh(g, M.curtain, grp, (c[0] + c[2]) / 2, Y + 0.015 + hh / 2, (c[1] + c[3]) / 2); if (!lx) m.rotation.y = Math.PI / 2;
+      break;
+    }
+    case 'track': { const top = lv ? LV.ogCeil - LV.og : LV.egCeil; B(r, top - 0.024, top - 0.001, M.white, { ray: false, cast: false }); break; }
+    case 'pampas': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y, Y = lvY(lv) + (f.z || 0); cyl(X, Z, 0.09, Y, Y + 0.45, M.black, grp, 16);
       [[0, 0, 1.25], [0.06, 0.03, 1.12], [-0.05, 0.04, 1.18], [0.02, -0.06, 1.05]].forEach(([dx, dz, hh]) => {
         cyl(X + dx * 0.4, Z + dz * 0.4, 0.004, Y + 0.45, Y + hh - 0.12, M.trunk, grp, 5);
         const pl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M.throw); pl.scale.set(1, 3, 1); pl.position.set(X + dx, Y + hh, Z + dz); pl.castShadow = true; grp.add(pl); });
@@ -878,24 +1298,47 @@ function buildFurniture(h, f) {
       B(inset(r, 0.04), 0.24, 0.34, M.linen);
       break;
     }
-    case 'tv': B(r, f.z0, f.z1, M.black); break;
-    case 'plant': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y, k = f.big ? 1.35 : 1; cyl(X, Z, 0.17 * k, Y, Y + 0.42 * k, M.concrete, grp);
-      if (f.big) cyl(X, Z, 0.03, Y + 0.5, Y + 1.25, M.trunk, grp, 8);
-      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38 * k, 1), M.leaf); s.position.set(X, Y + (f.big ? 1.55 : 0.95), Z); s.scale.y = 1.25; s.castShadow = true; grp.add(s); break; }
+    case 'tv': { B(r, f.z0, f.z1, M.black); const sx = r[2] - r[0] < r[3] - r[1]; B(sx ? [r[2], r[1] + 0.008, r[2] + 0.002, r[3] - 0.008] : [r[0] + 0.008, r[3], r[2] - 0.008, r[3] + 0.002], f.z0 + 0.008, f.z1 - 0.008, M.screen, { ray: false }); break; }
+    case 'plant': {
+      const [x, y] = f.at, X = WX(h, x), Z = HZ + y, k = f.big ? 1.35 : 1, r0 = rnd(f.seed || (f.big ? 21 : 23) + h);
+      const pot = addMesh(new THREE.CylinderGeometry(0.17 * k, 0.13 * k, 0.42 * k, 32), f.big ? M.potC : M.potD, grp, X, Y + 0.21 * k, Z); rayTargets.push(pot);
+      addMesh(new THREE.CylinderGeometry(0.155 * k, 0.155 * k, 0.01, 24), M.felt, grp, X, Y + 0.405 * k, Z, false);
+      if (f.big) {   // Olivenbaum: Stamm mit Ästen, schmale silbergrüne Blätter
+        const t0 = Y + 0.4 * k;
+        tube([[X, t0, Z], [X + 0.02, t0 + 0.4, Z - 0.02], [X - 0.02, t0 + 0.8, Z + 0.02], [X, t0 + 1.0, Z]], 0.026, M.trunk, grp, 16);
+        const cl = [];
+        [[-0.24, 1.32, 0.12], [0.22, 1.22, -0.1], [0.04, 1.5, 0.04], [-0.05, 1.18, -0.22]].forEach(([dx, dy, dz]) => {
+          tube([[X, t0 + 0.9, Z], [X + dx * 0.5, t0 + (0.9 + dy) / 2 + 0.05, Z + dz * 0.5], [X + dx, t0 + dy - 0.05, Z + dz]], 0.011, M.trunk, grp, 12);
+          cl.push([X + dx, t0 + dy, Z + dz, 0.28, 0.22]); });
+        foliage(grp, cl, { n: 1100, len: 0.075, wid: 0.3, col: [0x7d8c66, 0x6f8160, 0x8c9a76], seed: 11 + h, lift: 0.3 });
+      } else {   // Zimmerpflanze: Stiele und breite dunkelgrüne Blätter
+        const cl = [];
+        for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + r0(), d = 0.12 + r0() * 0.14, hy = 0.62 + r0() * 0.4;
+          tube([[X, Y + 0.4, Z], [X + Math.cos(a) * d * 0.4, Y + 0.4 + hy * 0.55, Z + Math.sin(a) * d * 0.4], [X + Math.cos(a) * d, Y + 0.4 + hy, Z + Math.sin(a) * d]], 0.005, M.stem, grp, 10);
+          cl.push([X + Math.cos(a) * d, Y + 0.4 + hy, Z + Math.sin(a) * d, 0.1, 0.08]); }
+        foliage(grp, cl, { n: 70, len: 0.16, wid: 0.95, col: [0x3d6a34, 0x4a7a3d, 0x335c2d], seed: 31 + h, lift: 0.15 });
+      }
+      break;
+    }
     case 'bed': case 'dbed': {
-      const head = f.o, foot = opp(f.o);
-      B(r, 0.05, 0.3, M.oak); B(inset(r, 0.02), 0.3, 0.5, M.linen);
-      B(strip(r, head, 0.06), 0.05, f.k === 'dbed' ? 1.15 : 0.95, f.k === 'dbed' ? M.sofaB : M.oak);
-      const along = head[0] === 'x', len = along ? r[2] - r[0] : r[3] - r[1];
-      B(strip(inset(r, 0.01), foot, len * 0.62), 0.5, 0.54, M.throw); B(strip(inset(r, 0.005), foot, 0.45), 0.54, 0.58, M.cushion);
-      const pr = strip(r, head, 0.45), pw = along ? r[3] - r[1] : r[2] - r[0], np = f.k === 'dbed' ? 2 : 1;
-      for (let i = 0; i < np; i++) { const a = 0.1 + i * (pw / np), b = a + pw / np - 0.2;
-        const q = along ? [pr[0] + 0.08, r[1] + a, pr[2] - 0.08, r[1] + b] : [r[0] + a, pr[1] + 0.08, r[0] + b, pr[3] - 0.08]; B(q, 0.5, 0.62, M.linen); }
+      const head = f.o, foot = opp(f.o), along = head[0] === 'x', len = along ? r[2] - r[0] : r[3] - r[1], db = f.k === 'dbed';
+      const wide = (q, d) => along ? [q[0], q[1] - d, q[2], q[3] + d] : [q[0] - d, q[1], q[2] + d, q[3]];
+      B(inset(r, 0.12), 0, 0.05, M.black);
+      RB(r, 0.05, 0.3, db ? M.sofaB : M.oak, 0.02);
+      RB(inset(r, 0.03), 0.3, 0.5, M.linen, 0.05);
+      RB(wide(band(r, foot, -0.015, len * 0.74), 0.012), 0.38, 0.555, M.linen, 0.06);
+      RB(wide(band(r, foot, -0.025, 0.48), 0.02), 0.5, 0.58, M.throw, 0.035);
+      const pw = along ? r[3] - r[1] : r[2] - r[0], np = db ? 2 : 1, pr = band(r, head, 0.08, 0.5);
+      const ac = (q, a, b) => along ? [q[0], r[1] + a, q[2], r[1] + b] : [r[0] + a, q[1], r[0] + b, q[3]];
+      for (let i = 0; i < np; i++) { const a = 0.07 + i * pw / np, b = a + pw / np - 0.14; tilt(RB(ac(pr, a, b), 0.49, 0.66, M.linen, 0.07), head, 0.22); }
+      const cs = db ? [[0.25, M.cushG], [pw - 0.7, M.cushT]] : [[pw / 2 - 0.22, M.cushT]];
+      cs.forEach(([a, m], i) => { const q = tilt(RB(ac(band(r, head, 0.4, 0.53), a, a + 0.45), 0.52, 0.94, m, 0.07), head, 0.32); q.rotation.y = i ? 0.1 : -0.08; });
+      if (db) RB(strip(r, head, 0.08), 0.05, 1.15, M.sofaB, 0.04); else RB(strip(r, head, 0.04), 0.05, 0.95, M.oak, 0.015);
       break;
     }
     case 'desk': { const lx = r[2] - r[0] >= r[3] - r[1];
       B(r, 0.72, 0.75, M.oak); B(strip(r, lx ? 'x-' : 'y-', 0.03), 0, 0.72, M.anth); B(strip(r, lx ? 'x+' : 'y+', 0.03), 0, 0.72, M.anth); break; }
-    case 'nstand': B(r, 0, 0.45, M.oak); break;
+    case 'nstand': RB(r, 0.12, 0.45, M.oak, 0.012); B(inset(r, 0.04), 0, 0.12, M.black); B(band(r, 'x+', -0.002, 0.0), 0.28, 0.284, M.cabG); break;
     case 'bench': B(r, 0.42, 0.46, M.oak); B(inset(r, 0.03), 0, 0.42, M.anth); break;
     case 'rower': { // Rudergerät, hochkant in der Ecke abgestellt
       const cx = (r[0] + r[2]) / 2, y0 = r[1];
@@ -971,6 +1414,165 @@ function buildHouse(h) {
   P.doors.filter(d => forH(d, h)).forEach(d => buildDoor(h, d));
   buildStair(h);
   FURN.filter(f => forH(f, h)).forEach(f => buildFurniture(h, f));
+  buildDetails(h);
+}
+
+
+// ---------- Ausbau-Details: Sockelleisten, Schalter, weiche Schatten in Raumecken und unter Möbeln ----------
+const inR = (w, x, y) => x > w[0] - 1e-6 && x < w[2] + 1e-6 && y > w[1] - 1e-6 && y < w[3] + 1e-6;
+const WC_ = new Map();
+function wallsAt(h, lv, za, zb) {   // Wandstücke (Hauskoordinaten), die über die Höhe za–zb geschlossen sind
+  const key = [h, lv, za, zb].join('|'); if (WC_.has(key)) return WC_.get(key);
+  const Y = lvY(lv), out = [];
+  P.ext.forEach(w => {
+    const X = w.ax === 'x', [x0, y0, x1, y1] = w.r, s0 = X ? x0 : y0, s1 = X ? x1 : y1;
+    const cuts = w.ops.filter(o => forH(o, h) && o.s - Y < zb && o.t - Y > za).map(o => [o.a, o.b]).sort((a, b) => a[0] - b[0]);
+    let cur = s0;
+    for (const [a, b] of cuts) { if (a > cur) out.push(X ? [cur, y0, a, y1] : [x0, cur, x1, a]); cur = Math.max(cur, b); }
+    if (cur < s1) out.push(X ? [cur, y0, s1, y1] : [x0, cur, x1, s1]);
+  });
+  (lv ? P.wallsOG : P.wallsEG).filter(w => forH(w, h)).forEach(w => out.push(w.r));
+  P.low.filter(l => l.lv === lv && l.h >= zb - 0.01).forEach(l => out.push(l.r));
+  WC_.set(key, out); return out;
+}
+const roomAt = (h, lv, x, y) => P.rooms.find(rm => forH(rm, h) && rm.lv === lv && rm.r.some(r => inR(r, x, y)));
+function edgeCov(walls, r, e) {   // Kante e (0 y-, 1 y+, 2 x-, 3 x+): Abschnitte mit Wand dahinter; Enden an Raumecken verlängert
+  const al = e < 2, a0 = al ? r[0] : r[1], a1 = al ? r[2] : r[3], fx = [r[1] - 0.03, r[3] + 0.03, r[0] - 0.03, r[2] + 0.03][e];
+  const iv = walls.filter(w => al ? w[1] <= fx && w[3] >= fx : w[0] <= fx && w[2] >= fx).map(w => [Math.max(a0, al ? w[0] : w[1]), Math.min(a1, al ? w[2] : w[3])]).filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]);
+  const out = []; for (const q of iv) { const l = out[out.length - 1]; if (l && q[0] <= l[1] + 0.005) l[1] = Math.max(l[1], q[1]); else out.push(q.slice()); }
+  return out.filter(([a, b]) => b - a > 0.04).map(([a, b]) => [a - a0 < 0.02 ? a0 - 1 : a, a1 - b < 0.02 ? a1 + 1 : b]);
+}
+const covW = (iv, t) => { let c = 0; for (const [a, b] of iv) c = Math.max(c, clamp((Math.min(t - a, b - t) + 0.05) / 0.1, 0, 1)); return c; };
+const AOB = new Map();
+const aoMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending, toneMapped: false, fog: false });
+function aoGrid(grp, ss, ts, pos, fac, nrm) {   // Gitter mit Helligkeit je Punkt, wird über den Boden/die Wand multipliziert
+  const U = a => [...new Set(a.map(v => Math.round(v * 1e4) / 1e4))].sort((x, y) => x - y);
+  ss = U(ss); ts = U(ts); if (ss.length < 2 || ts.length < 2) return;
+  if (!AOB.has(grp)) AOB.set(grp, { p: [], c: [], i: [] });
+  const B = AOB.get(grp), v0 = B.p.length / 3, ns = ss.length;
+  for (const t of ts) for (const q of ss) { B.p.push(...pos(q, t)); const f = Math.pow(clamp(fac(q, t), 0, 1), 2.2); B.c.push(f, f, f); }
+  const A = pos(ss[0], ts[0]), Bq = pos(ss[1], ts[0]), Cq = pos(ss[0], ts[1]);
+  const u = [Bq[0] - A[0], Bq[1] - A[1], Bq[2] - A[2]], v = [Cq[0] - A[0], Cq[1] - A[1], Cq[2] - A[2]];
+  const flip = (u[1] * v[2] - u[2] * v[1]) * nrm[0] + (u[2] * v[0] - u[0] * v[2]) * nrm[1] + (u[0] * v[1] - u[1] * v[0]) * nrm[2] < 0;
+  for (let j = 0; j < ts.length - 1; j++) for (let i = 0; i < ns - 1; i++) {
+    const a = v0 + j * ns + i, b = a + 1, c = a + ns, d = c + 1;
+    if (!flip) B.i.push(a, b, c, b, d, c); else B.i.push(a, c, b, b, c, d);
+  }
+}
+function aoFlush() {
+  AOB.forEach((B, grp) => {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setIndex(B.i); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, aoMat); m.renderOrder = 1; grp.add(m);
+  });
+  AOB.clear();
+}
+function recessAO(h, grp, r, y, A, k) {   // zum Rand hin dunkler: Wanne, Spüle wirken vertieft
+  const L = (lo, hi) => [lo, lo + k * 0.3, lo + k, lo + k * 2, hi - k * 2, hi - k, hi - k * 0.3, hi].filter(q => q >= lo && q <= hi);
+  aoGrid(grp, L(r[0], r[2]), L(r[1], r[3]), (q, t) => [WX(h, q), y, HZ + t], (q, t) => 1 - A * Math.exp(-Math.max(0, Math.min(q - r[0], r[2] - q, t - r[1], r[3] - t)) / k), [0, 1, 0]);
+}
+function roomAO(h, rm) {
+  const lv = rm.lv, Y = lvY(lv), H = lv ? LV.ogCeil - LV.og : LV.egCeil - LV.eg, off = rm.f === 'tileM' ? 0.008 : 0.0045;
+  const D = [0.03, 0.08, 0.16, 0.28], g = (d, k) => Math.exp(-Math.max(d, 0) / k);
+  const WF = wallsAt(h, lv, 0, 0.1), WCe = wallsAt(h, lv, 2.3, 2.5), WB = wallsAt(h, lv, 0, 0.45), WT = wallsAt(h, lv, 2.05, 2.5), WM = wallsAt(h, lv, 0.45, 2.05);
+  const gF = lv ? G.og : G.eg, gC = lv ? G.roof : G.slab;
+  rm.r.forEach(r => {
+    const dist = (e, q, t) => [t - r[1], r[3] - t, q - r[0], r[2] - q][e], par = (e, q, t) => e < 2 ? q : t;
+    const lines = (lo, hi, ivs) => { const L = [lo, hi]; D.forEach(d => L.push(lo + d, hi - d));
+      ivs.forEach(iv => iv.forEach(ab => ab.forEach(q => { if (q > lo && q < hi) L.push(q - 0.06, q, q + 0.06); })));
+      return L.filter(q => q >= lo - 1e-6 && q <= hi + 1e-6); };
+    // Boden und Decke: Randstreifen entlang der Wände (innen ist die Fläche unverändert)
+    const bx = Math.min(0.4, (r[2] - r[0]) / 2), by = Math.min(0.4, (r[3] - r[1]) / 2), dl = (lo, hi) => D.map(d => lo + d).concat([lo, hi]).filter(q => q <= hi + 1e-6);
+    for (const [W, A, k, y, grp, nrm] of [[WF, 0.32, 0.09, Y + 0.011, gF, [0, 1, 0]], [WCe, 0.22, 0.11, Y + H - 0.004, gC, [0, -1, 0]]]) {
+      const iv = [0, 1, 2, 3].map(e => edgeCov(W, r, e)), fac = (q, t) => { let f = 1; for (let e = 0; e < 4; e++) f *= 1 - A * covW(iv[e], par(e, q, t)) * g(dist(e, q, t), k); return f; };
+      const P2 = (q, t) => [WX(h, q), y, HZ + t], xs = lines(r[0], r[2], [iv[0], iv[1]]);
+      if (iv[0].length || iv[2].length || iv[3].length) aoGrid(grp, xs, dl(r[1], r[1] + by), P2, fac, nrm);
+      if (iv[1].length || iv[2].length || iv[3].length) aoGrid(grp, xs, dl(r[3] - by, r[3]).map(q => r[3] - (q - (r[3] - by)) ).concat([r[3] - by]), P2, fac, nrm);
+      const ys0 = r[1] + by, ys1 = r[3] - by;
+      if (ys1 - ys0 > 0.01) {
+        const ys = lines(ys0, ys1, [iv[2], iv[3]]);
+        if (iv[2].length) aoGrid(grp, dl(r[0], r[0] + bx), ys, P2, fac, nrm);
+        if (iv[3].length) aoGrid(grp, dl(r[2] - bx, r[2]).map(q => r[2] - (q - (r[2] - bx))).concat([r[2] - bx]), ys, P2, fac, nrm);
+      }
+    }
+    // Wände: Streifen über dem Boden, unter der Decke und in den Ecken
+    const bands = [[WB, [0, 0.04, 0.1, 0.2, 0.45], z => 1 - 0.28 * g(z, 0.09)],
+      [WT, [H - 0.45, H - 0.22, H - 0.11, H - 0.04, H], z => 1 - 0.2 * g(H - z, 0.11)], [WM, [0.45, H - 0.45], null]];
+    for (const [W, zs, zf, top] of bands.map((b, i) => b.concat(i === 1))) {
+      const iv = [0, 1, 2, 3].map(e => edgeCov(W, r, e));
+      for (let e = 0; e < 4; e++) {
+        const al = e < 2, a0 = al ? r[0] : r[1], a1 = al ? r[2] : r[3], fix = [r[1] + off, r[3] - off, r[0] + off, r[2] - off][e];
+        const inw = [[0, 0, 1], [0, 0, -1], [h ? -1 : 1, 0, 0], [h ? 1 : -1, 0, 0]][e];
+        const pos = (t, z) => al ? [WX(h, t), Y + z, HZ + fix] : [WX(h, fix), Y + z, HZ + t];
+        const pe = end => al ? (end ? 3 : 2) : (end ? 1 : 0), pp = al ? (e === 0 ? r[1] : r[3]) : (e === 2 ? r[0] : r[2]);
+        const corner = [0, 1].map(end => covW(iv[pe(end)], pp) > 0.4);
+        const ct = t => (corner[0] ? 1 - 0.24 * g(t - a0, 0.1) : 1) * (corner[1] ? 1 - 0.24 * g(a1 - t, 0.1) : 1);
+        iv[e].forEach(([a, b]) => {
+          a = Math.max(a, a0); b = Math.min(b, a1); if (b - a < 0.04) return;
+          if (!zf) {   // Mittelzone: nur Eckstreifen
+            [0, 1].forEach(end => {
+              if (!corner[end] || (end ? a1 - b : a - a0) > 0.01) return;
+              const e0 = end ? Math.max(a, a1 - 0.4) : a, e1 = end ? b : Math.min(b, a0 + 0.4);
+              const ts = (end ? D.map(d => a1 - d) : D.map(d => a0 + d)).concat([e0, e1, end ? a1 - 0.4 : a0 + 0.4]).filter(q => q >= e0 - 1e-6 && q <= e1 + 1e-6);
+              aoGrid(gF, ts, zs, pos, t => ct(t), inw);
+            });
+            return;
+          }
+          const ts = [a, b]; D.forEach(d => { if (corner[0]) ts.push(a0 + d); if (corner[1]) ts.push(a1 - d); });
+          aoGrid(top ? gC : gF, ts.filter(q => q >= a - 1e-6 && q <= b + 1e-6), zs, pos, (t, z) => zf(z) * ct(t), inw);
+        });
+      }
+    }
+  });
+}
+function skirting(h) {   // Sockelleisten 6 cm: weiß bei Holzboden, Steinoptik im Vorraum und in der Technik
+  P.rooms.filter(rm => forH(rm, h) && (rm.f === 'wood' || rm.f === 'tile')).forEach(rm => {
+    const W = wallsAt(h, rm.lv, 0, 0.07), Y = lvY(rm.lv), grp = rm.lv ? G.og : G.eg, mat = rm.f === 'wood' ? M.skirt : M.skirtS, d = 0.010;
+    rm.r.forEach(r => [0, 1, 2, 3].forEach(e => edgeCov(W, r, e).forEach(([a, b]) => {
+      const al = e < 2; a = Math.max(a, al ? r[0] : r[1]); b = Math.min(b, al ? r[2] : r[3]); if (b - a < 0.04) return;
+      const q = e === 0 ? [a, r[1], b, r[1] + d] : e === 1 ? [a, r[3] - d, b, r[3]] : e === 2 ? [r[0], a, r[0] + d, b] : [r[2] - d, a, r[2], b];
+      pbox(h, q, Y, Y + 0.06, mat, grp, { ray: false, cast: false });
+    })));
+  });
+}
+function switches(h) {   // Lichtschalter neben jeder Innentür auf der Schlossseite, 1,05 m hoch (Bad: Schalter außen)
+  const placed = [];
+  P.doors.filter(d => forH(d, h) && !d.k).forEach(d => {
+    const W = Math.hypot(d.cl[0] - d.hg[0], d.cl[1] - d.hg[1]), u = [(d.cl[0] - d.hg[0]) / W, (d.cl[1] - d.hg[1]) / W], v = d.v, Y = lvY(d.lv), grp = d.lv ? G.og : G.eg;
+    const walls = wallsAt(h, d.lv, 0.9, 1.2), cen = [d.hg[0] + u[0] * (W + 0.12) - v[0] * d.t / 2, d.hg[1] + u[1] * (W + 0.12) - v[1] * d.t / 2];
+    if (!walls.some(w => inR(w, cen[0], cen[1]))) return;
+    for (const sd of [1, -1]) {
+      const fc = [cen[0] + v[0] * sd * d.t / 2, cen[1] + v[1] * sd * d.t / 2], key = sd * (v[0] + 2 * v[1]);
+      if (walls.some(w => inR(w, fc[0] + v[0] * sd * 0.006, fc[1] + v[1] * sd * 0.006))) continue;
+      const rm = roomAt(h, d.lv, fc[0] + v[0] * sd * 0.3, fc[1] + v[1] * sd * 0.3); if (!rm || rm.f === 'tileM') continue;
+      if (placed.some(q => q[2] === key && Math.hypot(q[0] - fc[0], q[1] - fc[1]) < 0.2)) continue;
+      placed.push([fc[0], fc[1], key]);
+      const plate = (hw, dd, z0, z1) => { const a = [fc[0] - u[0] * hw, fc[1] - u[1] * hw], b = [fc[0] + u[0] * hw + v[0] * sd * dd, fc[1] + u[1] * hw + v[1] * sd * dd];
+        pbox(h, [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], Y + z0, Y + z1, M.plate, grp, { ray: false, cast: false }); };
+      plate(0.04, 0.009, 1.01, 1.09); plate(0.027, 0.012, 1.023, 1.077);
+    }
+  });
+}
+const CAO = { sofa: [0.4, 0.2], chaise: [0.4, 0.2], bed: [0.34, 0.2], dbed: [0.36, 0.22], cab: [0.3, 0.14], kitchen: [0.3, 0.14], table: [0.16, 0.32], ctable: [0.32, 0.14],
+  lowboard: [0.2, 0.3], nstand: [0.3, 0.14], desk: [0.12, 0.3], bench2: [0.22, 0.2], bench: [0.26, 0.14], crib: [0.2, 0.25], tub: [0.28, 0.14], vanity: [0.16, 0.3],
+  wc: [0.18, 0.22], wm: [0.3, 0.12], tank: [0.3, 0.12], sinkU: [0.26, 0.12], shelf: [0.24, 0.12], murphy: [0.3, 0.14], rower: [0.2, 0.12], plant: [0.32, 0.12], chair: [0.14, 0.16] };
+function contactAO(h, f) {
+  let cfg = CAO[f.k], r = f.r; if (!cfg || (f.k === 'cab' && (f.led || f.z0 > 0.1))) return;
+  if (f.k === 'plant') { const q = 0.17 * (f.big ? 1.35 : 1); r = [f.at[0] - q, f.at[1] - q, f.at[0] + q, f.at[1] + q]; }
+  if (f.k === 'chair') r = [f.at[0] - 0.2, f.at[1] - 0.2, f.at[0] + 0.2, f.at[1] + 0.2];
+  const one = (r, grp, A, sp) => {
+    const k = sp / 3, e3 = Math.exp(-3), Y = lvY(f.lv) + 0.011;
+    const L = (lo, hi) => [lo - sp, lo - sp * 0.55, lo - sp * 0.22, lo, hi, hi + sp * 0.22, hi + sp * 0.55, hi + sp];
+    aoGrid(grp, L(r[0], r[2]), L(r[1], r[3]), (q, t) => [WX(h, q), Y, HZ + t], (q, t) => {
+      const d = Math.hypot(Math.max(r[0] - q, 0, q - r[2]), Math.max(r[1] - t, 0, t - r[3])); return 1 - A * Math.max(0, (Math.exp(-d / k) - e3) / (1 - e3)); }, [0, 1, 0]);
+  };
+  const grp = f.k === 'murphy' ? G.bedC : f.grp ? G[f.grp] : (f.lv ? G.furnOG : G.furnEG);
+  one(r, grp, cfg[0], cfg[1]);
+  if (f.k === 'murphy') one(f.bed, G.bedO, 0.3, 0.2);
+}
+function buildDetails(h) {
+  skirting(h); switches(h);
+  P.rooms.filter(rm => forH(rm, h)).forEach(rm => roomAO(h, rm));
+  FURN.filter(f => forH(f, h)).forEach(f => contactAO(h, f));
 }
 
 // ---------- Grundstück ----------
@@ -1004,10 +1606,37 @@ function buildSite() {
   // Straße
   plane(-160, -8.5, 180, -1.3, LV.ground - 0.02, M.asphalt, 4, G.site);
   box(-160, LV.ground - 0.03, -1.3, 180, LV.ground + 0.01, -0.0, M.curb, G.site).userData.floor = true;
-  // Bäume in der Umgebung, nur zur Orientierung
+  // Bäume in der Umgebung: Stamm, Äste und Laub aus einzelnen Blättern
   [[-7, 6], [-9, 17], [-6.5, 29], [25, 9], [27, 21], [24.5, 31], [4, 44], [14, 46], [-14, -16], [22, -15]].forEach(([x, z], i) => {
-    cyl(x, z, 0.16, LV.ground, LV.ground + 2.2, M.trunk, G.site, 10);
-    const s = new THREE.Mesh(new THREE.IcosahedronGeometry(1.9 + (i % 3) * 0.4, 1), M.leaf); s.position.set(x, LV.ground + 3.6 + (i % 2) * 0.4, z); s.castShadow = true; G.site.add(s);
+    const r0 = rnd(200 + i), hh = 2.0 + (i % 3) * 0.4, cr = 1.9 + (i % 3) * 0.4, g0 = LV.ground, cl = [];
+    tube([[x, g0 - 0.05, z], [x + 0.1, g0 + hh * 0.6, z - 0.05], [x - 0.05, g0 + hh + 0.7, z + 0.05]], 0.16, M.trunk, G.site, 12);
+    for (let k = 0; k < 6; k++) { const a = r0() * Math.PI * 2, d = cr * (0.35 + r0() * 0.4), y = g0 + hh + cr * (0.45 + r0() * 0.7);
+      tube([[x, g0 + hh * 0.85, z], [x + Math.cos(a) * d * 0.55, y - 0.35, z + Math.sin(a) * d * 0.55], [x + Math.cos(a) * d, y, z + Math.sin(a) * d]], 0.05, M.trunk, G.site, 10);
+      cl.push([x + Math.cos(a) * d, y, z + Math.sin(a) * d, cr * 0.62, cr * 0.5]); }
+    cl.push([x, g0 + hh + cr * 1.15, z, cr * 0.7, cr * 0.55]);
+    foliage(G.site, cl, { n: 1500, low: 1, len: 0.3, wid: 0.62, col: [[0x4f7a3a, 0x5b8743, 0x426d35], [0x5e8a40, 0x6c9748, 0x4e7a38], [0x46703a, 0x557f42, 0x3b6331]][i % 3], seed: 50 + i, lift: 0.35, core: 0.3 });
+  });
+  // Hecken an der Grundgrenze im Garten
+  [[0, 18.5, 0.6, 34.5], [17.4, 18.5, 18, 34.5], [0.6, 33.9, 17.4, 34.5]].forEach(r => { wuv(rbox(r[0], LV.ground, r[1], r[2], LV.ground + 1.7, r[3], M.hedge, G.site, 0.18), 1.3); COL[0].push([r[0], r[1], r[2], r[3], 0]); });
+  // Terrassen: Esstisch aus Teak mit vier Stühlen, Pflanztrog mit Olivenbaum
+  [0, 1].forEach(hh => {
+    const mx = x => hh ? 18 - x : x, T = -0.20;
+    const sb = (x0, y0, z0, x1, y1, z1, m, rad) => rbox(Math.min(mx(x0), mx(x1)), y0, Math.min(z0, z1), Math.max(mx(x0), mx(x1)), y1, Math.max(z0, z1), m, G.site, rad);
+    const tx = 4.6, tz = 23.25;
+    sb(tx - 0.8, T + 0.71, tz - 0.45, tx + 0.8, T + 0.75, tz + 0.45, M.teak, 0.01);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => sb(tx + a * 0.72 - 0.03, T, tz + b * 0.37 - 0.03, tx + a * 0.72 + 0.03, T + 0.71, tz + b * 0.37 + 0.03, M.teak, 0.005));
+    [[-0.4, -1], [0.4, -1], [-0.4, 1], [0.4, 1]].forEach(([a, b]) => { const cx = tx + a, cz = tz + b * 0.74;
+      sb(cx - 0.22, T + 0.42, cz - 0.21, cx + 0.22, T + 0.46, cz + 0.21, M.teak, 0.008);
+      sb(cx - 0.22, T + 0.46, cz + b * 0.18, cx + 0.22, T + 0.86, cz + b * 0.215, M.teak, 0.008);
+      sb(cx - 0.2, T + 0.46, cz - 0.19, cx + 0.2, T + 0.5, cz + 0.17 * b, M.cushionO, 0.02);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([c, d]) => sb(cx + c * 0.19 - 0.018, T, cz + d * 0.18 - 0.018, cx + c * 0.19 + 0.018, T + 0.42, cz + d * 0.18 + 0.018, M.teak, 0.004));
+    });
+    COL[0].push([Math.min(mx(tx - 1.0), mx(tx + 1.0)), tz - 1.0, Math.max(mx(tx - 1.0), mx(tx + 1.0)), tz + 1.0, 1]);
+    const px = 3.3, pz = 21.3, X = mx(px);
+    sb(px - 0.3, T, pz - 0.3, px + 0.3, T + 0.6, pz + 0.3, M.concrete, 0.02);
+    tube([[X, T + 0.6, pz], [X + 0.03, T + 1.2, pz - 0.02], [X, T + 1.6, pz + 0.02]], 0.035, M.trunk, G.site, 12);
+    foliage(G.site, [[X - 0.25, T + 1.85, pz + 0.1, 0.38, 0.3], [X + 0.22, T + 1.75, pz - 0.12, 0.36, 0.28], [X, T + 2.1, pz, 0.4, 0.3]], { n: 1300, low: 1, len: 0.08, wid: 0.3, col: [0x7d8c66, 0x6f8160, 0x8c9a76], seed: 70 + hh, lift: 0.3 });
+    COL[0].push([Math.min(mx(px - 0.3), mx(px + 0.3)), pz - 0.3, Math.max(mx(px - 0.3), mx(px + 0.3)), pz + 0.3, 1]);
   });
 }
 
@@ -1038,10 +1667,23 @@ const sky = (() => {
   scene.add(m); return m;
 })();
 scene.fog = new THREE.Fog(new THREE.Color(0xe4ebf0).convertSRGBToLinear(), 120, 480);
-const hemi = new THREE.HemisphereLight(0xe3edf7, 0xb3a994, 0.5); scene.add(hemi);
-const amb = new THREE.AmbientLight(0xffffff, 0.1); scene.add(amb);
-const fill = new THREE.DirectionalLight(0xf4f1ea, 0.32); fill.position.set(0.55, 0.75, 0.38); scene.add(fill);   // ohne Schatten, gibt den Wänden Kontur
+const hemi = new THREE.HemisphereLight(0xe3edf7, 0xb3a994, 0.3); scene.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, 0.02); scene.add(amb);
+const fill = new THREE.DirectionalLight(0xf4f1ea, 0.2); fill.position.set(0.55, 0.75, 0.38); scene.add(fill);   // ohne Schatten, gibt den Wänden Kontur
 const lamp = new THREE.PointLight(0xfff3e4, 0, 9, 1.6); scene.add(lamp);   // weiches Licht an der Kamera im Rundgang
+// Umgebung (helle Wohnräume mit großen Fenstern) für Spiegelungen auf Marmor, Glas, Armaturen und weiches Raumlicht
+const ENV = { w: 0.42, c: 0.62, f: 0.3, win: 2.4, lamp: 2.6 };
+(() => {
+  const es = new THREE.Scene(), C = (c, k) => new THREE.Color(c).convertSRGBToLinear().multiplyScalar(k);
+  const bm = (c, k) => new THREE.MeshBasicMaterial({ color: C(c, k), side: THREE.BackSide });
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(14, 5, 14), [bm(0xd8cdbd, ENV.w), bm(0xd2c6b5, ENV.w), bm(0xf3f1ed, ENV.c), bm(0x9a7656, ENV.f), bm(0xd6cab9, ENV.w), bm(0xcfc3b1, ENV.w)]));
+  const pan = (w, hh, c, k, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ color: C(c, k), side: THREE.DoubleSide })); m.position.set(...pos); m.rotation.set(...rot); es.add(m); };
+  pan(9, 3, 0xe6eff8, ENV.win, [0, 0.2, 6.95], [0, 0, 0]);
+  pan(5, 2.4, 0xeef3f7, ENV.win * 0.8, [-6.95, 0.3, -1], [0, Math.PI / 2, 0]);
+  pan(3, 2.2, 0xf4efe6, ENV.win * 0.5, [6.95, 0.2, 2], [0, Math.PI / 2, 0]);
+  for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) pan(1.2, 1.2, 0xfff2e0, ENV.lamp, [x, 2.45, z], [Math.PI / 2, 0, 0]);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.02).texture; pm.dispose();
+})();
 const sun = new THREE.DirectionalLight(0xfff3e2, 2.3);
 sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 140 });
@@ -1067,17 +1709,17 @@ function setSun(doy, hour, tz) {
   sun.position.copy(sun.target.position).addScaledVector(dir, 70);
   const up = clamp(Math.sin(el) * 4, 0, 1);
   sun.intensity = 2.4 * up; sun.color.setHSL(0.09, 0.6, 0.72 + 0.2 * up);
-  hemi.intensity = 0.25 + 0.42 * clamp(Math.sin(el) * 3 + 0.3, 0, 1);
+  hemi.intensity = (0.25 + 0.42 * clamp(Math.sin(el) * 3 + 0.3, 0, 1)) * 0.42;
   return { el: el * 180 / Math.PI, az: az * 180 / Math.PI };
 }
 
-buildSite(); buildHouse(0); buildHouse(1);
+buildSite(); buildHouse(0); buildHouse(1); aoFlush();
 // Gleiche Materialien zusammenfassen, damit es auch am Handy flüssig läuft
 function mergeStatic(grp) {
   grp.updateMatrixWorld(true);
   const buckets = new Map();
   for (const m of [...grp.children]) {
-    if (!m.isMesh || m.userData.floor || m.userData.glass || m.material.transparent) continue;
+    if (!m.isMesh || m.isInstancedMesh || m.userData.floor || m.userData.glass || m.material.transparent) continue;
     const key = m.material.uuid + (m.castShadow ? 'c' : 'n');
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(m);
@@ -1481,7 +2123,7 @@ function setMode(m) {
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
   camera.near = m === 'walk' ? 0.1 : 0.3; setFov();
   if (m === 'orbit') { ORB.tx = 9; ORB.tz = 15.5; ORB.r = camera.aspect < 1 ? 66 : 46; }
-  lamp.intensity = m === 'walk' ? 0.55 : 0;
+  lamp.intensity = m === 'walk' ? 0.3 : 0;
   target = null; applyView();
 }
 $('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
@@ -1594,6 +2236,7 @@ function resize() {
 addEventListener('resize', resize);
 let last = performance.now(), hudT = 0, running = true;
 const perf = { n: 0, sum: 0 };
+let frameN = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (ST.mode === 'walk') updateWalk(dt); else updateOrbit();
@@ -1604,6 +2247,7 @@ function frame(now) {
     if (perf.n === 90 && perf.sum / 90 > 0.04 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); }
   }
   drawMap();
+  if (++frameN > 4 && frameN % 2 === 0) captureMirror();
   renderer.render(scene, camera);
   if (running) requestAnimationFrame(frame);
 }
