@@ -541,7 +541,7 @@ function buildDoor(h, d) {
     const g = leaf(f, W - f, 0.12, d.h - 0.16, M.glass, 0.012); g.castShadow = false; g.renderOrder = 2;
     leaf(W - 0.13, W - 0.11, 1.0, 1.3, M.steel, 0.12);
   } else {
-    leaf(0.005, W - 0.005, 0.01, d.h - 0.01, mat);
+    leaf(0.016, W - 0.016, 0.01, d.h - 0.02, mat);
     if (d.k === 'front') { const s = leaf(W * 0.62, W * 0.8, 0.5, d.h - 0.4, M.frost, th + 0.004); s.castShadow = false; leaf(W - 0.16, W - 0.13, 0.65, 1.75, M.steel, th + 0.09); }
     else { leaf(W - 0.14, W - 0.05, 1.03, 1.06, M.steel, th + 0.11); }
   }
@@ -556,7 +556,9 @@ function buildDoor(h, d) {
         Math.max(p0[0], p1[0]) + Math.abs(d.v[0]) * half, Math.max(p0[1], p1[1]) + Math.abs(d.v[1]) * half];
       pbox(h, r, y0 + ya, y0 + yb, M.zarge, d.lv ? G.og : G.eg, { ray: false });
     };
-    zb(-zl, 0, 0, d.h + zl); zb(W, W + zl, 0, d.h + zl); zb(-zl, W + zl, d.h, d.h + zl);
+    // Zarge 12 mm in die Öffnung und vor die Wand, damit keine Fläche genau auf einer Wandfläche liegt
+    const zi = 0.012, zo = 0.05;
+    zb(-zo, zi, 0, d.h - zi); zb(W - zi, W + zo, 0, d.h - zi); zb(-zo, W + zo, d.h - zi, d.h + zo);
     // Sturz über Innentüren
     const r = [Math.min(d.hg[0], d.cl[0], d.hg[0] - d.v[0] * d.t), Math.min(d.hg[1], d.cl[1], d.hg[1] - d.v[1] * d.t),
       Math.max(d.hg[0], d.cl[0], d.hg[0] - d.v[0] * d.t), Math.max(d.hg[1], d.cl[1], d.hg[1] - d.v[1] * d.t)];
@@ -1074,7 +1076,7 @@ function updateWalk(dt) {
   if (KEYS.KeyA) s -= 1;
   if (KEYS.ArrowLeft || KEYS.KeyQ) turn += 1;
   if (KEYS.ArrowRight || KEYS.KeyE) turn -= 1;
-  if (JOY.on) { f += -JOY.y; turn += -Math.sign(JOY.x) * JOY.x * JOY.x * 0.75; }
+  if (JOY.on) { f += -JOY.y; s += JOY.x; }   // Joystick: nur gehen (vor, zurück, seitlich), umsehen rechts
   const run = KEYS.ShiftLeft || KEYS.ShiftRight ? 2 : 1;
   if (f || s || turn) { target = null; route = null; noteMoved(); }
   ST.yaw += turn * 1.7 * dt;
@@ -1139,11 +1141,17 @@ const cv = renderer.domElement, ptrs = new Map();
 let drag = null, pinch = null;
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 cv.addEventListener('pointerdown', e => {
-  try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  // Handy: linke Bildschirmhälfte = Joystick unter dem Finger, rechte Hälfte = umsehen
+  if (e.pointerType === 'touch' && ST.mode === 'walk' && e.clientX < innerWidth / 2 && joyId === null) {
+    joyTap = { x: e.clientX, y: e.clientY, t: performance.now() }; joyStart(e, e.clientX, e.clientY); return;
+  }
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), btn: e.button, sh: e.shiftKey };
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; }
 });
 cv.addEventListener('pointermove', e => {
+  if (e.pointerId === joyId) { joySet(e); return; }
   if (!ptrs.has(e.pointerId)) return;
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && ptrs.size === 2) {
@@ -1166,6 +1174,11 @@ cv.addEventListener('pointermove', e => {
   else { ORB.th -= dx * 0.0055; ORB.phi -= dy * 0.0045; }
 });
 function endPtr(e) {
+  if (e.pointerId === joyId) {   // links nur kurz angetippt: dorthin gehen
+    const tp = joyTap; joyEnd(e); joyTap = null;
+    if (tp && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 14 && performance.now() - tp.t < 500) tapWalk(tp.x, tp.y);
+    return;
+  }
   if (!ptrs.has(e.pointerId)) return;
   ptrs.delete(e.pointerId);
   const tch = e.pointerType === 'touch';
@@ -1206,16 +1219,24 @@ addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
 
 // Joystick (Touch): hoch/runter gehen, links/rechts drehen
 const joy = document.getElementById('joy'), knob = document.getElementById('knob');
-let joyId = null;
+let joyId = null, joyTap = null;
+function joyStart(e, x, y) {
+  joyId = e.pointerId; JOY.on = true;
+  if (x != null) {   // schwebender Joystick: Mitte dort, wo der Finger aufsetzt
+    const w = joy.offsetWidth || 144;
+    joy.style.left = (x - w / 2) + 'px'; joy.style.top = (y - w / 2) + 'px'; joy.style.bottom = 'auto';
+  }
+  joySet(e); noteMoved();
+}
 function joySet(e) {
   const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, m = r.width / 2 - 18;
   let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy); if (d > m) { dx *= m / d; dy *= m / d; }
   knob.style.transform = `translate(${dx}px,${dy}px)`; JOY.x = dx / m; JOY.y = dy / m;
   if (Math.abs(JOY.x) < 0.15) JOY.x = 0; if (Math.abs(JOY.y) < 0.12) JOY.y = 0;
 }
-joy.addEventListener('pointerdown', e => { joyId = e.pointerId; try { joy.setPointerCapture(e.pointerId); } catch (_) {} JOY.on = true; joySet(e); e.preventDefault(); });
+joy.addEventListener('pointerdown', e => { if (joyId !== null) return; try { joy.setPointerCapture(e.pointerId); } catch (_) {} joyStart(e); e.preventDefault(); });
 joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joySet(e); });
-const joyEnd = e => { if (e.pointerId !== joyId) return; joyId = null; JOY.on = false; JOY.x = JOY.y = 0; knob.style.transform = ''; };
+function joyEnd(e) { if (e.pointerId !== joyId) return; joyId = null; JOY.on = false; JOY.x = JOY.y = 0; knob.style.transform = ''; joy.style.left = joy.style.top = joy.style.bottom = ''; }
 joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
 
 // ---------- Oberfläche ----------
@@ -1253,7 +1274,7 @@ function applyView() {
 function setMode(m) {
   ST.mode = m; document.body.dataset.mode = m;
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
-  camera.near = m === 'walk' ? 0.05 : 0.3; setFov();
+  camera.near = m === 'walk' ? 0.1 : 0.3; setFov();
   if (m === 'orbit') { ORB.tx = 9; ORB.tz = 15.5; ORB.r = camera.aspect < 1 ? 66 : 46; }
   lamp.intensity = m === 'walk' ? 0.55 : 0;
   target = null; applyView();
@@ -1348,7 +1369,7 @@ mapC.addEventListener('click', e => {
 const touch = TOUCH;
 document.body.classList.toggle('touch', touch);
 $('#hint').textContent = touch
-  ? 'Antippen: dorthin gehen, auch durch Türen und über die Stiege · Wischen: umsehen · Joystick: gehen und drehen'
+  ? 'Links: Finger halten und schieben zum Gehen · Rechts: wischen zum Umsehen · Antippen: dorthin gehen'
   : 'W A S D oder Pfeiltasten: gehen · Maus ziehen: umsehen · Klicken: dorthin gehen, auch durch Türen';
 let hintT = null;
 function noteMoved() { if (ST.moved) return; ST.moved = true; hintT = setTimeout(() => $('#hint').classList.add('gone'), 3500); }
