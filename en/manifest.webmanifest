@@ -1,0 +1,17 @@
+{
+  "id": "/en/",
+  "name": "Wedding Claudia & Florian",
+  "short_name": "Wedding C&F",
+  "description": "Our invitation: Saturday, 26 June 2027, Karolinenhof, Hainburg an der Donau",
+  "lang": "en",
+  "start_url": "/en/",
+  "scope": "/en/",
+  "display": "standalone",
+  "background_color": "#EFD8CB",
+  "theme_color": "#EFD8CB",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

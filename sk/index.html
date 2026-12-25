@@ -18,6 +18,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFD8CB">
 <link rel="apple-touch-icon" href="img/icon-180.png">
+<!--lang-alt-->
+<link rel="alternate" hreflang="de" href="https://florianundclaudia.github.io/">
+<link rel="alternate" hreflang="en" href="https://florianundclaudia.github.io/en/">
+<link rel="alternate" hreflang="sk" href="https://florianundclaudia.github.io/sk/">
+<link rel="alternate" hreflang="bs" href="https://florianundclaudia.github.io/bs/">
+<link rel="alternate" hreflang="pl" href="https://florianundclaudia.github.io/pl/">
+<link rel="alternate" hreflang="x-default" href="https://florianundclaudia.github.io/">
+<!--/lang-alt-->
 <link rel="manifest" href="sk/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1069,6 +1077,33 @@ button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inh
 .rsvp-fail { display: grid; gap: .7rem; justify-items: center; padding: .9rem 1rem; border-left: 2px solid var(--wax); background: rgba(140, 28, 34, .06); text-align: center; }
 .rsvp-fail[hidden] { display: none; }
 .rsvp-fail p { margin: 0; }
+/*lang-css*/
+/* ---------- Sprachwahl ---------- */
+.langbar { position: absolute; z-index: 12; left: 0; right: 0; bottom: max(1.1rem, calc(env(safe-area-inset-bottom, 0px) + .7rem)); display: grid; justify-items: center; gap: .6rem; margin: 0; cursor: default; animation: fadeIn .6s ease .2s both; }
+.langbar__t { margin: 0; font: 500 .56rem/1 var(--f-display); letter-spacing: .26em; text-transform: uppercase; color: rgba(255, 248, 243, .88); text-shadow: 0 1px 6px rgba(90, 50, 38, .35); }
+.langbar__list { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0; padding: 0 .6rem; list-style: none; }
+.langbar a { display: grid; justify-items: center; gap: .26rem; min-width: 3.9rem; padding: .52rem .55rem .48rem; border: 1px solid rgba(255, 248, 243, .6); border-radius: 14px; background: rgba(255, 248, 243, .14); color: #FFF8F3; text-decoration: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(90, 50, 38, .12); transition: background-color .2s, color .2s; }
+.langbar a b { font: 600 .8rem/1 var(--f-display); letter-spacing: .14em; padding-left: .14em; }
+.langbar a span { font: italic 400 .82rem/1 var(--f-body); }
+.langbar a:hover { background: rgba(255, 248, 243, .32); }
+.langbar a[aria-current] { background: #FFF8F3; border-color: #FFF8F3; color: var(--wax); box-shadow: 0 6px 18px rgba(90, 50, 38, .22); }
+.is-opening .langbar { animation: fadeOut .45s ease forwards; pointer-events: none; }
+@media (max-width: 380px) { .langbar__list { gap: .3rem; padding: 0 .35rem; } .langbar a { min-width: 3.45rem; padding-inline: .4rem; } }
+@media (max-height: 560px) { .langbar__t { display: none; } .langbar { bottom: .6rem; } }
+.lang { position: relative; margin-left: .15rem; }
+.lang > summary { display: flex; align-items: center; gap: .32rem; margin-left: 0; list-style: none; cursor: pointer; }
+.lang > summary::-webkit-details-marker { display: none; }
+.lang > summary::after { content: ""; width: .3rem; height: .3rem; border-right: 1.3px solid currentColor; border-bottom: 1.3px solid currentColor; transform: translateY(-.1rem) rotate(45deg); }
+.lang[open] > summary { background: var(--ink); color: var(--card); }
+.lang__menu { position: absolute; right: -.2rem; top: calc(100% + .65rem); display: grid; min-width: 11.5rem; padding: .35rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); box-shadow: 0 14px 34px rgba(60, 40, 30, .2); }
+.topnav .lang__menu a { display: flex; align-items: baseline; gap: .75rem; padding: .66rem .8rem; border-radius: 10px; color: var(--ink); font: 400 1.02rem/1.1 var(--f-body); }
+.lang__menu a b { width: 1.6rem; font: 600 .64rem/1 var(--f-display); letter-spacing: .16em; color: var(--ink-soft); }
+.topnav .lang__menu a:hover { background: rgba(140, 28, 34, .06); }
+.topnav .lang__menu a[aria-current] { color: var(--wax); background: rgba(140, 28, 34, .07); }
+.lang__menu a[aria-current] b { color: var(--wax); }
+.lang-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem 1rem; }
+.lang-switch a { letter-spacing: .16em; }
+/*/lang-css*/
 </style>
 </head>
 <body>
@@ -1151,6 +1186,7 @@ button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inh
       </div>
     </div>
   </div>
+  <nav class="langbar" id="langbar" aria-label="Vyberte jazyk"><p class="langbar__t" aria-hidden="true">Sprache · Language · Jazyk · Jezik · Język</p><ul class="langbar__list"><li><a href="/" hreflang="de" lang="de" data-lang="de"><b>DE</b><span>Deutsch</span></a></li><li><a href="/en/" hreflang="en" lang="en" data-lang="en"><b>EN</b><span>English</span></a></li><li><a href="/sk/" hreflang="sk" lang="sk" data-lang="sk" aria-current="true"><b>SK</b><span>Slovenčina</span></a></li><li><a href="/bs/" hreflang="bs" lang="bs" data-lang="bs"><b>BS</b><span>Bosanski</span></a></li><li><a href="/pl/" hreflang="pl" lang="pl" data-lang="pl"><b>PL</b><span>Polski</span></a></li></ul></nav>
   <p class="intro__title" aria-hidden="true"><b>Claudia &amp; Florian</b><small>Pozvánka pre vás</small></p>
   <p class="intro__hint">Ťuknite na pečať</p>
   <div class="intro__loading" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1170,7 +1206,7 @@ button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inh
     <a href="sk/#kap-infos" data-target="kap-infos">Info</a>
     <a href="sk/#kap-zusage" data-target="kap-zusage">Účasť</a>
   </div>
-  <a class="topnav__lang" href="./" hreflang="de" lang="de" title="Deutsche Version">DE</a>
+  <details class="lang" id="lang-menu"><summary class="topnav__lang" aria-label="Jazyk: slovenčina">SK</summary><div class="lang__menu"><a href="/" hreflang="de" lang="de" data-lang="de"><b>DE</b>Deutsch</a><a href="/en/" hreflang="en" lang="en" data-lang="en"><b>EN</b>English</a><a href="/sk/" hreflang="sk" lang="sk" data-lang="sk" aria-current="true"><b>SK</b>Slovenčina</a><a href="/bs/" hreflang="bs" lang="bs" data-lang="bs"><b>BS</b>Bosanski</a><a href="/pl/" hreflang="pl" lang="pl" data-lang="pl"><b>PL</b>Polski</a></div></details>
 </nav>
 
 <main id="top" tabindex="-1">
@@ -1691,7 +1727,7 @@ button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inh
     <p class="label">Claudia &amp; Florian · 26. júna 2027</p>
     <button class="btn btn--app" type="button" id="app-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.6 18h2.8"/></g></svg>Pozvánka do mobilu</button>
     <button class="replay" type="button" id="replay">Otvoriť obálku ešte raz</button>
-    <p class="lang-switch"><a href="./" hreflang="de" lang="de">Deutsche Version</a></p>
+    <p class="lang-switch"><a href="/" hreflang="de" lang="de" data-lang="de">Deutsch</a><a href="/en/" hreflang="en" lang="en" data-lang="en">English</a><a href="/bs/" hreflang="bs" lang="bs" data-lang="bs">Bosanski</a><a href="/pl/" hreflang="pl" lang="pl" data-lang="pl">Polski</a></p>
   </footer>
 </main>
 
@@ -2692,7 +2728,7 @@ button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inh
         window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
         g("mw-song").value = ""; g("mw-artist").value = ""; return;
       }
-      const norm = (x) => x.toLowerCase().replace(/[^a-z0-9äöüßáčďéíĺľňóôŕšťúýž]+/g, "");
+      const norm = (x) => x.toLowerCase().replace(/[^a-z0-9äöüßáčďéíĺľňóôŕšťúýžąćęłńśźżđ]+/g, "");
       if (songs.some((x) => norm(x.s) === norm(s) && norm(x.a || "") === norm(a))) { st.textContent = D.mwDup; return; }
       const hist = JSON.parse(ls.get("cf-mw-hist") || "[]").filter((t) => Date.now() - t < 600000);
       if (hist.length >= 6) { st.textContent = D.mwSlow; return; }
@@ -2718,5 +2754,20 @@ button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inh
   })();
 })();
 </script>
+<!--lang-js-->
+<script>
+(() => {
+  const keep = (l) => { try { localStorage.setItem("cf-lang", l); } catch (e) {} };
+  document.querySelectorAll("a[data-lang]").forEach((a) => a.addEventListener("click", (e) => { e.stopPropagation(); keep(a.dataset.lang); }));
+  const bar = document.getElementById("langbar");
+  if (bar) bar.addEventListener("click", (e) => e.stopPropagation());
+  const m = document.getElementById("lang-menu");
+  if (m) {
+    document.addEventListener("click", (e) => { if (m.open && !m.contains(e.target)) m.open = false; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && m.open) { m.open = false; m.querySelector("summary").focus(); } });
+  }
+})();
+</script>
+<!--/lang-js-->
 </body>
 </html>

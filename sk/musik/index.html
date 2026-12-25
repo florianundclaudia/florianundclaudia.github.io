@@ -194,7 +194,7 @@ input:focus { outline: 2px solid var(--wax); outline-offset: 1px; border-color: 
         window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
         g("mw-song").value = ""; g("mw-artist").value = ""; return;
       }
-      const norm = (x) => x.toLowerCase().replace(/[^a-z0-9äöüßáčďéíĺľňóôŕšťúýž]+/g, "");
+      const norm = (x) => x.toLowerCase().replace(/[^a-z0-9äöüßáčďéíĺľňóôŕšťúýžąćęłńśźżđ]+/g, "");
       if (songs.some((x) => norm(x.s) === norm(s) && norm(x.a || "") === norm(a))) { st.textContent = D.mwDup; return; }
       const hist = JSON.parse(ls.get("cf-mw-hist") || "[]").filter((t) => Date.now() - t < 600000);
       if (hist.length >= 6) { st.textContent = D.mwSlow; return; }
