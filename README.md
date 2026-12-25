@@ -18,5 +18,6 @@ Ein rosé Umschlag mit geprägten Blumen und Wachssiegel öffnet sich beim Antip
 
 - Doppelhaus, Bauplan und 3D-Rundgang: https://florianundclaudia.github.io/doppelhaus/
 - Direkt in den Rundgang: https://florianundclaudia.github.io/doppelhaus/#rundgang
+- Holzbau-Entwurf ELK (ca. 148 m², Einrichtungsvorschlag), 3D-Rundgang: https://florianundclaudia.github.io/doppelhaus-holzbau/
 
 Liegt im Ordner `doppelhaus/` und hat mit der Einladung nichts zu tun.
