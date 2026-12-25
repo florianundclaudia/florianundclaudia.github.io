@@ -138,7 +138,7 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
     <input type="range" id="time" min="5" max="21.5" step="0.25" value="14" aria-label="Uhrzeit">
     <div class="out"><b id="timeOut"></b><span id="sunOut"></span></div>
   </div>
-  <p class="note">Ausrichtung angenommen: Straße im Südwesten, Garten im Nordosten. Möbel nach dem Einrichtungsvorschlag; Haus 2 hat den Standardgrundriss im EG und ist spiegelgleich eingerichtet.</p>
+  <p class="note">Ausrichtung angenommen: Straße im Südwesten, Garten im Nordosten. Gestaltung als Vorschlag: Vinylboden in Eichenoptik, Wände in Beige, Bad und WC in Marmoroptik, Holzlamellen im Vorraum, am Fernseher und hinter dem Bett. Haus 2 hat den Standardgrundriss im EG.</p>
 </aside>
 <div id="hint"></div>
 <div id="mapBox" class="card"><canvas id="map" aria-label="Lageplan mit deiner Position, antippen zum Hinspringen"></canvas><span id="lvl">EG</span></div>
@@ -290,24 +290,46 @@ const P = {
 // Möblierung nach dem Einrichtungsvorschlag (Küche, Bad, WC und Technik wie im Plan)
 // k: Typ, r: Rechteck, lv: Ebene, z0/z1: Höhe über Fußboden, o: Ausrichtung, solid: Hindernis beim Gehen
 const FURN = [
-  // ---- Erdgeschoß, beide Häuser
+  // ---- Erdgeschoß, beide Häuser: Vorraum mit Lamellenwand, Bank, Spiegel
+  { k: 'slats', lv: 0, r: [5.57, 1.30, 5.60, 3.70], o: 'x-', z0: 0, z1: 2.50, hooks: [1.55, 1.85, 2.15, 2.45, 2.75, 3.05, 3.35] },
+  { k: 'bench2', lv: 0, r: [5.20, 1.60, 5.565, 2.80], solid: 1 },
+  { k: 'mirrorLED', lv: 0, r: [5.585, 3.82, 5.597, 4.30], z0: 0.45, z1: 1.95, o: 'x-', frame: 1 },
+  { k: 'mat2', lv: 0, r: [4.05, 0.33, 4.95, 1.05] },
+  { k: 'pampas', lv: 0, at: [3.75, 0.58] },
+  { k: 'spot', lv: 0, at: [4.55, 1.20] }, { k: 'spot', lv: 0, at: [4.55, 2.60] }, { k: 'spot', lv: 0, at: [4.55, 3.90] }, { k: 'spot', lv: 0, at: [4.00, 5.60] },
+  // WC mit Dusche
   { k: 'wc', lv: 0, r: [0.50, 1.30, 1.05, 1.66], o: 'x+' },          // WC an der Außenwand, nicht in der Sichtachse der Tür
   { k: 'basin', lv: 0, r: [0.50, 0.42, 0.80, 0.87], o: 'x+' },       // Handwaschbecken
+  { k: 'mirrorLED', lv: 0, r: [0.306, 0.42, 0.314, 0.87], z0: 1.30, z1: 1.95, o: 'x+' },
   { k: 'shower', lv: 0, r: [0.30, 1.95, 1.80, 2.90], glass: [0.30, 1.93, 1.05, 1.97], hd: [1.05, 2.80] },
-  { k: 'cab', lv: 0, r: [0.30, 6.80, 3.40, 7.40], z1: 2.25, o: 'y+', m: 'kitch', solid: 1 },   // Hochschränke, Kühlschrank
+  // Küche: Hochschränke beige grifflos bis zur Decke, Insel Eiche mit Marmor, Glaspendel
+  { k: 'cab', lv: 0, r: [0.30, 6.80, 3.40, 7.40], z1: 2.48, o: 'y+', m: 'kitchBeige', plain: 1, solid: 1 },
+  { k: 'oven', lv: 0, r: [2.25, 7.40, 2.85, 7.405], z0: 0.88, z1: 1.48 },
   { k: 'kitchen', lv: 0, r: [0.30, 7.40, 0.90, 10.35], sink: [8.55, 9.25], solid: 1 },
   { k: 'upper', lv: 0, r: [0.30, 9.95, 0.65, 10.35], z0: 1.45, z1: 2.20 },
   { k: 'island', lv: 0, r: [2.00, 7.90, 2.90, 9.70], solid: 1 },
+  { k: 'pendant', lv: 0, at: [2.45, 8.20], z: 1.62 }, { k: 'pendant', lv: 0, at: [2.45, 8.80], z: 1.62 }, { k: 'pendant', lv: 0, at: [2.45, 9.40], z: 1.62 },
+  { k: 'spot', lv: 0, at: [1.10, 8.00] }, { k: 'spot', lv: 0, at: [1.10, 9.70] },
+  // Essen
   { k: 'table', lv: 0, r: [2.00, 10.95, 2.90, 12.75], solid: 1 },
   { k: 'chair', lv: 0, at: [1.72, 11.25], o: 'x+' }, { k: 'chair', lv: 0, at: [1.72, 11.85], o: 'x+' }, { k: 'chair', lv: 0, at: [1.72, 12.45], o: 'x+' },
   { k: 'chair', lv: 0, at: [3.18, 11.25], o: 'x-' }, { k: 'chair', lv: 0, at: [3.18, 11.85], o: 'x-' }, { k: 'chair', lv: 0, at: [3.18, 12.45], o: 'x-' },
-  { k: 'tvboard', lv: 0, r: [0.33, 13.30, 0.78, 15.00], solid: 1 },
-  { k: 'tv', lv: 0, r: [0.33, 13.55, 0.38, 14.75], z0: 1.00, z1: 1.68 },
-  { k: 'rug', lv: 0, r: [2.55, 12.95, 4.45, 14.85] },
-  { k: 'ctable', lv: 0, r: [3.35, 13.45, 4.15, 14.35], solid: 1 },
-  { k: 'sofa', lv: 0, r: [4.55, 13.10, 5.55, 15.05], o: 'x-', solid: 1 },
+  { k: 'globes', lv: 0, at: [2.45, 11.85] },
+  // Wohnen: Lamellenwand mit weißem TV-Feld, schwebendes Lowboard, Ecksofa beige
+  { k: 'slats', lv: 0, r: [0.30, 13.22, 0.333, 15.48], o: 'x+', z0: 0, z1: 2.50 },
+  { k: 'box', lv: 0, r: [0.333, 13.72, 0.43, 14.88], z0: 0.62, z1: 2.50, m: 'white' },
+  { k: 'box', lv: 0, r: [0.334, 13.70, 0.42, 13.72], z0: 0.62, z1: 2.50, m: 'led' }, { k: 'box', lv: 0, r: [0.334, 14.88, 0.42, 14.90], z0: 0.62, z1: 2.50, m: 'led' },
+  { k: 'tv', lv: 0, r: [0.43, 13.82, 0.47, 14.78], z0: 1.02, z1: 1.62 },
+  { k: 'lowboard', lv: 0, r: [0.333, 13.25, 0.78, 15.12], z0: 0.20, z1: 0.52, solid: 1 },
+  { k: 'sconce', lv: 0, at: [0.335, 13.46], z: 1.70, o: 'x+' }, { k: 'sconce', lv: 0, at: [0.335, 15.20], z: 1.70, o: 'x+' },
+  { k: 'rug', lv: 0, r: [2.50, 13.05, 4.70, 15.20], m: 'rugC' },
+  { k: 'ctable', lv: 0, r: [3.00, 13.35, 3.80, 14.10], solid: 1 },
+  { k: 'sofa', lv: 0, r: [4.55, 13.00, 5.55, 15.10], o: 'x-', solid: 1 },
+  { k: 'chaise', lv: 0, r: [3.65, 14.20, 4.55, 15.10], solid: 1 },
+  { k: 'plant', lv: 0, at: [5.20, 12.55], big: 1 },
   { k: 'plant', lv: 0, at: [0.62, 10.90] },
-  // ---- Haus 1: Vorraum, Technik, Gym / Gäste / Arbeiten
+  { k: 'curtain', lv: 0, r: [0.72, 15.44, 1.00, 15.48] }, { k: 'curtain', lv: 0, r: [4.90, 15.44, 5.18, 15.48] },
+  // ---- Haus 1: Technik, Gym / Gäste / Arbeiten
   { k: 'tank', hs: 0, lv: 0, r: [1.95, 2.25, 2.55, 2.85], solid: 1 },                            // WP mit Speicher
   { k: 'wm', hs: 0, lv: 0, r: [2.76, 2.28, 3.36, 2.88], o: 'y-', stack: 1, solid: 1 },           // Waschturm
   { k: 'panel', hs: 0, lv: 0, r: [3.30, 1.45, 3.40, 1.85], z0: 1.00, z1: 1.90 },                 // E-Verteiler
@@ -332,27 +354,47 @@ const FURN = [
   { k: 'shelf', hs: 1, lv: 0, r: [0.32, 5.12, 3.38, 5.48], z1: 2.10, solid: 1 },
   { k: 'shelf', hs: 1, lv: 0, r: [0.32, 6.32, 2.90, 6.68], z1: 2.10, solid: 1 },
   // ---- Obergeschoß, beide Häuser
+  // Flur: Brüstung mit Eichen-Handlauf, Downlights
+  { k: 'box', lv: 1, r: [4.48, 4.50, 4.62, 8.57], z0: 1.00, z1: 1.04, m: 'oak' },
+  { k: 'spot', lv: 1, at: [4.00, 4.00] }, { k: 'spot', lv: 1, at: [4.00, 6.00] }, { k: 'spot', lv: 1, at: [4.00, 8.10] },
+  { k: 'spot', lv: 1, at: [4.00, 10.20] }, { k: 'spot', lv: 1, at: [4.55, 11.85] },
+  // Kinderzimmer 1: Babybett, Vorhänge, Kugelleuchten
   { k: 'desk', lv: 1, r: [1.00, 0.33, 2.40, 1.03], solid: 1 }, { k: 'chair', lv: 1, at: [1.70, 1.35], o: 'y-' },
   { k: 'cab', lv: 1, r: [0.33, 2.80, 2.40, 3.38], z1: 2.20, o: 'y-', solid: 1 },
   { k: 'bed', lv: 1, r: [4.70, 1.30, 5.58, 3.30], o: 'y+', solid: 1 },
-  { k: 'rug', lv: 1, r: [2.70, 1.30, 4.30, 2.55] },
+  { k: 'crib', lv: 1, r: [2.70, 0.36, 3.96, 1.02], solid: 1 },
+  { k: 'rug', lv: 1, r: [2.70, 1.30, 4.30, 2.55], m: 'rugC' },
+  { k: 'globes', lv: 1, at: [3.30, 1.95], white: 1 },
+  { k: 'curtain', lv: 1, r: [0.75, 0.32, 1.00, 0.36] }, { k: 'curtain', lv: 1, r: [2.40, 0.32, 2.65, 0.36] },
+  { k: 'curtain', lv: 1, r: [3.85, 0.32, 4.10, 0.36] }, { k: 'curtain', lv: 1, r: [5.20, 0.32, 5.45, 0.36] },
+  // Bad: Marmoroptik, Waschtisch in Steinoptik mit Eiche, Spiegel mit Licht
   { k: 'tub', lv: 1, r: [0.45, 3.50, 2.15, 4.25], tap: [0.47, 3.84, 0.53, 3.91], solid: 1 },   // Wanne vorne
-  { k: 'vanity', lv: 1, r: [1.20, 4.95, 2.50, 5.40], o: 'y-', n: 2, mir: [1.25, 5.395, 2.45, 5.40], solid: 1 },   // DWT an der T-Wand
+  { k: 'vanity', lv: 1, r: [1.20, 4.95, 2.50, 5.40], o: 'y-', n: 2, mir: [1.25, 5.384, 2.45, 5.392], solid: 1 },   // DWT an der T-Wand
   { k: 'wc', lv: 1, r: [0.93, 6.25, 1.29, 6.80], o: 'y-' },                   // WC hinter der T-Wand, Fenster F14
   { k: 'shower', lv: 1, r: [1.93, 5.55, 3.40, 6.80], hd: [2.66, 6.70] },       // Walk-in-Dusche hinter der T-Wand
   { k: 'cab', lv: 1, r: [2.85, 3.51, 3.40, 3.95], z1: 2.00, o: 'y+', solid: 1 },                // Hochschrank
-  { k: 'panel', lv: 1, r: [2.22, 3.50, 2.78, 3.57], z0: 0.50, z1: 1.60 },                        // Handtuchheizkörper
+  { k: 'panel', lv: 1, r: [2.22, 3.50, 2.78, 3.57], z0: 0.50, z1: 1.60, m: 'black' },           // Handtuchheizkörper
+  { k: 'spot', lv: 1, at: [0.90, 4.60] }, { k: 'spot', lv: 1, at: [2.66, 6.15] }, { k: 'spot', lv: 1, at: [1.30, 6.20] },
+  // Kinderzimmer 2
   { k: 'cab', lv: 1, r: [0.33, 7.12, 2.40, 7.70], z1: 2.20, o: 'y+', solid: 1 },
   { k: 'desk', lv: 1, r: [0.33, 8.50, 1.03, 9.90], solid: 1 }, { k: 'chair', lv: 1, at: [1.30, 9.20], o: 'x-' },
   { k: 'bed', lv: 1, r: [0.33, 10.35, 2.33, 11.23], o: 'x-', solid: 1 },
-  { k: 'rug', lv: 1, r: [1.45, 8.30, 2.95, 9.85] },
+  { k: 'rug', lv: 1, r: [1.45, 8.30, 2.95, 9.85], m: 'rugC' },
+  { k: 'curtain', lv: 1, r: [0.32, 8.15, 0.36, 8.40] }, { k: 'curtain', lv: 1, r: [0.32, 10.00, 0.36, 10.25] },
+  // Schlafzimmer: Lamellenwand hinter dem Bett, Wandleuchten, Vorhänge
+  { k: 'slats', lv: 1, r: [0.30, 13.05, 0.333, 15.25], o: 'x+', z0: 0, z1: 2.50 },
   { k: 'desk', lv: 1, r: [0.40, 11.40, 2.30, 12.00], solid: 1 }, { k: 'chair', lv: 1, at: [1.35, 12.30], o: 'y-' },
-  { k: 'dbed', lv: 1, r: [0.30, 13.25, 2.30, 15.05], o: 'x-', solid: 1 },
-  { k: 'nstand', lv: 1, r: [0.33, 12.78, 0.78, 13.18], solid: 1 },
-  { k: 'nstand', lv: 1, r: [0.33, 15.10, 0.78, 15.48], solid: 1 },
-  { k: 'rug', lv: 1, r: [2.40, 13.40, 3.30, 14.90] },
-  { k: 'cab', lv: 1, r: [3.50, 12.48, 4.10, 14.90], z1: 2.30, o: 'x+', solid: 1 },
-  { k: 'cab', lv: 1, r: [5.00, 12.48, 5.60, 14.90], z1: 2.30, o: 'x-', solid: 1 },
+  { k: 'dbed', lv: 1, r: [0.335, 13.25, 2.335, 15.05], o: 'x-', solid: 1 },
+  { k: 'nstand', lv: 1, r: [0.34, 12.78, 0.78, 13.18], solid: 1 },
+  { k: 'nstand', lv: 1, r: [0.34, 15.10, 0.78, 15.48], solid: 1 },
+  { k: 'sconce', lv: 1, at: [0.335, 12.98], z: 1.30, o: 'x+' }, { k: 'sconce', lv: 1, at: [0.335, 15.32], z: 1.30, o: 'x+' },
+  { k: 'rug', lv: 1, r: [2.40, 13.40, 3.30, 14.90], m: 'rugC' },
+  { k: 'curtain', lv: 1, r: [0.85, 15.44, 1.10, 15.48] }, { k: 'curtain', lv: 1, r: [2.30, 15.44, 2.55, 15.48] },
+  { k: 'curtain', lv: 1, r: [0.32, 11.60, 0.36, 11.85] }, { k: 'curtain', lv: 1, r: [0.32, 12.85, 0.36, 13.04] },
+  // Ankleide: Eichenfronten mit langen schwarzen Griffen und Licht unten
+  { k: 'cab', lv: 1, r: [3.50, 12.48, 4.10, 14.90], z1: 2.40, o: 'x+', led: 1, solid: 1 },
+  { k: 'cab', lv: 1, r: [5.00, 12.48, 5.60, 14.90], z1: 2.40, o: 'x-', led: 1, solid: 1 },
+  { k: 'spot', lv: 1, at: [4.55, 13.20] }, { k: 'spot', lv: 1, at: [4.55, 14.60] },
   { k: 'shelf', lv: 1, r: [5.20, 9.66, 5.60, 11.20], z1: 2.00, solid: 1 }
 ];
 
@@ -398,20 +440,30 @@ function noise(x, n, a, r, base) {
   for (let i = 0; i < n * n / 6; i++) { const v = (r() - 0.5) * a; x.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; x.fillRect(r() * n, r() * n, 2, 2); }
 }
 const TX = {
-  wood: ctex(512, (x, n) => { // Eichenparkett, 2 m
-    const r = rnd(7), pw = n / 11;
-    for (let row = 0; row < 11; row++) {
-      let px = -r() * n * 0.5;
+  wood: ctex(1024, (x, n) => { // Vinylboden in Eichenoptik: Dielen 20 × 120 cm, Kachel 2 × 2 m
+    const r = rnd(7), rows = 10, ph = n / rows, L = n * 0.6;
+    for (let row = 0; row < rows; row++) {
+      let px = -r() * L;
       while (px < n) {
-        const len = n * (0.35 + r() * 0.4), l = 62 + r() * 10, c = `hsl(${32 + r() * 6},${38 + r() * 10}%,${l}%)`;
-        x.fillStyle = c; x.fillRect(px, row * pw, len, pw);
-        x.strokeStyle = 'rgba(90,60,30,.10)'; x.lineWidth = 1;
-        for (let k = 0; k < 6; k++) { const yy = row * pw + r() * pw; x.beginPath(); x.moveTo(px, yy); x.bezierCurveTo(px + len * .3, yy + (r() - .5) * 4, px + len * .7, yy + (r() - .5) * 4, px + len, yy); x.stroke(); }
-        x.fillStyle = 'rgba(70,45,20,.35)'; x.fillRect(px, row * pw, 1.2, pw); px += len;
+        x.fillStyle = `hsl(${27 + r() * 5},${42 + r() * 10}%,${43 + r() * 9}%)`; x.fillRect(px, row * ph, L, ph);
+        for (let k = 0; k < 16; k++) {
+          const yy = row * ph + r() * ph;
+          x.strokeStyle = `rgba(${70 + r() * 20},${42 + r() * 10},20,${0.06 + r() * 0.1})`; x.lineWidth = 0.6 + r() * 1.6;
+          x.beginPath(); x.moveTo(px, yy); x.bezierCurveTo(px + L * .3, yy + (r() - .5) * 8, px + L * .7, yy + (r() - .5) * 8, px + L, yy + (r() - .5) * 4); x.stroke();
+        }
+        if (r() < 0.3) { x.fillStyle = 'rgba(70,40,18,.35)'; x.beginPath(); x.ellipse(px + r() * L, row * ph + ph * (0.3 + r() * 0.4), 5 + r() * 5, 2 + r() * 2, 0, 0, 7); x.fill(); }
+        x.fillStyle = 'rgba(55,35,18,.5)'; x.fillRect(px, row * ph, 2, ph); px += L;
       }
-      x.fillStyle = 'rgba(70,45,20,.28)'; x.fillRect(0, row * pw, n, 1);
+      x.fillStyle = 'rgba(55,35,18,.42)'; x.fillRect(0, row * ph, n, 2);
     }
   }),
+  marbleT: marbleTex(512, '#ebe5dc', 'rgba(120,108,95,A)', 41, 'rgba(165,155,142,.7)', 2),    // Fliesen 60 × 120 Marmoroptik
+  marbleTop: marbleTex(512, '#efebe6', 'rgba(105,100,96,A)', 43, null, 0),                     // Arbeitsplatte
+  showerF: marbleTex(256, '#9f978d', 'rgba(70,64,58,A)', 47, 'rgba(75,70,64,.7)', 4),          // Duschboden dunkler Stein
+  stone: ctex(512, (x, n) => { const r = rnd(53); noise(x, n, 0.05, r, '#c9c5be');                // Feinsteinzeug 60 × 120
+    for (let i = 0; i < 40; i++) { const cx = r() * n, cy = r() * n, rad = 30 + r() * 90, g = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      g.addColorStop(0, r() < 0.5 ? 'rgba(255,255,255,.08)' : 'rgba(90,85,78,.06)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); }
+    x.fillStyle = 'rgba(120,115,108,.7)'; x.fillRect(0, 0, n, 2); x.fillRect(0, 0, 2, n); x.fillRect(n / 2, 0, 2, n); }),
   tile: ctex(256, (x, n) => { const r = rnd(3); noise(x, n, 0.05, r, '#d9d7d1'); x.fillStyle = '#b9b6ae'; x.fillRect(0, 0, n, 2); x.fillRect(0, n / 2, n, 2); x.fillRect(0, 0, 2, n); x.fillRect(n / 2, 0, 2, n); }),
   tileMid: ctex(256, (x, n) => { const r = rnd(37); noise(x, n, 0.05, r, '#aeb1b3'); x.fillStyle = '#8d9093'; x.fillRect(0, 0, n, 2); x.fillRect(0, n / 2, n, 2); x.fillRect(0, 0, 2, n); x.fillRect(n / 2, 0, 2, n); }),
   tileDark: ctex(256, (x, n) => { const r = rnd(5); noise(x, n, 0.06, r, '#8f9093'); x.fillStyle = '#6c6d70'; for (let i = 0; i < 8; i++) { x.fillRect(0, i * n / 8, n, 2); x.fillRect(i * n / 8, 0, 2, n); } }),
@@ -424,16 +476,32 @@ const TX = {
   tileW: ctex(256, (x, n) => { const r = rnd(31); noise(x, n, 0.03, r, '#c6cacd'); x.fillStyle = '#9ca1a5'; x.fillRect(0, 0, n, 2); x.fillRect(0, n / 2, n, 2); x.fillRect(0, 0, 2, n); x.fillRect(n / 2, 0, 2, n); }),
   rubber: ctex(256, (x, n) => { const r = rnd(29); noise(x, n, 0.08, r, '#45474a'); x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(0, 0, n, 2); x.fillRect(0, 0, 2, n); })
 };
+function marbleTex(n, base, vein, seed, grout, tilesX) {   // Marmor: weiche Wolken und Adern, ohne Canvas-Filter (Safari)
+  return ctex(n, x => {
+    const r = rnd(seed); x.fillStyle = base; x.fillRect(0, 0, n, n);
+    for (let i = 0; i < 70; i++) { const cx = r() * n, cy = r() * n, rad = (30 + r() * 120) * n / 512, g = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      g.addColorStop(0, r() < 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(150,135,115,.06)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); }
+    for (let v = 0; v < 9; v++) {
+      let px = r() * n, py = -10; const drift = (r() - 0.5) * 14, pts = [[px, py]];
+      while (py < n + 10) { px += drift + (r() - 0.5) * 26; py += 10 + r() * 14; pts.push([px, py]); }
+      for (const [w, a] of [[7, 0.04], [3.5, 0.07], [1.4, 0.2], [0.7, 0.35]]) {
+        x.strokeStyle = vein.replace('A', (a * (0.5 + r() * 0.7)).toFixed(3)); x.lineWidth = w * (0.6 + r() * 0.6) * n / 512;
+        x.beginPath(); pts.forEach(([a1, b1], i) => i ? x.lineTo(a1, b1) : x.moveTo(a1, b1)); x.stroke();
+      }
+    }
+    if (grout) { x.fillStyle = grout; x.fillRect(0, 0, n, 2); for (let i = 0; i < tilesX; i++) x.fillRect(i * n / tilesX, 0, 2, n); }
+  });
+}
 function std(color, rough = 0.9, metal = 0, extra = {}) { return new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(color).convertSRGBToLinear(), roughness: rough, metalness: metal }, extra)); }
 const over = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
 const M = {
-  render: std(0xf2f0eb, 0.95), inner: std(0xf7f6f2, 0.95), slab: std(0xf1f0ec, 0.95), plinth: std(0x6e7175, 0.9),
+  render: std(0xf2f0eb, 0.95), inner: std(0xd3c2ad, 0.95), slab: std(0xf1f0ec, 0.95), plinth: std(0x6e7175, 0.9),
   frame: std(0x33373c, 0.55, 0.1), cap: std(0x3d4146, 0.5, 0.15),
   glass: std(0xb6cad6, 0.05, 0.1, { transparent: true, opacity: 0.2, depthWrite: false }),
   frost: std(0xeef2f4, 0.4, 0, { transparent: true, opacity: 0.86 }),
   sillIn: std(0xe7e4dd, 0.5),
-  wood: std(0xffffff, 0.75, 0, { map: TX.wood }), tile: std(0xffffff, 0.45, 0, Object.assign({ map: TX.tile }, over)),
-  tileDark: std(0xffffff, 0.4, 0, Object.assign({ map: TX.tileDark }, over)), tileMid: std(0xffffff, 0.45, 0, Object.assign({ map: TX.tileMid }, over)), screed: std(0xffffff, 0.95, 0, Object.assign({ map: TX.screed }, over)),
+  wood: std(0xffffff, 0.6, 0, { map: TX.wood }), tile: std(0xffffff, 0.45, 0, Object.assign({ map: TX.stone }, over)),
+  tileDark: std(0xffffff, 0.45, 0, Object.assign({ map: TX.showerF }, over)), tileMid: std(0xffffff, 0.25, 0, Object.assign({ map: TX.marbleT }, over)), screed: std(0xffffff, 0.95, 0, Object.assign({ map: TX.screed }, over)),
   gravel: std(0xffffff, 1, 0, { map: TX.gravel }), grass: std(0xffffff, 1, 0, { map: TX.grass }), meadow: std(0xd9e3c4, 1, 0, { map: TX.grass }),
   kies: std(0xffffff, 1, 0, Object.assign({ map: TX.gravel }, over)),
   pave: std(0xffffff, 0.95, 0, { map: TX.pave }), terr: std(0xffffff, 0.85, 0, { map: TX.terr }), asphalt: std(0xffffff, 0.95, 0, { map: TX.asphalt }),
@@ -443,9 +511,16 @@ const M = {
   white: std(0xf3f2ee, 0.55), greige: std(0xd9d3c8, 0.6), oak: std(0xc6a57c, 0.7), dark: std(0x2c2d2f, 0.45),
   fabric: std(0x8d949b, 0.98), fabric2: std(0x5f7383, 0.98), linen: std(0xf1eee7, 0.95), black: std(0x16171a, 0.35),
   ceramic: std(0xfbfbfa, 0.2), tubIn: std(0xe3e9ec, 0.2), leaf: std(0x4f7d45, 0.85), trunk: std(0x6b5440, 0.9), rug: std(0xbdb5a8, 1, 0, over),
-  mirror: std(0xdfe7ec, 0.08, 0), tileW: std(0xffffff, 0.35, 0, { map: TX.tileW }),
-  cab: std(0xc9a57a, 0.65), cabG: std(0x8e7152, 0.7), kitch: std(0x8ea488, 0.6), anth: std(0x4a4e54, 0.5),
-  tank: std(0x9fb3c6, 0.4, 0.15), app: std(0xbfc6cd, 0.45), ev: std(0x7d848c, 0.55), blueF: std(0x6f88a3, 0.6), concrete: std(0xbfbcb6, 0.9), bin: std(0x3b3f44, 0.6), binY: std(0xe2b321, 0.5)
+  mirror: std(0xdfe7ec, 0.08, 0), tileW: std(0xffffff, 0.22, 0, { map: TX.marbleT }),
+  cab: std(0xb48a5f, 0.6), cabG: std(0x6f5238, 0.7), kitch: std(0x8ea488, 0.6), anth: std(0x4a4e54, 0.5),
+  tank: std(0x9fb3c6, 0.4, 0.15), kitchBeige: std(0xd6cbbd, 0.5), kitchG: std(0xb9ad9e, 0.6), marbleTop: std(0xffffff, 0.18, 0, { map: TX.marbleTop }),
+  stoneTop: std(0xd8ccbb, 0.55), basinIn: std(0xc2b4a1, 0.5), sofaB: std(0xd9d2c7, 0.98), cushion: std(0xc8bba9, 0.98), lowboard: std(0xd2cdc6, 0.4),
+  walnut: std(0x6b4e3b, 0.55), felt: std(0x2a2623, 0.95), slat: std(0xb5875a, 0.6), curtain: std(0xf3eee6, 1), throw: std(0xcbbca8, 0.98),
+  rugC: std(0xe6ded2, 1, 0, over), doormat: std(0x2f3033, 1, 0, over),
+  led: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0dc).convertSRGBToLinear(), toneMapped: false }),
+  opal: std(0xfff3e2, 0.5, 0, { emissive: new THREE.Color(0xffdcae).convertSRGBToLinear(), emissiveIntensity: 0.85 }),
+  globe: std(0xd8c39f, 0.05, 0.25, { transparent: true, opacity: 0.32, depthWrite: false }),
+  glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc890).convertSRGBToLinear(), transparent: true, opacity: 0.22, depthWrite: false, toneMapped: false }), app: std(0xbfc6cd, 0.45), ev: std(0x7d848c, 0.55), blueF: std(0x6f88a3, 0.6), concrete: std(0xbfbcb6, 0.9), bin: std(0x3b3f44, 0.6), binY: std(0xe2b321, 0.5)
 };
 
 // ---------- Geometrie-Helfer ----------
@@ -477,7 +552,15 @@ function strip(r, side, d) {
 }
 const opp = s => ({ 'x-': 'x+', 'x+': 'x-', 'y-': 'y+', 'y+': 'y-' })[s];
 const inset = (r, d) => [r[0] + d, r[1] + d, r[2] - d, r[3] - d];
-// Wandfliesen als dünne Schale vor der Wand, Raster 60 × 60 cm
+function wuv(b, sc) {   // Textur nach Weltkoordinaten (Marmor, Stein)
+  const g = b.geometry, p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const wx = p.getX(i) + b.position.x, wy = p.getY(i) + b.position.y, wz = p.getZ(i) + b.position.z;
+    uv.setXY(i, (Math.abs(n.getX(i)) > 0.5 ? wz : wx) / sc, (Math.abs(n.getY(i)) > 0.5 ? wz : wy) / sc);
+  }
+  return b;
+}
+// Wandfliesen als dünne Schale vor der Wand, Raster 60 × 120 cm
 function tiles(h, lv, r, z0, z1) {
   const Y = lvY(lv), b = pbox(h, r, Y + z0, Y + z1, M.tileW, lv ? G.og : G.eg, { ray: false });
   const g = b.geometry, p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
@@ -489,13 +572,21 @@ function tiles(h, lv, r, z0, z1) {
 }
 
 // ---------- Haus ----------
-function buildWall(h, w, y0, y1, grp) {
+function buildWall(h, w, y0, y1, grp, skin) {
   const [x0, yA, x1, yB] = w.r, X = w.ax === 'x';
   const s0 = X ? x0 : yA, s1 = X ? x1 : yB, d0 = X ? yA : x0, d1 = X ? yB : x1;
   const cuts = [s0, s1];
   w.ops.forEach(o => { if (o.b > s0 && o.a < s1) cuts.push(clamp(o.a, s0, s1), clamp(o.b, s0, s1)); });
   const cs = [...new Set(cuts)].sort((a, b) => a - b);
-  const pb = (sa, sb, ya, yb) => { if (yb - ya > 0.002 && sb - sa > 0.002) pbox(h, X ? [sa, d0, sb, d1] : [d0, sa, d1, sb], ya, yb, M.render, grp); };
+  const inn = w.out === -1 ? d1 : d0, sd = w.out === -1 ? 1 : -1;   // Innenseite (Trennwand: Seite zum eigenen Haus)
+  const pb = (sa, sb, ya, yb) => {
+    if (!(yb - ya > 0.002 && sb - sa > 0.002)) return;
+    pbox(h, X ? [sa, d0, sb, d1] : [d0, sa, d1, sb], ya, yb, M.render, grp);
+    if (!skin) return;
+    const za = Math.max(ya, skin[0]), zb = Math.min(yb, skin[1]); if (zb - za < 0.002) return;
+    const e0 = Math.min(inn, inn + sd * 0.002), e1 = Math.max(inn, inn + sd * 0.002);
+    pbox(h, X ? [sa, e0, sb, e1] : [e0, sa, e1, sb], za, zb, M.inner, grp, { ray: false });   // Wandfarbe innen
+  };
   for (let i = 0; i < cs.length - 1; i++) {
     const sa = cs[i], sb = cs[i + 1], mid = (sa + sb) / 2;
     const holes = w.ops.filter(o => o.a < mid && o.b > mid).map(o => [o.s, o.t]).sort((a, b) => a[0] - b[0]);
@@ -547,7 +638,7 @@ function buildDoor(h, d) {
   } else {
     leaf(0.016, W - 0.016, 0.01, d.h - 0.02, mat);
     if (d.k === 'front') { const s = leaf(W * 0.62, W * 0.8, 0.5, d.h - 0.4, M.frost, th + 0.004); s.castShadow = false; leaf(W - 0.16, W - 0.13, 0.65, 1.75, M.steel, th + 0.09); }
-    else { leaf(W - 0.14, W - 0.05, 1.03, 1.06, M.steel, th + 0.11); }
+    else { leaf(W - 0.14, W - 0.05, 1.03, 1.06, M.black, th + 0.11); }
   }
   const cx = (hp[0] + cp[0]) / 2, cy = (hp[1] + cp[1]) / 2;
   DOORS.push({ piv, a0, da, lv: d.lv, x: WX(h, cx), z: HZ + cy, t: 0, id: d.id, h, ux, uz, nx: vx, nz: vz, hw: W / 2 });
@@ -586,51 +677,87 @@ function buildStair(h) {
   STAIRS.push({ h, X0, X1, zBot: HZ + S.yBot, zTop: HZ + S.yTop, zEntry: HZ + 6.95 });
   col(0, h, [S.x0, 5.32, S.x1, 6.95]);   // Abstellraum: weiter hinten zu niedrig zum Stehen
 }
+function mirrorLED(rm, z0, z1, o, frame) {   // Spiegel, dahinter Lichtkante (oder schwarzer Rahmen)
+  const h = mirrorLED.h, lv = mirrorLED.lv, Y = lvY(lv), grp = lv ? G.furnOG : G.furnEG;
+  pbox(h, rm, Y + z0, Y + z1, M.mirror, grp);
+  const ax = o[0] === 'x', e = frame ? 0.015 : 0.01, bk = strip(rm, opp(o), 0.004);
+  const back = ax ? [bk[0] + (o === 'x+' ? -0.004 : 0.004), bk[1] - e, bk[2] + (o === 'x+' ? -0.004 : 0.004), bk[3] + e]
+    : [bk[0] - e, bk[1] + (o === 'y+' ? -0.004 : 0.004), bk[2] + e, bk[3] + (o === 'y+' ? -0.004 : 0.004)];
+  pbox(h, back, Y + z0 - e, Y + z1 + e, frame ? M.black : M.led, grp, { ray: false });
+}
 function buildFurniture(h, f) {
+  mirrorLED.h = h; mirrorLED.lv = f.lv;
   const lv = f.lv, Y = lvY(lv), grp = f.grp ? G[f.grp] : (lv ? G.furnOG : G.furnEG), r = f.r;
   const B = (rr, a, b, m, o) => pbox(h, rr, Y + a, Y + b, m, grp, o);
   if (f.solid && r) col(lv, h, r, 1);
   switch (f.k) {
-    case 'cab': { // Schrank mit Fugen an der Frontseite f.o
+    case 'cab': { // Schrank: Fronten Eiche mit langen schwarzen Griffen (Küche: beige, grifflos)
       const z0 = f.z0 || 0, fr = f.o || 'y+', lx = fr[0] === 'y', L = lx ? r[2] - r[0] : r[3] - r[1];
-      B(r, z0, f.z1, f.m ? M[f.m] : M.cab);
-      const n = Math.max(1, Math.round(L / 0.6));
-      for (let i = 1; i < n; i++) {
-        const t = (lx ? r[0] : r[1]) + i * L / n;
-        const g = fr === 'y+' ? [t - 0.004, r[3], t + 0.004, r[3] + 0.006] : fr === 'y-' ? [t - 0.004, r[1] - 0.006, t + 0.004, r[1]]
-          : fr === 'x+' ? [r[2], t - 0.004, r[2] + 0.006, t + 0.004] : [r[0] - 0.006, t - 0.004, r[0], t + 0.004];
-        B(g, z0 + 0.02, f.z1 - 0.02, M.cabG);
+      const mat = f.m ? M[f.m] : M.cab, gm = f.m === 'kitchBeige' ? M.kitchG : M.cabG, zb = z0 + (f.led ? 0.07 : 0);
+      B(r, zb, f.z1, mat);
+      const face = (t0, t1, d0, d1) => fr === 'y+' ? [t0, r[3] + d0, t1, r[3] + d1] : fr === 'y-' ? [t0, r[1] - d1, t1, r[1] - d0]
+        : fr === 'x+' ? [r[2] + d0, t0, r[2] + d1, t1] : [r[0] - d1, t0, r[0] - d0, t1];
+      const n = Math.max(1, Math.round(L / 0.6)), s0 = lx ? r[0] : r[1];
+      for (let i = 1; i < n; i++) { const t = s0 + i * L / n; B(face(t - 0.003, t + 0.003, 0, 0.004), zb + 0.01, f.z1 - 0.01, gm); }
+      if (!f.plain) for (let i = 0; i < n; i++) {   // Griffstangen paarweise an der Mittelfuge
+        const t = i % 2 ? s0 + i * L / n + 0.06 : s0 + (i + 1) * L / n - 0.06, hz = f.z1 > 1.8 ? [0.75, 1.75] : [f.z1 - 0.45, f.z1 - 0.1];
+        B(face(t - 0.01, t + 0.01, 0, 0.025), zb + hz[0], zb + hz[1], M.black);
+      }
+      if (f.led) {   // Sockel zurückgesetzt mit Lichtleiste
+        const inS = fr === 'y+' ? [r[0], r[1], r[2], r[3] - 0.05] : fr === 'y-' ? [r[0], r[1] + 0.05, r[2], r[3]] : fr === 'x+' ? [r[0], r[1], r[2] - 0.05, r[3]] : [r[0] + 0.05, r[1], r[2], r[3]];
+        B(inS, z0, zb, M.dark);
+        const ls = fr[0] === 'y' ? [r[0] + 0.02, 0, r[2] - 0.02, 0] : [0, r[1] + 0.02, 0, r[3] - 0.02];
+        const lf = fr === 'y+' ? [ls[0], r[3] - 0.06, ls[2], r[3] - 0.045] : fr === 'y-' ? [ls[0], r[1] + 0.045, ls[2], r[1] + 0.06] : fr === 'x+' ? [r[2] - 0.06, ls[1], r[2] - 0.045, ls[3]] : [r[0] + 0.045, ls[1], r[0] + 0.06, ls[3]];
+        B(lf, z0 + 0.05, zb - 0.002, M.led, { ray: false });
+        const gl = fr === 'y+' ? [r[0], r[3] - 0.05, r[2], r[3] + 0.35] : fr === 'y-' ? [r[0], r[1] - 0.35, r[2], r[1] + 0.05] : fr === 'x+' ? [r[2] - 0.05, r[1], r[2] + 0.35, r[3]] : [r[0] - 0.35, r[1], r[0] + 0.05, r[3]];
+        pplane(h, gl, Y + 0.005, M.glow, 1, grp, false);
       }
       break;
     }
-    case 'upper': B(r, f.z0, f.z1, M.kitch); break;
+    case 'upper': B(r, f.z0, f.z1, M.kitchBeige); break;
     case 'kitchen': {
-      B(r, 0, 0.86, M.kitch); B([r[0], r[1], r[2] + 0.02, r[3]], 0.86, 0.9, M.dark);
-      B([r[0] + 0.12, f.sink[0], r[0] + 0.5, f.sink[1]], 0.88, 0.905, M.steel);
-      B([r[0] + 0.06, (f.sink[0] + f.sink[1]) / 2 - 0.02, r[0] + 0.1, (f.sink[0] + f.sink[1]) / 2 + 0.02], 0.9, 1.2, M.steel); break;
+      B([r[0], r[1], r[2] - 0.05, r[3]], 0, 0.10, M.dark); B(r, 0.10, 0.86, M.kitchBeige);
+      wuv(B([r[0], r[1], r[2] + 0.02, r[3]], 0.86, 0.90, M.marbleTop), 0.9);
+      B([r[0] + 0.12, f.sink[0], r[0] + 0.5, f.sink[1]], 0.88, 0.905, M.black);
+      const sc = (f.sink[0] + f.sink[1]) / 2;
+      B([r[0] + 0.06, sc - 0.02, r[0] + 0.1, sc + 0.02], 0.9, 1.22, M.black); B([r[0] + 0.06, sc - 0.015, r[0] + 0.28, sc + 0.015], 1.19, 1.22, M.black); break;
     }
-    case 'island': B(inset(r, 0.05), 0, 0.86, M.kitch); B(r, 0.86, 0.9, M.dark); B([r[0] + 0.15, r[1] + 0.6, r[2] - 0.15, r[1] + 1.4], 0.9, 0.906, M.black); break;
+    case 'island': {   // Kochinsel: Fronten Eiche, Marmor mit Wangen bis zum Boden, Lichtleiste unten
+      wuv(B(r, 0.88, 0.92, M.marbleTop), 0.9);
+      wuv(B([r[0], r[1], r[2], r[1] + 0.04], 0, 0.88, M.marbleTop), 0.9); wuv(B([r[0], r[3] - 0.04, r[2], r[3]], 0, 0.88, M.marbleTop), 0.9);
+      B([r[0] + 0.02, r[1] + 0.04, r[2] - 0.02, r[3] - 0.04], 0.10, 0.88, M.cab);
+      B([r[0] + 0.08, r[1] + 0.04, r[2] - 0.08, r[3] - 0.04], 0, 0.10, M.dark);
+      B([r[0] + 0.07, r[1] + 0.04, r[2] - 0.07, r[3] - 0.04], 0.092, 0.10, M.led, { ray: false });
+      for (const t of [1 / 3, 2 / 3]) { const y = r[1] + 0.04 + t * (r[3] - r[1] - 0.08); B([r[0] + 0.015, y - 0.003, r[0] + 0.02, y + 0.003], 0.12, 0.86, M.cabG); B([r[2] - 0.02, y - 0.003, r[2] - 0.015, y + 0.003], 0.12, 0.86, M.cabG); }
+      B([r[0] + 0.15, r[1] + 0.6, r[2] - 0.15, r[1] + 1.4], 0.92, 0.926, M.black);
+      pplane(h, [r[0] - 0.25, r[1] - 0.1, r[2] + 0.25, r[3] + 0.1], Y + 0.005, M.glow, 1, grp, false);
+      break;
+    }
     case 'basin': B(r, 0.78, 0.9, M.ceramic); break;
-    case 'vanity': { // Doppelwaschtisch, Spiegel an der Außenwand über der Vorwand
-      const n = f.n || 1, ly = r[3] - r[1] > r[2] - r[0], L = ly ? r[3] - r[1] : r[2] - r[0];
-      B(r, 0.42, 0.84, M.oak); B(r, 0.84, 0.87, M.white);
+    case 'vanity': { // Doppelwaschtisch: Platte in Steinoptik, Laden und Fach in Eiche, schwarze Armaturen, Spiegel mit Licht
+      const n = f.n || 1, ly = r[3] - r[1] > r[2] - r[0], L = ly ? r[3] - r[1] : r[2] - r[0], bk = opp(f.o);
+      B(r, 0.76, 0.90, M.stoneTop); B(r, 0.46, 0.755, M.cab); B(r, 0.14, 0.17, M.cab);
+      B(ly ? [r[0] + 0.01, r[1] + L / 2 - 0.003, r[2], r[1] + L / 2 + 0.003] : [r[0] + L / 2 - 0.003, r[1], r[0] + L / 2 + 0.003, r[3]], 0.47, 0.745, M.cabG);
       for (let i = 0; i < n; i++) {
-        const c = (ly ? r[1] : r[0]) + (i + 0.5) * L / n, q = ly ? [r[0] + 0.08, c - 0.24, r[2] - 0.05, c + 0.24] : [c - 0.24, r[1] + 0.08, c + 0.24, r[3] - 0.05];
-        B(q, 0.87, 0.93, M.ceramic);
-        const bk = opp(f.o), tap = ly ? (bk === 'x-' ? [r[0] + 0.02, c - 0.02, r[0] + 0.06, c + 0.02] : [r[2] - 0.06, c - 0.02, r[2] - 0.02, c + 0.02])
-          : (bk === 'y-' ? [c - 0.02, r[1] + 0.02, c + 0.02, r[1] + 0.06] : [c - 0.02, r[3] - 0.06, c + 0.02, r[3] - 0.02]);
-        B(tap, 0.87, 1.08, M.steel);
+        const c = (ly ? r[1] : r[0]) + (i + 0.5) * L / n, q = ly ? [r[0] + 0.07, c - 0.22, r[2] - 0.12, c + 0.22] : [c - 0.22, r[1] + 0.07, c + 0.22, r[3] - 0.12];
+        B(q, 0.90, 0.902, M.basinIn);
+        const tap = ly ? (bk === 'x-' ? [r[0] + 0.03, c - 0.015, r[0] + 0.06, c + 0.015] : [r[2] - 0.06, c - 0.015, r[2] - 0.03, c + 0.015])
+          : (bk === 'y-' ? [c - 0.015, r[1] + 0.03, c + 0.015, r[1] + 0.06] : [c - 0.015, r[3] - 0.06, c + 0.015, r[3] - 0.03]);
+        B(tap, 0.90, 1.13, M.black);
+        const sp = ly ? (bk === 'x-' ? [tap[0], c - 0.012, tap[0] + 0.14, c + 0.012] : [tap[2] - 0.14, c - 0.012, tap[2], c + 0.012])
+          : (bk === 'y-' ? [c - 0.012, tap[1], c + 0.012, tap[1] + 0.14] : [c - 0.012, tap[3] - 0.14, c + 0.012, tap[3]]);
+        B(sp, 1.10, 1.13, M.black);
       }
-      if (f.mir) B(f.mir, 1.25, 2.05, M.mirror);
+      if (f.mir) mirrorLED(f.mir, 1.15, 1.95, f.o, false);
       break;
     }
     case 'tub': B(r, 0, 0.58, M.white); B(inset(r, 0.07), 0.58, 0.584, M.tubIn); B(f.tap || [r[0] + 0.06, r[3] - 0.12, r[0] + 0.12, r[3] - 0.06], 0.58, 0.72, M.steel); break;
-    case 'wc': { const back = opp(f.o), bowl = strip(r, back, 0.54); B(bowl, 0.25, 0.42, M.ceramic); B(strip(r, back, 0.02), 0.85, 1.05, M.steel); break; }
+    case 'wc': { const back = opp(f.o), bowl = strip(r, back, 0.54); B(bowl, 0.25, 0.42, M.ceramic); B(strip(r, back, 0.02), 0.85, 1.05, M.black); break; }
     case 'shower': {
       pplane(h, r, Y + 0.003, M.tileDark, 1.2, grp);
       if (f.glass) { const g = B(f.glass, 0.02, 2.00, M.glass, { cast: false, ray: false }); g.renderOrder = 2; col(lv, h, f.glass, 0); }
-      const [x, y] = f.hd; cyl(WX(h, x), HZ + y, 0.11, Y + 2.10, Y + 2.12, M.steel, grp);
-      B([x - 0.01, y, x + 0.01, y + 0.12], 2.10, 2.13, M.steel);
+      const [x, y] = f.hd; cyl(WX(h, x), HZ + y, 0.13, Y + 2.10, Y + 2.12, M.black, grp);
+      B([x - 0.01, y, x + 0.01, y + 0.12], 2.10, 2.13, M.black);
       break;
     }
     case 'wm': {
@@ -646,7 +773,7 @@ function buildFurniture(h, f) {
     }
     case 'tank': { const c = wr(h, r); cyl((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, (c[2] - c[0]) / 2, Y, Y + 1.85, M.tank, grp); } break;
     case 'sinkU': B(r, 0, 0.86, M.anth); B(r, 0.86, 0.9, M.steel); break;
-    case 'panel': B(r, f.z0, f.z1, M.ev); break;
+    case 'panel': B(r, f.z0, f.z1, f.m ? M[f.m] : M.ev); break;
     case 'mirror': B(r, f.z0, f.z1, M.mirror); break;
     case 'shelf': {
       const long = r[2] - r[0] > r[3] - r[1];
@@ -656,14 +783,14 @@ function buildFurniture(h, f) {
     }
     case 'table': B(r, 0.72, 0.76, M.oak);
       [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => { const x = a ? r[2] - 0.1 : r[0] + 0.06, y = b ? r[3] - 0.1 : r[1] + 0.06; B([x, y, x + 0.04, y + 0.04], 0, 0.72, M.dark); }); break;
-    case 'ctable': B(r, 0.34, 0.38, M.oak); B(inset(r, 0.1), 0, 0.34, M.dark); break;
+    case 'ctable': B(r, 0.30, 0.38, M.walnut); B(inset(r, 0.06), 0, 0.30, M.walnut); cyl(WX(h, (r[0] + r[2]) / 2), HZ + (r[1] + r[3]) / 2, 0.11, Y + 0.38, Y + 0.44, M.white, grp, 18); break;
     case 'chair': {
       const [x, y] = f.at, s = 0.22, rr = [x - s, y - s, x + s, y + s];
-      B(rr, 0.44, 0.48, M.oak); B(strip(rr, opp(f.o), 0.04), 0.48, 0.88, M.oak);
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => B([x + a * 0.18 - 0.015, y + b * 0.18 - 0.015, x + a * 0.18 + 0.015, y + b * 0.18 + 0.015], 0, 0.44, M.dark));
+      B(rr, 0.42, 0.49, M.sofaB); B(strip(rr, opp(f.o), 0.06), 0.49, 0.86, M.sofaB);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => B([x + a * 0.18 - 0.012, y + b * 0.18 - 0.012, x + a * 0.18 + 0.012, y + b * 0.18 + 0.012], 0, 0.42, M.black));
       break;
     }
-    case 'rug': pplane(h, r, Y + 0.006, M.rug, 1, grp); break;
+    case 'rug': pplane(h, r, Y + 0.006, f.m ? M[f.m] : M.rug, 1, grp); break;
     case 'mat': pplane(h, r, Y + 0.008, M.rubber, 1, grp); break;
     case 'bells': { // zwei Kurzhanteln auf der Matte
       const [x, y] = f.at;
@@ -674,20 +801,93 @@ function buildFurniture(h, f) {
     }
     case 'sofa': {
       const back = opp(f.o), long = r[3] - r[1] > r[2] - r[0];
-      B(r, 0.08, 0.42, M.fabric); B(strip(r, back, 0.24), 0.42, 0.82, M.fabric);
-      B(strip(r, long ? 'y-' : 'x-', 0.16), 0.42, 0.62, M.fabric); B(strip(r, long ? 'y+' : 'x+', 0.16), 0.42, 0.62, M.fabric);
+      B(inset(r, 0.04), 0, 0.08, M.black); B(r, 0.08, 0.44, M.sofaB); B(strip(r, back, 0.24), 0.44, 0.84, M.sofaB);
+      B(strip(r, long ? 'y-' : 'x-', 0.16), 0.44, 0.62, M.sofaB);
+      const L2 = long ? r[3] - r[1] : r[2] - r[0], a0 = long ? r[1] : r[0];   // Kissen
+      for (const t of [0.22, 0.5, 0.78]) { const c = a0 + t * L2, fs0 = strip(r, back, 0.42); const q = long ? [fs0[0] + 0.2, c - 0.2, fs0[2] - 0.02, c + 0.2] : [c - 0.2, fs0[1] + 0.2, c + 0.2, fs0[3] - 0.02]; B(q, 0.44, 0.80, M.cushion); }
       break;
     }
     case 'tvboard': B(r, 0.22, 0.58, M.oak); break;
+    case 'lowboard': {   // schwebendes Lowboard mit Grifffugen und Licht darunter
+      B(r, f.z0, f.z1, M.lowboard);
+      const L2 = r[3] - r[1]; for (let i = 1; i < 4; i++) { const y = r[1] + i * L2 / 4; B([r[2], y - 0.003, r[2] + 0.004, y + 0.003], f.z0 + 0.01, f.z1 - 0.01, M.kitchG); }
+      pplane(h, [r[0], r[1] - 0.05, r[2] + 0.25, r[3] + 0.05], Y + 0.005, M.glow, 1, grp, false);
+      break;
+    }
+    case 'chaise': B(inset(r, 0.04), 0, 0.08, M.black); B(r, 0.08, 0.44, M.sofaB); break;
+    case 'box': B(r, f.z0, f.z1, M[f.m], f.m === 'led' ? { ray: false } : undefined); break;
+    case 'slats': {   // Holzlamellen 4 cm auf Akustikfilz, Raster 6 cm
+      const al = f.o[0] === 'x' ? 'y' : 'x', a0 = al === 'y' ? r[1] : r[0], a1 = al === 'y' ? r[3] : r[2], fe = 0.012;
+      B(strip(r, opp(f.o), fe), f.z0, f.z1, M.felt);
+      const pitch = 0.06, w = 0.04, n = Math.floor((a1 - a0 - w) / pitch) + 1, off = a0 + (a1 - a0 - (n - 1) * pitch - w) / 2;
+      for (let i = 0; i < n; i++) {
+        const t = off + i * pitch;
+        const q = f.o === 'x+' ? [r[0] + fe, t, r[2], t + w] : f.o === 'x-' ? [r[0], t, r[2] - fe, t + w] : f.o === 'y+' ? [t, r[1] + fe, t + w, r[3]] : [t, r[1], t + w, r[3] - fe];
+        B(q, f.z0, f.z1, M.slat);
+      }
+      (f.hooks || []).forEach(pp => { const q = f.o === 'x-' ? [r[0] - 0.07, pp - 0.009, r[0], pp + 0.009] : f.o === 'x+' ? [r[2], pp - 0.009, r[2] + 0.07, pp + 0.009] : f.o === 'y+' ? [pp - 0.009, r[3], pp + 0.009, r[3] + 0.07] : [pp - 0.009, r[1] - 0.07, pp + 0.009, r[1]]; B(q, 1.70, 1.725, M.black); });
+      break;
+    }
+    case 'bench2': {   // Sitzbank Eiche mit schwarzem Rahmen
+      B(r, 0.43, 0.47, M.oak);
+      const lx = r[2] - r[0] > r[3] - r[1];
+      for (const e of lx ? ['x-', 'x+'] : ['y-', 'y+']) { const q = strip(inset(r, 0.03), e, 0.03); B(q, 0, 0.43, M.black); }
+      break;
+    }
+    case 'mirrorLED': mirrorLED(r, f.z0, f.z1, f.o, !!f.frame); break;
+    case 'mat2': pplane(h, r, Y + 0.006, M.doormat, 1, grp); break;
+    case 'oven': B(r, f.z0, f.z1, M.black); B(r, f.z1 - 0.07, f.z1 - 0.05, M.steel); break;
+    case 'spot': { const [x, y] = f.at, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil); cyl(WX(h, x), HZ + y, 0.045, top - 0.006, top - 0.001, M.led, grp, 14); break; }
+    case 'pendant': {   // Glaskugel mit Leuchtmittel am schwarzen Kabel
+      const [x, y] = f.at, X = WX(h, x), Z = HZ + y, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil), rad = 0.13, zc = Y + f.z + rad;
+      cyl(X, Z, 0.004, zc + rad, top, M.black, grp, 6); cyl(X, Z, 0.05, top - 0.02, top, M.black, grp, 16);
+      const g = new THREE.Mesh(new THREE.SphereGeometry(rad, 24, 16), M.globe); g.position.set(X, zc, Z); g.renderOrder = 3; grp.add(g);
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), M.led); bl.position.set(X, zc, Z); grp.add(bl);
+      break;
+    }
+    case 'globes': {   // drei Opalkugeln in verschiedenen Höhen
+      const [x, y] = f.at, top = Y + (lv ? LV.ogCeil - LV.og : LV.egCeil);
+      [[-0.18, -0.1, 1.55, 0.11], [0.16, 0.12, 1.75, 0.09], [0.02, 0.2, 1.40, 0.13]].forEach(([dx, dy, zz, rad]) => {
+        const X = WX(h, x + dx), Z = HZ + y + dy, zc = Y + (f.white ? zz + 0.35 : zz);
+        cyl(X, Z, 0.004, zc + rad, top, M.black, grp, 6);
+        const g = new THREE.Mesh(new THREE.SphereGeometry(rad, 24, 16), M.opal); g.position.set(X, zc, Z); grp.add(g);
+      });
+      cyl(WX(h, x), HZ + y + 0.07, 0.12, top - 0.02, top, M.black, grp, 20);
+      break;
+    }
+    case 'sconce': {   // Wandleuchte, Licht nach oben und unten
+      const [x, y] = f.at, d = f.o === 'x+' ? 1 : -1, q = f.o[0] === 'x' ? [x, y - 0.05, x + d * 0.08, y + 0.05] : [x - 0.05, y, x + 0.05, y + d * 0.08];
+      const qq = [Math.min(q[0], q[2]), Math.min(q[1], q[3]), Math.max(q[0], q[2]), Math.max(q[1], q[3])];
+      B(qq, f.z - 0.07, f.z + 0.07, M.black); B(inset(qq, 0.01), f.z + 0.07, f.z + 0.075, M.led, { ray: false }); B(inset(qq, 0.01), f.z - 0.075, f.z - 0.07, M.led, { ray: false });
+      break;
+    }
+    case 'curtain': B(r, 0.03, (lv ? LV.ogCeil - LV.og : LV.egCeil) - 0.03, M.curtain); break;
+    case 'pampas': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y; cyl(X, Z, 0.09, Y, Y + 0.45, M.black, grp, 16);
+      [[0, 0, 1.25], [0.06, 0.03, 1.12], [-0.05, 0.04, 1.18], [0.02, -0.06, 1.05]].forEach(([dx, dz, hh]) => {
+        cyl(X + dx * 0.4, Z + dz * 0.4, 0.004, Y + 0.45, Y + hh - 0.12, M.trunk, grp, 5);
+        const pl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), M.throw); pl.scale.set(1, 3, 1); pl.position.set(X + dx, Y + hh, Z + dz); pl.castShadow = true; grp.add(pl); });
+      break; }
+    case 'crib': {   // Babybett 60/120 mit Stäben
+      const lx = r[2] - r[0] > r[3] - r[1];
+      [[r[0], r[1]], [r[2] - 0.04, r[1]], [r[0], r[3] - 0.04], [r[2] - 0.04, r[3] - 0.04]].forEach(([a, b]) => B([a, b, a + 0.04, b + 0.04], 0, 0.92, M.white));
+      for (const e of ['x-', 'x+', 'y-', 'y+']) { const q = strip(r, e, 0.03); B(q, 0.86, 0.90, M.white); B(q, 0.20, 0.24, M.white); }
+      for (const e of ['x-', 'x+', 'y-', 'y+']) {
+        const q = strip(r, e, 0.02), al = e[0] === 'y', a0 = al ? r[0] + 0.06 : r[1] + 0.06, a1 = al ? r[2] - 0.06 : r[3] - 0.06;
+        for (let t = a0; t <= a1 + 1e-6; t += 0.08) B(al ? [t - 0.01, q[1], t + 0.01, q[3]] : [q[0], t - 0.01, q[2], t + 0.01], 0.24, 0.86, M.oak);
+      }
+      B(inset(r, 0.04), 0.24, 0.34, M.linen);
+      break;
+    }
     case 'tv': B(r, f.z0, f.z1, M.black); break;
-    case 'plant': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y; cyl(X, Z, 0.17, Y, Y + 0.42, M.concrete, grp);
-      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 1), M.leaf); s.position.set(X, Y + 0.95, Z); s.scale.y = 1.25; s.castShadow = true; grp.add(s); break; }
+    case 'plant': { const [x, y] = f.at, X = WX(h, x), Z = HZ + y, k = f.big ? 1.35 : 1; cyl(X, Z, 0.17 * k, Y, Y + 0.42 * k, M.concrete, grp);
+      if (f.big) cyl(X, Z, 0.03, Y + 0.5, Y + 1.25, M.trunk, grp, 8);
+      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38 * k, 1), M.leaf); s.position.set(X, Y + (f.big ? 1.55 : 0.95), Z); s.scale.y = 1.25; s.castShadow = true; grp.add(s); break; }
     case 'bed': case 'dbed': {
       const head = f.o, foot = opp(f.o);
       B(r, 0.05, 0.3, M.oak); B(inset(r, 0.02), 0.3, 0.5, M.linen);
-      B(strip(r, head, 0.05), 0.05, 0.95, M.oak);
+      B(strip(r, head, 0.06), 0.05, f.k === 'dbed' ? 1.15 : 0.95, f.k === 'dbed' ? M.sofaB : M.oak);
       const along = head[0] === 'x', len = along ? r[2] - r[0] : r[3] - r[1];
-      B(strip(inset(r, 0.01), foot, len * 0.62), 0.5, 0.54, M.fabric2);
+      B(strip(inset(r, 0.01), foot, len * 0.62), 0.5, 0.54, M.throw); B(strip(inset(r, 0.005), foot, 0.45), 0.54, 0.58, M.cushion);
       const pr = strip(r, head, 0.45), pw = along ? r[3] - r[1] : r[2] - r[0], np = f.k === 'dbed' ? 2 : 1;
       for (let i = 0; i < np; i++) { const a = 0.1 + i * (pw / np), b = a + pw / np - 0.2;
         const q = along ? [pr[0] + 0.08, r[1] + a, pr[2] - 0.08, r[1] + b] : [r[0] + a, pr[1] + 0.08, r[0] + b, pr[3] - 0.08]; B(q, 0.5, 0.62, M.linen); }
@@ -720,7 +920,7 @@ function buildFurniture(h, f) {
     case 'murphy': { // Schrankbett 140/200: Korpus immer, Front oder Bett je nach Schalter
       B(r, 0, 2.20, M.cab);
       const fr = strip(r, 'y-', 0.02), front = [fr[0] + 0.02, fr[1] - 0.02, fr[2] - 0.02, fr[1]];
-      pbox(h, front, Y + 0.02, Y + 2.18, M.blueF, G.bedC);
+      pbox(h, front, Y + 0.02, Y + 2.18, M.kitchBeige, G.bedC);
       pbox(h, [r[0] + 0.7, r[1] - 0.045, r[0] + 0.9, r[1] - 0.02], Y + 1.80, Y + 1.83, M.steel, G.bedC);
       const b = f.bed;
       pbox(h, b, Y + 0.22, Y + 0.32, M.cab, G.bedO); pbox(h, inset(b, 0.03), Y + 0.32, Y + 0.52, M.linen, G.bedO);
@@ -737,7 +937,7 @@ function buildHouse(h) {
   // Außenwände in drei Höhenabschnitten (für die Schnittansichten)
   P.ext.forEach(w0 => {
     const w = Object.assign({}, w0, { ops: w0.ops.filter(o => forH(o, h)) });
-    buildWall(h, w, LV.base, LV.og, G.eg); buildWall(h, w, LV.og, LV.ogCeil, G.og); buildWall(h, w, LV.ogCeil, LV.attika, G.roof);
+    buildWall(h, w, LV.base, LV.og, G.eg, [LV.eg, LV.egCeil]); buildWall(h, w, LV.og, LV.ogCeil, G.og, [LV.og, LV.ogCeil]); buildWall(h, w, LV.ogCeil, LV.attika, G.roof);
     w.ops.forEach(o => buildOpening(h, w, o, o.s >= LV.og ? G.og : G.eg));
   });
   // Hindernisse Außenwände (EG mit Haustür und Balkontür)
@@ -1251,7 +1451,7 @@ const JUMPS = [
   { l: 'Vorraum', x: 7.7, z: 6.2, yaw: Math.PI - 0.45 },
   { l: 'Gym / Gäste', x: 6.25, z: 8.8, yaw: 2.43 },
   { l: 'Küche', x: 7.1, z: 16.0, yaw: 0.58 },
-  { l: 'Wohnen', x: 7.2, z: 16.4, yaw: Math.PI },
+  { l: 'Wohnen', x: 6.2, z: 20.15, yaw: 0.15 },
   { l: 'Obergeschoß', x: 7.2, z: 9.0, yaw: Math.PI, lv: 1 },
   { l: 'Bad', x: 6.1, z: 9.75, yaw: 1.75, lv: 1 },
   { l: 'Schlafzimmer', x: 6.0, z: 17.4, yaw: Math.PI - 0.6, lv: 1 },
