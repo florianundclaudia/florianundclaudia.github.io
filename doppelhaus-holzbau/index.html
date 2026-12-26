@@ -105,7 +105,7 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
 <header class="top">
   <div class="ttl card">
     <h1>Doppelhaus <span class="mh">Mitterndorf</span></h1>
-    <p>Holz-Flachdach · ca. 148 m² je Haushälfte · Plan vom 25.12.2026</p>
+    <p>Holz-Flachdach · ca. 148 m² je Haushälfte · Plan vom 26.12.2026</p>
   </div>
   <div class="right">
     <div class="seg card" id="mode" role="group" aria-label="Ansicht">
@@ -148,7 +148,7 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
 <script>
 {
 try {
-// Daten aus dem Entwurfsplan ELK Holzbau, Stand 25.12.2026 (Bad mit T-Vorwand).
+// Daten aus dem Entwurfsplan ELK Holzbau, Stand 26.12.2026 (Bad mit T-Vorwand, Dusche links, WC rechts).
 // Grundriss-Koordinaten einer Haushälfte in Metern: x = 0 an der Außenkante zum Bauwich,
 // x = 5,80 an der Achse der Trennfuge; y = 0 an der Straßenfassade, y = 15,80 an der Gartenfassade.
 // Haus 2 ist spiegelgleich. hs: 0 = nur Haus 1, 1 = nur Haus 2, ohne Angabe = beide.
@@ -164,7 +164,7 @@ const P = {
       { id: 'F03', a: 11.60, b: 13.20, s: 0.40, t: 2.30, mul: [12.40] },
       { id: 'F13', a: 1.60, b: 2.80, s: 3.80, t: 5.10 },
       { id: 'F14', a: 4.75, b: 6.35, s: 3.80, t: 5.10, mul: [5.55] },      // Kinderzimmer 2
-      { id: 'F15', a: 8.40, b: 9.20, s: 4.20, t: 5.00, frost: 1 },         // Bad, beim WC
+      { id: 'F15', a: 8.40, b: 9.20, s: 4.20, t: 5.00, frost: 1 },         // Bad, in der Dusche
       { id: 'F16', a: 11.85, b: 12.85, s: 3.80, t: 5.10 }]},
     { id: 'street', r: [0.30, 0, 5.60, 0.30], ax: 'x', out: -1, face: 0, ops: [
       { id: 'F01', a: 0.70, b: 1.40, s: 1.30, t: 2.10, frost: 1 },
@@ -233,7 +233,8 @@ const P = {
     { lv: 1, r: [0.30, 9.20, 0.305, 11.25], z: [1.205, 2.50] }, { lv: 1, r: [0.30, 7.955, 0.305, 8.40], z: [1.205, 2.50] },
     { lv: 1, r: [0.30, 8.40, 0.305, 9.20], z: [1.205, 1.30] }, { lv: 1, r: [0.30, 8.40, 0.305, 9.20], z: [2.10, 2.50] },
     { lv: 1, r: [1.93, 7.955, 1.935, 9.195], z: [0, 2.50] }, { lv: 1, r: [1.935, 9.195, 2.50, 9.20], z: [0, 2.50] },
-    { lv: 1, r: [3.395, 7.955, 3.40, 9.195], z: [0, 2.50] }, { lv: 1, r: [1.775, 7.955, 1.78, 9.195], z: [0, 1.20] },
+    { lv: 1, r: [3.395, 7.955, 3.40, 9.195], z: [0, 2.50] }, { lv: 1, r: [1.775, 7.955, 1.78, 9.195], z: [0, 2.50] },
+    { lv: 1, r: [1.20, 9.195, 1.775, 9.20], z: [0, 2.50] },
     { lv: 1, r: [0.455, 11.245, 2.15, 11.25], z: [0.58, 2.00] }
   ],
   rooms: [
@@ -347,11 +348,11 @@ const FURN = [
   // Bad: Marmoroptik, Waschtisch in Steinoptik mit Eiche, Spiegel mit Licht
   { k: 'tub', lv: 1, r: [0.45, 10.50, 2.15, 11.25], tap: [0.47, 10.84, 0.53, 10.91], solid: 1 },   // Wanne hinten an der Wand zum Schlafzimmer
   { k: 'vanity', lv: 1, r: [1.20, 9.35, 2.50, 9.80], o: 'y+', n: 2, mir: [1.25, 9.358, 2.45, 9.366], solid: 1 },   // DWT an der T-Wand
-  { k: 'wc', lv: 1, r: [0.93, 7.95, 1.29, 8.50], o: 'y+' },                   // WC vor der T-Wand, Fenster F15
-  { k: 'shower', lv: 1, r: [1.93, 7.95, 3.40, 9.20], hd: [2.66, 8.05] },       // Walk-in-Dusche vor der T-Wand
+  { k: 'shower', lv: 1, r: [0.45, 7.95, 1.78, 9.20], hd: [1.115, 8.05] },      // Walk-in-Dusche links an der Außenwand, Fenster F15
+  { k: 'wc', lv: 1, r: [2.485, 7.95, 2.845, 8.50], o: 'y+' },                 // WC rechts hinter der T-Wand
   { k: 'cab', lv: 1, r: [2.85, 10.80, 3.40, 11.24], z1: 2.00, o: 'y-', solid: 1 },                // Hochschrank
   { k: 'rad', lv: 1, r: [2.22, 11.195, 2.78, 11.25], z0: 0.50, z1: 1.60, o: 'y-', towel: 1 },       // Handtuchheizkörper mit Handtuch
-  { k: 'spot', lv: 1, at: [0.90, 10.15] }, { k: 'spot', lv: 1, at: [2.66, 8.60] }, { k: 'spot', lv: 1, at: [1.30, 8.55] },
+  { k: 'spot', lv: 1, at: [0.90, 10.15] }, { k: 'spot', lv: 1, at: [2.66, 8.60] }, { k: 'spot', lv: 1, at: [1.115, 8.60] },
   // Kinderzimmer 2
   { k: 'cab', lv: 1, r: [0.33, 7.05, 2.40, 7.63], z1: 2.20, o: 'y-', solid: 1 },
   { k: 'desk', lv: 1, r: [0.33, 4.85, 1.03, 6.25], solid: 1 }, { k: 'chair', lv: 1, at: [1.30, 5.55], o: 'x-' },
@@ -418,8 +419,8 @@ const FURN = [
   { k: 'vase', lv: 1, at: [2.42, 9.48], z: 0.90, m: 'vaseW', s: 0.6, stems: 4, sl: 0.45, ll: 0.04, lw: 0.9, lc: 0x6f8c63, per: 16, seed: 47 },
   { k: 'candle', lv: 1, at: [2.11, 11.00], z: 0.585, hh: 0.12 }, { k: 'candle', lv: 1, at: [2.11, 10.80], z: 0.585, hh: 0.08 },
   { k: 'vase', lv: 1, at: [0.375, 9.65], z: 1.205, m: 'potD', s: 0.55, stems: 5, sl: 0.5, ll: 0.12, lw: 0.9, lc: 0x3f6b35, per: 6, seed: 49 },
-  { k: 'tp', lv: 1, at: [1.45, 7.955], o: 'y+', z: 0.72 },
-  { k: 'box', lv: 1, r: [2.05, 8.00, 3.30, 8.05], z0: 0.003, z1: 0.0065, m: 'ring' },
+  { k: 'tp', lv: 1, at: [3.03, 7.955], o: 'y+', z: 0.72 },
+  { k: 'box', lv: 1, r: [0.57, 8.00, 1.66, 8.05], z0: 0.003, z1: 0.0065, m: 'ring' },
   // Kinderzimmer 1: Bilder über dem Babybett, Spielzeugkorb
   { k: 'art', lv: 1, r: [2.82, 0.302, 3.22, 0.322], z0: 1.30, z1: 1.70, o: 'y+', v: 3, fm: 'oak' },
   { k: 'art', lv: 1, r: [3.34, 0.302, 3.66, 0.322], z0: 1.36, z1: 1.68, o: 'y+', v: 3, fm: 'oak' },
