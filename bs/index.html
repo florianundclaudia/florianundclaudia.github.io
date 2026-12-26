@@ -407,6 +407,21 @@ p { margin: 0; }
 
 .addr { font: 400 1.3rem/1.5 var(--f-body); }
 .addr + p { margin-top: .6rem; color: var(--ink-soft); font-style: italic; }
+.map { position: relative; margin: 1.7rem 0 0; padding: 11px; background: var(--card); box-shadow: 0 1px 2px rgba(60, 40, 30, .1), 0 10px 26px rgba(60, 40, 30, .12); }
+.map::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(184, 137, 62, .5); pointer-events: none; }
+.map::after { content: ""; position: absolute; inset: 1px; pointer-events: none;
+  background:
+    linear-gradient(#B8893E, #B8893E) top left / 20px 1.5px, linear-gradient(#B8893E, #B8893E) top left / 1.5px 20px,
+    linear-gradient(#B8893E, #B8893E) top right / 20px 1.5px, linear-gradient(#B8893E, #B8893E) top right / 1.5px 20px,
+    linear-gradient(#B8893E, #B8893E) bottom left / 20px 1.5px, linear-gradient(#B8893E, #B8893E) bottom left / 1.5px 20px,
+    linear-gradient(#B8893E, #B8893E) bottom right / 20px 1.5px, linear-gradient(#B8893E, #B8893E) bottom right / 1.5px 20px;
+  background-repeat: no-repeat; }
+.map__frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid var(--rule); background: #ECE5D8; }
+.map__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: sepia(.12) saturate(.92); }
+.map__ph { position: absolute; inset: 0; display: grid; place-items: center; font-style: italic; color: var(--ink-soft); }
+.map__cap { margin: .85rem 0 .2rem; font: 500 .68rem/1.3 var(--f-display); letter-spacing: .22em; text-transform: uppercase; color: var(--ink); }
+.map__pin { display: inline-block; width: .62rem; height: .62rem; margin: 0 .6rem .05rem 0; vertical-align: baseline; border-radius: 50% 50% 50% 0; background: var(--wax); transform: rotate(-45deg); box-shadow: inset 0 0 0 2.5px var(--wax), inset 0 0 0 5px #F6E2A8; }
+@media (min-width: 640px) { .map__frame { aspect-ratio: 16 / 11; } }
 
 .strip {
   display: flex; gap: 1.1rem; overflow-x: auto; scroll-snap-type: x mandatory;
@@ -1309,6 +1324,10 @@ button.wax-btn { width: 100%; padding: 0; border: 0; background: none; font: inh
     </div>
     <p class="addr">Pressburger Reichsstraße 600<br>2410 Hainburg an der Donau</p>
     <p>Imanje s baštom, paviljonom i starom štalom, usred polja pred Hainburgom.</p>
+    <figure class="map">
+      <div class="map__frame"><span class="map__ph">Mapa se učitava …</span><iframe src="https://maps.google.com/maps?q=Karolinenhof%2C%20Pressburger%20Reichsstra%C3%9Fe%20600%2C%202410%20Hainburg%20an%20der%20Donau&amp;z=14&amp;hl=bs&amp;output=embed" title="Mapa: Karolinenhof u Hainburgu an der Donau" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+      <figcaption class="map__cap"><span class="map__pin" aria-hidden="true"></span>Karolinenhof · Hainburg</figcaption>
+    </figure>
     <div class="actions">
       <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Karolinenhof%2C%20Pressburger%20Reichsstra%C3%9Fe%20600%2C%202410%20Hainburg%20an%20der%20Donau" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Google Maps</a>
       <a class="btn" href="https://maps.apple.com/?q=Karolinenhof&amp;address=Pressburger%20Reichsstra%C3%9Fe%20600%2C%202410%20Hainburg%20an%20der%20Donau" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Apple Karte</a>
