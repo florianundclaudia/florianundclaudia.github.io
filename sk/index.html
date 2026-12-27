@@ -1212,6 +1212,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
 @keyframes sealGlint { 0%, 55% { transform: translateX(-34%); } 85%, 100% { transform: translateX(34%); } }
 .is-opening .seal__glint::before { animation: none; }
 .seal-half { filter: none; opacity: .001; will-change: transform, opacity; }
+.seal-low { inset: 0; transform: translateZ(3.5px); pointer-events: none; }
 .seal-half img { position: absolute; inset: -7.5%; width: 115%; height: 115%; clip-path: none !important; }
 /* Karte: Baumwollkarton mit Kante, Goldfolie, Letterpress */
 .e-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 0 0 .5px rgba(150, 118, 86, .3), 0 1.5px 0 #E6D9CA, 0 2.5px 0 #D3C3B0, 0 4px 7px rgba(90, 60, 45, .22), 0 18px 34px -12px rgba(90, 60, 45, .4); }
@@ -1302,7 +1303,6 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
             <div class="e-bottom-wrap"><div class="e-bottom"><div class="motif motif--bottom"><img src="img/relief-bottom.webp" alt=""><img class="gilt" src="img/relief-bottom-gold.webp" alt=""><span class="gold gold--bottom" style="--gd:.35s"></span></div></div></div>
             <div class="e-lighting"></div><svg class="e-edges" viewBox="0 0 100 142" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50.5 73.84L100 0" fill="none" stroke="rgba(255,250,246,.75)" stroke-width=".7" vector-effect="non-scaling-stroke"/><path d="M0 142L50 72.42L100 142" fill="none" stroke="rgba(255,250,246,.9)" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>
             <div class="flap-shadow" id="flap-shadow"></div>
-            <div class="seal-half seal-half--bot" id="seal-bot"><img src="img/seal-bot.webp" alt=""></div>
           </div>
           <div class="e-flap" id="e-flap">
             <div class="e-flap__front">
@@ -1320,6 +1320,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
               <div class="tri tri--in shade" id="shade-back" style="background:linear-gradient(to top, rgba(40, 14, 14, .6), rgba(40, 14, 14, .3))"></div>
             </div>
           </div>
+          <div class="seal-low"><div class="seal-half seal-half--bot" id="seal-bot"><img src="img/seal-bot.webp" alt=""></div></div>
           <button class="seal" id="seal" type="button" aria-label="Ťuknite na pečať a otvorte pozvánku">
             <span class="seal__shadow" aria-hidden="true"></span>
             <img src="img/seal.webp" width="640" height="640" alt="">
