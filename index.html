@@ -2342,7 +2342,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
   const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
   const yKey = "cf-y:" + location.pathname;
   if (root.classList.contains("is-back")) {
-    ready = true; opening = true; idleOn = false;
+    ready = true; opening = true; idleOn = false; intro.classList.add("is-ready");
     reveal();
     const nav = ((performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {}).type;
     let fromSub = false;
