@@ -215,10 +215,9 @@ a { color: inherit; }
 .seal-fx { left: 50%; top: 52%; width: var(--seal); aspect-ratio: 1; margin: calc(var(--seal) / -2) 0 0 calc(var(--seal) / -2); transform: translateZ(5px); pointer-events: none; }
 .crumb { position: absolute; left: var(--x); top: 52%; width: var(--s, 5px); aspect-ratio: 1.3; border-radius: 45% 55% 40% 60%; background: #F4ECDF; box-shadow: inset -1px -1px 1px rgba(150, 120, 90, .45); opacity: 0; }
 .spark {
-  position: absolute; z-index: 8; left: var(--x); top: var(--y); width: var(--s, 18px); aspect-ratio: 1;
+  position: absolute; z-index: 8; left: var(--x); top: var(--y); width: calc(var(--s, 18px) * 2.2); aspect-ratio: 1;
   transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C13 8.5 15.5 11 24 12 15.5 13 13 15.5 12 24 11 15.5 8.5 13 0 12 8.5 11 11 8.5 12 0Z' fill='%23FFF7E2'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 0 4px rgba(255, 214, 140, .95)) drop-shadow(0 0 10px rgba(255, 200, 120, .6));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C13 8.5 15.5 11 24 12 15.5 13 13 15.5 12 24 11 15.5 8.5 13 0 12 8.5 11 11 8.5 12 0Z' fill='%23FFF7E2'/%3E%3C/svg%3E") center / 45% no-repeat, radial-gradient(circle, rgba(255, 224, 160, .8) 0, rgba(255, 208, 130, .34) 20%, rgba(255, 208, 130, 0) 46%);
 }
 .intro__title {
   position: absolute; z-index: 9; left: 0; right: 0; margin: 0;
@@ -1189,17 +1188,60 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
   body::after { right: calc(50% - 33rem - 10.5rem); }
 }
 /*/wide*/
+/*env*/
+/* Umschlag: Schatten und Licht als Bild statt Live-Filter, Gold als Überblendung */
+.e-pocket, .e-bottom-wrap { filter: none; }
+.e-lighting { clip-path: none; background: url("img/env-shade.webp") 0 0 / 100% 100% no-repeat; }
+.flap-shadow { height: 60%; filter: none; transform: none; background: url("img/flap-shade.webp") 0 0 / 100% 100% no-repeat; }
+.flap-shadow::before { content: none; }
+.e-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.e-glow { mix-blend-mode: normal; background: radial-gradient(60% 45% at 50% 18%, rgba(255, 242, 214, .75), rgba(255, 226, 176, .32) 40%, rgba(255, 226, 176, 0) 75%); }
+.liner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, rgba(255, 228, 214, 0) 28%, rgba(255, 228, 214, .16) 44%, rgba(255, 228, 214, 0) 58%), linear-gradient(to bottom, rgba(20, 4, 6, .28), rgba(20, 4, 6, 0) 22%); }
+.gilt { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .001; will-change: opacity; }
+.is-opening .gilt { animation: gilt 1.6s cubic-bezier(.45, .05, .3, 1) var(--gd, 0s) both; }
+@keyframes gilt { 0% { opacity: .001; } 22%, 66% { opacity: 1; } 100% { opacity: .001; } }
+.gold { mix-blend-mode: normal; background: none; overflow: hidden; }
+.gold::before { content: ""; position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; background: linear-gradient(105deg, rgba(255, 250, 232, 0) 43%, rgba(255, 250, 232, .85) 50%, rgba(255, 250, 232, 0) 57%); transform: translateX(-34%); }
+.is-opening .gold { animation: none; opacity: 1; }
+.is-opening .gold::before { animation: glintX 1.5s cubic-bezier(.45, .05, .3, 1) calc(var(--gd, 0s) + .15s) both; }
+@keyframes glintX { from { transform: translateX(-34%); } to { transform: translateX(34%); } }
+.seal__shadow { position: absolute; inset: -7.5%; background: url("img/seal-shadow.webp") center / 100% 100% no-repeat; pointer-events: none; }
+.seal img { position: relative; filter: none; }
+.seal__glint { mix-blend-mode: normal; background: none; overflow: hidden; animation: none; }
+.seal__glint::before { content: ""; position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0) 55%); transform: translateX(-34%); animation: sealGlint 4.8s ease-in-out 1.2s infinite; }
+@keyframes sealGlint { 0%, 55% { transform: translateX(-34%); } 85%, 100% { transform: translateX(34%); } }
+.is-opening .seal__glint::before { animation: none; }
+.seal-half { filter: none; opacity: .001; will-change: transform, opacity; }
+.seal-half img { position: absolute; inset: -7.5%; width: 115%; height: 115%; clip-path: none !important; }
+/* Karte: Baumwollkarton mit Kante, Goldfolie, Letterpress */
+.e-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 0 0 .5px rgba(150, 118, 86, .3), 0 1.5px 0 #E6D9CA, 0 2.5px 0 #D3C3B0, 0 4px 7px rgba(90, 60, 45, .22), 0 18px 34px -12px rgba(90, 60, 45, .4); }
+.card__names span { padding: .06em .3em .12em; margin: 0 -.3em; background: linear-gradient(100deg, #94651F 0%, #CFA14B 20%, #F3D995 36%, #C08E3C 52%, #E6C276 70%, #9A6A22 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.card__eyebrow, .card__date, .card__place { text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -.5px 0 rgba(90, 60, 45, .14); }
+@media (prefers-reduced-motion: reduce) { .seal__glint::before { animation: none; } }
+.bokeh i:nth-child(1) { animation-name: drift1; } @keyframes drift1 { to { transform: translate(24px, 30px); } }
+.bokeh i:nth-child(2) { animation-name: drift2; } @keyframes drift2 { to { transform: translate(18px, -26px); } }
+.bokeh i:nth-child(3) { animation-name: drift3; } @keyframes drift3 { to { transform: translate(-30px, -20px); } }
+.bokeh i:nth-child(4) { animation-name: drift4; } @keyframes drift4 { to { transform: translate(30px, -26px); } }
+.bokeh i:nth-child(5) { animation-name: drift5; } @keyframes drift5 { to { transform: translate(18px, -34px); } }
+.bokeh i:nth-child(6) { animation-name: drift6; } @keyframes drift6 { to { transform: translate(-20px, -26px); } }
+/*/env*/
+/*calm*/
+/* Animationen nur dort laufen lassen, wo man sie sieht: hinter dem Umschlag und außerhalb des Bildschirms pausiert */
+.is-locked main *, .is-locked main *::before, .is-locked main *::after,
+.is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
+/*/calm*/
 /*lang-css*/
 /* ---------- Sprachwahl ---------- */
 .langbar { position: absolute; z-index: 12; left: 0; right: 0; bottom: max(1.1rem, calc(env(safe-area-inset-bottom, 0px) + .7rem)); display: grid; justify-items: center; gap: .6rem; margin: 0; cursor: default; animation: fadeIn .6s ease .2s both; }
 .langbar__t { margin: 0; font: 500 .56rem/1 var(--f-display); letter-spacing: .26em; text-transform: uppercase; color: rgba(255, 248, 243, .88); text-shadow: 0 1px 6px rgba(90, 50, 38, .35); }
 .langbar__list { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0; padding: 0 .6rem; list-style: none; }
-.langbar a { display: grid; justify-items: center; gap: .26rem; min-width: 3.9rem; padding: .52rem .55rem .48rem; border: 1px solid rgba(255, 248, 243, .6); border-radius: 14px; background: rgba(255, 248, 243, .14); color: #FFF8F3; text-decoration: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(90, 50, 38, .12); transition: background-color .2s, color .2s; }
+.langbar a { display: grid; justify-items: center; gap: .26rem; min-width: 3.9rem; padding: .52rem .55rem .48rem; border: 1px solid rgba(255, 248, 243, .6); border-radius: 14px; background: rgba(255, 248, 243, .2); color: #FFF8F3; text-decoration: none; box-shadow: 0 4px 14px rgba(90, 50, 38, .12); transition: background-color .2s, color .2s; }
 .langbar a b { font: 600 .8rem/1 var(--f-display); letter-spacing: .14em; padding-left: .14em; }
 .langbar a span { font: italic 400 .82rem/1 var(--f-body); }
 .langbar a:hover { background: rgba(255, 248, 243, .32); }
 .langbar a[aria-current] { background: #FFF8F3; border-color: #FFF8F3; color: var(--wax); box-shadow: 0 6px 18px rgba(90, 50, 38, .22); }
-.is-opening .langbar { animation: fadeOut .45s ease forwards; pointer-events: none; }
+.is-opening .langbar { animation: fadeHide .45s ease forwards; pointer-events: none; }
+@keyframes fadeHide { to { opacity: 0; visibility: hidden; } }
 @media (max-width: 380px) { .langbar__list { gap: .3rem; padding: 0 .35rem; } .langbar a { min-width: 3.45rem; padding-inline: .4rem; } }
 @media (max-height: 560px) { .langbar__t { display: none; } .langbar { bottom: .6rem; } }
 .lang { position: relative; margin-left: .15rem; }
@@ -1255,21 +1297,22 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
             <span class="card__sheen" id="card-sheen"></span>
           </div>
           <div class="e-pocket">
-            <div class="e-side e-side--l"><div class="motif motif--vine"><img src="img/relief-vine.webp" alt=""><span class="gold gold--vine" style="--gd:.2s"></span></div></div>
-            <div class="e-side e-side--r"><div class="motif motif--vine"><img src="img/relief-vine-r.webp" alt=""><span class="gold gold--vine-r" style="--gd:.2s"></span></div></div>
-            <div class="e-bottom-wrap"><div class="e-bottom"><div class="motif motif--bottom"><img src="img/relief-bottom.webp" alt=""><span class="gold gold--bottom" style="--gd:.35s"></span></div></div></div>
-            <div class="e-lighting"></div>
+            <div class="e-side e-side--l"><div class="motif motif--vine"><img src="img/relief-vine.webp" alt=""><img class="gilt" src="img/relief-vine-gold.webp" alt=""><span class="gold gold--vine" style="--gd:.2s"></span></div></div>
+            <div class="e-side e-side--r"><div class="motif motif--vine"><img src="img/relief-vine-r.webp" alt=""><img class="gilt" src="img/relief-vine-r-gold.webp" alt=""><span class="gold gold--vine-r" style="--gd:.2s"></span></div></div>
+            <div class="e-bottom-wrap"><div class="e-bottom"><div class="motif motif--bottom"><img src="img/relief-bottom.webp" alt=""><img class="gilt" src="img/relief-bottom-gold.webp" alt=""><span class="gold gold--bottom" style="--gd:.35s"></span></div></div></div>
+            <div class="e-lighting"></div><svg class="e-edges" viewBox="0 0 100 142" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50.5 73.84L100 0" fill="none" stroke="rgba(255,250,246,.75)" stroke-width=".7" vector-effect="non-scaling-stroke"/><path d="M0 142L50 72.42L100 142" fill="none" stroke="rgba(255,250,246,.9)" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>
             <div class="flap-shadow" id="flap-shadow"></div>
-            <div class="seal-half seal-half--bot" id="seal-bot"><img src="img/seal.webp" alt=""></div>
+            <div class="seal-half seal-half--bot" id="seal-bot"><img src="img/seal-bot.webp" alt=""></div>
           </div>
           <div class="e-flap" id="e-flap">
             <div class="e-flap__front">
               <div class="tri tri--edge"></div>
               <div class="tri tri--paper">
-                <div class="motif motif--top"><img src="img/relief-top.webp" alt=""><span class="gold gold--top" style="--gd:0s"></span></div>
+                <div class="motif motif--top"><img src="img/relief-top.webp" alt=""><img class="gilt" src="img/relief-top-gold.webp" alt=""><span class="gold gold--top" style="--gd:0s"></span></div>
                 <div class="shade" id="shade-front"></div>
               </div>
-              <div class="seal-half seal-half--top" id="seal-top"><img src="img/seal.webp" alt=""></div>
+              <svg class="e-edges" viewBox="0 0 100 73.84" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 0L50 73.3L99.4 0" fill="none" stroke="rgba(255,250,246,.8)" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>
+              <div class="seal-half seal-half--top" id="seal-top"><img src="img/seal-top.webp" alt=""></div>
             </div>
             <div class="e-flap__back">
               <div class="tri tri--in"></div>
@@ -1278,6 +1321,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
             </div>
           </div>
           <button class="seal" id="seal" type="button" aria-label="Dodirni pečat i otvori pozivnicu">
+            <span class="seal__shadow" aria-hidden="true"></span>
             <img src="img/seal.webp" width="640" height="640" alt="">
             <span class="seal__glint"></span>
           </button>
@@ -1867,7 +1911,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
   // Umschlag öffnen (3D)
   const intro = $("#intro"), envTilt = $("#env-tilt"), envSlot = $("#env-slot");
   let opening = false, ready = false, anims = [], timers = [];
-  function markReady() { if (!ready) { ready = true; intro.classList.add("is-ready"); } }
+  function markReady() { if (!ready) { ready = true; intro.classList.add("is-ready"); setTimeout(() => prepOpening(), 1300); } }
   Promise.all(["img/paper.webp", "img/relief-top.webp", "img/relief-bottom.webp", "img/relief-vine.webp", "img/relief-vine-r.webp", "img/seal.webp"]
     .map((src) => new Promise((done) => {
       const im = new Image();
@@ -1926,7 +1970,21 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
     kf.push(Object.assign(fn(OPEN_MS), { offset: 1 }));
     anims.push(el.animate(kf, { duration: OPEN_MS, fill: "forwards", easing: "linear" }));
   }
+  let prepped = null;
+  function prepOpening() {
+    if (opening || reduce) return;
+    anims.forEach((a) => a.cancel());
+    anims = [];
+    buildOpening();
+    anims.forEach((a) => a.pause());
+    prepped = innerWidth + "x" + innerHeight;
+  }
   function playOpening() {
+    if (prepped !== innerWidth + "x" + innerHeight || !anims.length) { anims.forEach((a) => a.cancel()); anims = []; buildOpening(); }
+    anims.forEach((a) => a.play());
+    prepped = null;
+  }
+  function buildOpening() {
     const slot = envSlot.getBoundingClientRect();
     const W = slot.width, H = slot.height, top = slot.top, VW = innerWidth, VH = innerHeight;
     const P = 1100, Zf = 160;
@@ -1955,11 +2013,11 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
     }));
     track($("#seal-top"), (t) => {
       const k = seg(t, 270, 560, (x) => 1 - Math.pow(1 - x, 3));
-      return { opacity: t < 270 ? 0 : 1, transform: "translateY(" + (-2.5 * k).toFixed(2) + "px) rotate(" + (3 * k).toFixed(2) + "deg)" };
+      return { opacity: t < 270 ? 0.001 : 1, transform: "translateY(" + (-2.5 * k).toFixed(2) + "px) rotate(" + (3 * k).toFixed(2) + "deg)" };
     });
     track($("#seal-bot"), (t) => {
       const k = seg(t, 270, 560, (x) => 1 - Math.pow(1 - x, 3));
-      return { opacity: t < 270 ? 0 : 1, transform: "translateY(" + (3 * k).toFixed(2) + "px) rotate(" + (-2 * k).toFixed(2) + "deg)" };
+      return { opacity: t < 270 ? 0.001 : 1, transform: "translateY(" + (3 * k).toFixed(2) + "px) rotate(" + (-2 * k).toFixed(2) + "deg)" };
     });
     track($("#e-glow"), (t) => ({ opacity: 0.9 * seg(t, 1100, 1900) * (1 - seg(t, 2500, 3100, lin)) }));
     track($("#e-card"), (t) => {
@@ -2001,6 +2059,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
     timers.push(setTimeout(reveal, OPEN_MS + 100));
   }
   intro.addEventListener("click", openInvite);
+  addEventListener("resize", () => { if (!opening && prepped) prepOpening(); });
   $("#replay").addEventListener("click", () => {
     timers.forEach(clearTimeout);
     timers = [];
@@ -2012,6 +2071,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
     void intro.offsetWidth;
     opening = false;
     startIdle();
+    setTimeout(() => prepOpening(), 400);
     window.scrollTo(0, 0);
     $("#seal").focus({ preventScroll: true });
   });
@@ -2426,6 +2486,11 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
     e.preventDefault();
     t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   });
+  // Animationen außerhalb des Bildschirms anhalten (spart Rechenzeit, vor allem am Handy)
+  if ("IntersectionObserver" in window) {
+    const calm = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle("is-off", !en.isIntersecting)), { rootMargin: "160px 0px" });
+    document.querySelectorAll("main > section, main > header, main > .chap").forEach((el) => calm.observe(el));
+  }
   if ("IntersectionObserver" in window) {
     const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
       if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.target === en.target.id));
@@ -2462,7 +2527,7 @@ img[src*="moment-"], img[src*="ort-"], img[src*="hero."], img[src*="familie."], 
     if (reduce) return;
     loadDoves().then((m) => { if (m) m.fly(el); });
   }
-  intro.addEventListener("click", () => setTimeout(loadDoves, 2500), { once: true });
+  intro.addEventListener("click", () => setTimeout(loadDoves, 6000), { once: true });
 
   function burst(host, n, spread) {
     if (reduce) return;
