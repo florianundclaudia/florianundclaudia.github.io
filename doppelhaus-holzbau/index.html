@@ -125,9 +125,9 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
 </header>
 <aside id="panel" class="card">
   <div class="row">
-    <h2>Grundriss Erdgeschoß</h2>
-    <select id="var" aria-label="Grundriss Erdgeschoß">
-      <option value="A">A: Plan 29.12. (40,6 m²)</option>
+    <h2>Grundriss</h2>
+    <select id="var" aria-label="Grundriss">
+      <option value="A">A: Technik oben (50,1 m²)</option>
       <option value="B">B: Gym kürzer (43,1 m²)</option>
       <option value="C">C: Ohne Gym (54,6 m²)</option>
     </select>
@@ -149,7 +149,7 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
     <input type="range" id="time" min="5" max="21.5" step="0.25" value="14" aria-label="Uhrzeit">
     <div class="out"><b id="timeOut"></b><span id="sunOut"></span></div>
   </div>
-  <p class="note">Ausrichtung angenommen: Straße im Südwesten, Garten im Nordosten. Gestaltung als Vorschlag: Vinylboden in Eichenoptik, Wände in Beige mit weißen Sockelleisten, Bad und WC in Marmoroptik, Holzlamellen in der Diele, am Fernseher und hinter dem Bett, Deko und Pflanzen nur zur Stimmung. Die m² beim Grundriss sind Küche, Essen und Wohnen zusammen. Das Erdgeschoß ist in beiden Häusern gleich, Haus 2 spiegelverkehrt.</p>
+  <p class="note">Ausrichtung angenommen: Straße im Südwesten, Garten im Nordosten. Gestaltung als Vorschlag: Vinylboden in Eichenoptik, Wände in Beige mit weißen Sockelleisten, Bad und WC in Marmoroptik, Holzlamellen in der Diele, am Fernseher und hinter dem Bett, Deko und Pflanzen nur zur Stimmung. Die m² beim Grundriss sind Küche, Essen und Wohnen zusammen. Beide Häuser sind gleich, Haus 2 spiegelverkehrt.</p>
 </aside>
 <div id="cross" hidden></div>
 <div id="hint"></div>
@@ -475,15 +475,14 @@ const FURN = [
 
 
 // ---------- Grundriss-Varianten im Erdgeschoß ----------
-// A: Plan vom 29.12.2026. B: Technik und Gym je 30 cm kürzer. C: nach der Idee vom ELK Slim Living 137, ohne Gym.
+// A: Technik im Obergeschoß neben Kinderzimmer 1. B: Plan vom 29.12.2026, Technik und Gym je 30 cm kürzer. C: nach der Idee vom ELK Slim Living 137, ohne Gym.
 const VAR = (location.hash.match(/^#([ABC])/) || [])[1] || 'A';
 const VTXT = {
-  A: 'Plan vom 29.12.2026 · Wohnraum mit Küche 40,6 m²',
+  A: 'Technik oben, mit Gym · Wohnraum mit Küche 50,1 m²',
   B: 'Vorschlag B, Technik und Gym kürzer · Wohnraum mit Küche 43,1 m²',
   C: 'Vorschlag C nach Slim Living 137, ohne Gym · Wohnraum mit Küche 54,6 m²'
 };
 (() => {
-  if (VAR === 'A') return;
   const side = P.ext[0].ops, op = (id, a, b, s, t, mul, frost) => { const o = { id, a, b, s, t }; if (mul) o.mul = mul; if (frost) o.frost = 1; return o; };
   const setSide = l => { P.ext[0].ops = l.concat(side.filter(o => o.s >= 3 || o.id === 'F03')); };
   const sh = (o, d) => { ['r', 'bed', 'glass', 'glass2'].forEach(k => { if (o[k]) o[k] = [o[k][0], o[k][1] + d, o[k][2], o[k][3] + d]; }); ['at', 'hd', 'to'].forEach(k => { if (o[k]) o[k] = [o[k][0], o[k][1] + d]; });
@@ -493,6 +492,107 @@ const VTXT = {
   const door = (id, v) => Object.assign(P.doors.find(q => q.id === id), v);
   const drop = fn => { for (let i = FURN.length - 1; i >= 0; i--) if (FURN[i].lv === 0 && fn(FURN[i], ...cen(FURN[i]))) FURN.splice(i, 1); };
   const add = l => FURN.push(...l.map(f => Object.assign({ lv: 0 }, f)));
+  if (VAR === 'A') {
+    // ---- Erdgeschoß: WC und Gym rücken um 2,25 m zur Straße, die Küche beginnt bei 5,40 m
+    const D0 = -2.25;
+    setSide([op('F07', 1.25, 1.85, 1.30, 2.10, null, 1), op('F06', 2.40, 4.20, 0.90, 2.20, [3.30]), op('F02', 5.75, 7.35, 1.00, 2.20, [6.55]), op('F05', 8.90, 10.70, 0.90, 2.20, [9.80])]);
+    P.ext[1].ops = P.ext[1].ops.filter(o => o.id !== 'F01' && o.id !== 'F12').concat([op('F12', 4.15, 4.85, 4.20, 5.00, null, 1)]);
+    P.wallsEG = [
+      { r: [3.40, 0.30, 3.50, 1.00] }, { r: [3.40, 1.80, 3.50, 2.10] }, { r: [3.40, 3.00, 3.50, 5.30] },
+      { r: [0.30, 1.90, 3.40, 2.00] }, { r: [0.30, 5.30, 3.55, 5.40] }, { r: [4.45, 5.30, 4.50, 5.40] },
+      { r: [4.50, 4.40, 4.70, 4.50] }, { r: [5.50, 4.40, 5.60, 4.50] }, { r: [4.50, 4.50, 4.60, 8.55] }];
+    P.low[0].r = [1.50, 0.30, 2.92, 0.45];
+    P.tiles.filter(t => t.lv === 0).forEach(t => { t.r = [t.r[0], t.r[1] + D0, t.r[2], t.r[3] + D0]; });
+    P.doors = P.doors.filter(d => d.id !== 'T03');
+    door('T01', { hg: [3.40, 1.80], cl: [3.40, 1.00] }); door('T02', { hg: [3.40, 2.10], cl: [3.40, 3.00] });
+    door('T04', { hg: [4.45, 5.40], cl: [3.55, 5.40] }); door('T05', { hg: [4.70, 4.50], cl: [5.50, 4.50] });
+    P.rooms = P.rooms.filter(q => q.no !== '0.02');
+    room('0.01', { a: '9,5 m²', r: [[3.50, 0.30, 5.60, 4.40], [3.50, 4.40, 4.50, 5.30]] });
+    room('0.03', { r: [[0.30, 0.30, 3.40, 1.90]] });
+    room('0.04', { r: [[0.30, 2.00, 3.40, 5.30]] });
+    room('0.05', { a: '13,2 m²', r: [[0.30, 5.40, 4.50, 8.55]] });
+    room('0.06', { a: '36,8 m²', r: [[0.30, 8.55, 5.60, 15.50]] });
+    drop((f, x, y) => x < 3.4 && y < 2.45 || y > 7.50 && y < 13.2 || f.k === 'sofa' || f.k === 'rug' || f.k === 'art' && x > 3.45 && x < 3.55 && y < 3.4 || f.k === 'spot' && y > 6.5);
+    FURN.filter(f => f.lv === 0).forEach(f => { const [x, y] = cen(f);
+      if (x < 3.53 && y > 2.45 && y < 7.50) sh(f, D0); else if (f.k === 'spot' && y > 5) sh(f, -0.55); });
+    add([
+      { k: 'box', r: [5.30, 0.30, 5.60, 0.55], z0: 0, z1: 2.50, m: 'inner', solid: 1 },                     // Schacht zur Technik oben
+      { k: 'box', r: [5.44, 4.62, 5.60, 5.02], z0: 0.25, z1: 1.15, m: 'anth', solid: 1 },                  // Hausanschlüsse unter der Stiege
+      { k: 'panel', r: [5.50, 5.12, 5.60, 5.62], z0: 0.35, z1: 1.30 },
+      { k: 'cab', r: [0.90, 5.40, 3.40, 6.00], z1: 2.48, o: 'y+', m: 'kitchBeige', plain: 1, solid: 1 },
+      { k: 'oven', r: [2.16, 6.00, 2.765, 6.005], z0: 0.88, z1: 1.48 },
+      { k: 'kitchen', r: [0.30, 5.40, 0.90, 7.65], sink: [6.25, 6.85], solid: 1 },
+      { k: 'box', r: [0.30, 7.65, 0.55, 7.88], z0: 0, z1: 2.50, m: 'inner', solid: 1 },
+      { k: 'island', r: [2.00, 6.90, 2.90, 8.70], solid: 1 },
+      { k: 'pendant', at: [2.45, 7.20], z: 1.62 }, { k: 'pendant', at: [2.45, 7.80], z: 1.62 }, { k: 'pendant', at: [2.45, 8.40], z: 1.62 },
+      { k: 'spot', at: [1.45, 6.50] }, { k: 'spot', at: [1.45, 8.20] }, { k: 'spot', at: [3.95, 6.60] }, { k: 'spot', at: [3.95, 8.60] }, { k: 'spot', at: [4.00, 11.40] },
+      { k: 'coffee', r: [0.33, 7.32, 0.62, 7.59], o: 'x+' },
+      { k: 'board', r: [0.315, 5.50, 0.335, 5.71], z0: 0.905, z1: 1.26, wall: 'x-' }, { k: 'board', r: [0.34, 5.53, 0.358, 5.69], z0: 0.905, z1: 1.14, wall: 'x-' },
+      { k: 'vase', at: [0.50, 7.10], z: 0.90, m: 'potT', s: 0.75, stems: 6, sl: 0.4, ll: 0.035, lw: 0.75, lc: 0x5d7f43, per: 16, seed: 41 },
+      { k: 'vase', at: [2.66, 7.13], z: 0.92, m: 'vaseW', s: 1.25, stems: 6, sl: 1.0, ll: 0.06, lw: 0.32, lc: 0x7d8c66, per: 30, seed: 43 },
+      { k: 'bowl', at: [2.24, 7.23], z: 0.92, fruit: 1 },
+      { k: 'table', r: [1.85, 9.55, 2.85, 11.75], solid: 1 },
+      { k: 'chair', at: [1.57, 9.95], o: 'x+' }, { k: 'chair', at: [1.57, 10.65], o: 'x+' }, { k: 'chair', at: [1.57, 11.35], o: 'x+' },
+      { k: 'chair', at: [3.13, 9.95], o: 'x-' }, { k: 'chair', at: [3.13, 10.65], o: 'x-' }, { k: 'chair', at: [3.13, 11.35], o: 'x-' },
+      { k: 'globes', at: [2.35, 10.65] },
+      { k: 'box', r: [2.17, 9.62, 2.53, 11.68], z0: 0.76, z1: 0.763, m: 'linen' },
+      { k: 'vase', at: [2.35, 10.65], z: 0.763, m: 'vaseS', shape: 1, s: 0.9, stems: 7, sl: 0.42, ll: 0.035, lw: 0.95, lc: 0x8fa597, per: 22, seed: 45 },
+      { k: 'candle', at: [2.35, 10.20], z: 0.763, hh: 0.22 }, { k: 'candle', at: [2.35, 11.10], z: 0.763, hh: 0.16 },
+      { k: 'shelf', r: [5.25, 9.40, 5.58, 11.20], z1: 0.90, solid: 1 }, { k: 'art', r: [5.576, 9.75, 5.598, 10.85], z0: 1.20, z1: 2.05, o: 'x-', v: 2 },
+      { k: 'plant', at: [0.62, 11.15] }, { k: 'plant', at: [5.20, 12.00], big: 1 },
+      { k: 'rug', r: [1.90, 12.55, 4.70, 15.25], m: 'rugC' },
+      { k: 'sofa', r: [4.55, 12.60, 5.55, 15.10], o: 'x-', solid: 1 },
+      { k: 'smoke', at: [3.60, 9.20] }, { k: 'vent', at: [1.45, 7.40] }]);
+    // ---- Obergeschoß: Technik über der Diele, zwei fast gleich große Kinderzimmer, kürzerer Flur, größerer Abstellraum
+    P.ext[0].ops.forEach(o => { if (o.id === 'F14') Object.assign(o, { a: 5.05, b: 6.65, mul: [5.85] }); });
+    P.wallsOG = [
+      { r: [3.40, 0.30, 3.50, 3.15] }, { r: [3.40, 3.95, 3.50, 6.70] }, { r: [3.40, 7.55, 3.50, 9.45] }, { r: [3.40, 10.25, 3.50, 11.45] }, { r: [3.40, 12.25, 3.50, 15.50] },
+      { r: [0.30, 4.00, 3.40, 4.10] }, { r: [3.50, 3.00, 3.60, 3.10] }, { r: [4.40, 3.00, 5.60, 3.10] },
+      { r: [0.30, 7.65, 3.40, 7.95] }, { r: [1.20, 9.20, 2.50, 9.35] }, { r: [1.78, 7.95, 1.93, 9.20] }, { r: [0.30, 11.25, 3.40, 11.35] },
+      { r: [4.50, 8.55, 5.60, 8.65] }, { r: [4.50, 8.65, 4.60, 8.75] }, { r: [4.50, 9.55, 4.60, 12.35] },
+      { r: [3.50, 12.35, 3.55, 12.45] }, { r: [4.35, 12.35, 5.60, 12.45] }];
+    door('T11', { hg: [3.40, 3.95], cl: [3.40, 3.15], v: [-1, 0] });
+    door('T16', { hg: [3.55, 12.45], cl: [4.35, 12.45] });
+    P.doors.push({ id: 'T17', lv: 1, hg: [3.60, 3.00], cl: [4.40, 3.00], v: [0, -1], t: 0.10, h: 2.05 });
+    const og = (no, v) => Object.assign(P.rooms.find(q => q.lv === 1 && q.no === no), v);
+    og('1.01', { a: '11,5 m²', r: [[0.30, 0.30, 3.40, 4.00]] });
+    og('1.02', { a: '11,0 m²', r: [[0.30, 4.10, 3.40, 7.65]] });
+    og('1.04', { a: '10,8 m²', r: [[3.50, 3.10, 5.60, 4.50], [3.50, 4.50, 4.50, 12.35]] });
+    og('1.05', { a: '3,7 m²', r: [[4.60, 8.65, 5.60, 12.35]] });
+    P.rooms.push({ lv: 1, no: '1.08', n: 'Technik / Waschen', a: '5,7 m²', f: 'tile', r: [[3.50, 0.30, 5.60, 3.00]] });
+    for (let i = FURN.length - 1; i >= 0; i--) { const f = FURN[i]; if (f.lv !== 1) continue; const [x, y] = cen(f);
+      if (y < 3.40 || x < 3.40 && y < 7.60 && f.k !== 'cab' || x > 3.50 && y > 11.30 || f.k === 'shelf') FURN.splice(i, 1); }
+    FURN.push(...[
+      // Technik: Geräte an der Haustrennwand, Regal an der Wand zum Kinderzimmer
+      { k: 'box', r: [5.30, 0.30, 5.60, 0.55], z0: 0, z1: 1.20, m: 'inner', solid: 1 },
+      { k: 'tank', r: [4.93, 0.60, 5.57, 1.24], solid: 1 },
+      { k: 'wm', r: [4.98, 1.32, 5.58, 1.91], o: 'x-', solid: 1 }, { k: 'wm', r: [4.98, 1.93, 5.58, 2.52], o: 'x-', solid: 1 },
+      { k: 'box', r: [4.95, 1.29, 5.60, 2.55], z0: 0.87, z1: 0.91, m: 'oak' },
+      { k: 'sinkU', r: [4.10, 0.33, 4.60, 0.93], solid: 1 }, { k: 'box', r: [4.18, 0.43, 4.52, 0.83], z0: 0.90, z1: 0.903, m: 'hob' },
+      { k: 'box', r: [4.335, 0.34, 4.365, 0.37], z0: 0.90, z1: 1.16, m: 'black' }, { k: 'box', r: [4.335, 0.34, 4.365, 0.56], z0: 1.13, z1: 1.16, m: 'black' },
+      { k: 'shelf', r: [3.52, 0.34, 3.86, 1.94], z1: 1.90, solid: 1 },
+      { k: 'spot', at: [4.40, 1.10] }, { k: 'spot', at: [4.40, 2.30] }, { k: 'vent', at: [4.55, 1.70] }, { k: 'smoke', at: [4.00, 1.70] },
+      // Kinderzimmer 1: Schrank an der Wand zur Technik
+      { k: 'cab', r: [2.80, 0.33, 3.38, 2.50], z1: 2.20, o: 'x-', solid: 1 },
+      { k: 'bed', r: [0.33, 1.94, 1.21, 3.94], o: 'y+', solid: 1 },
+      { k: 'desk', r: [1.00, 0.33, 2.40, 1.03], solid: 1 }, { k: 'chair', at: [1.70, 1.35], o: 'y-' },
+      { k: 'crib', r: [1.36, 3.32, 2.56, 3.96], solid: 1 },
+      { k: 'rug', r: [1.40, 1.75, 2.70, 3.00], m: 'rugC' }, { k: 'globes', at: [1.95, 2.35], white: 1 },
+      { k: 'curtain', r: [0.75, 0.32, 1.00, 0.36] }, { k: 'curtain', r: [2.40, 0.32, 2.65, 0.36] }, { k: 'track', r: [0.75, 0.33, 2.65, 0.38] },
+      { k: 'art', r: [1.50, 3.978, 1.90, 3.998], z0: 1.30, z1: 1.70, o: 'y-', v: 3, fm: 'oak' }, { k: 'art', r: [2.02, 3.978, 2.34, 3.998], z0: 1.36, z1: 1.68, o: 'y-', v: 3, fm: 'oak' },
+      { k: 'basket', at: [3.15, 2.78], fill: 'toys' }, { k: 'smoke', at: [1.60, 2.90] }, { k: 'vent', at: [0.90, 1.40] },
+      // Kinderzimmer 2
+      { k: 'bed', r: [0.33, 4.12, 2.33, 5.00], o: 'x-', solid: 1 }, { k: 'desk', r: [0.33, 5.20, 1.03, 6.60], solid: 1 }, { k: 'chair', at: [1.30, 5.90], o: 'x-' },
+      { k: 'rug', r: [1.45, 5.25, 2.95, 6.80], m: 'rugC' }, { k: 'curtain', r: [0.32, 6.65, 0.36, 6.90] }, { k: 'curtain', r: [0.32, 5.02, 0.36, 5.18] }, { k: 'track', r: [0.33, 5.02, 0.38, 6.90] },
+      { k: 'art', r: [0.302, 4.25, 0.322, 4.85], z0: 1.10, z1: 1.70, o: 'x+', v: 3, fm: 'oak' }, { k: 'dlamp', at: [0.45, 6.45], z: 0.75, to: [0.62, 6.35] },
+      { k: 'books', at: [0.50, 5.40], z: 0.75, n: 3, lie: 1, seed: 21 }, { k: 'smoke', at: [1.90, 5.90] }, { k: 'vent', at: [2.60, 4.60] },
+      // Flur, Abstellraum, Ankleide
+      { k: 'spot', at: [4.00, 11.85] }, { k: 'spot', at: [4.85, 10.50] }, { k: 'art', r: [4.70, 3.10, 5.50, 3.122], z0: 1.15, z1: 1.95, o: 'y+', v: 0 },
+      { k: 'shelf', r: [5.20, 9.70, 5.58, 12.30], z1: 2.00, solid: 1 },
+      { k: 'cab', r: [3.50, 13.40, 4.10, 14.90], z1: 2.40, o: 'x+', led: 1, solid: 1 }, { k: 'cab', r: [5.00, 12.48, 5.60, 15.44], z1: 2.40, o: 'x-', led: 1, solid: 1 },
+      { k: 'spot', at: [4.55, 13.20] }, { k: 'spot', at: [4.55, 14.60] }
+    ].map(f => Object.assign({ lv: 1 }, f)));
+  }
   if (VAR === 'B') {
     setSide([op('F07', 3.20, 3.80, 1.30, 2.10, null, 1), op('F06', 4.35, 6.15, 0.90, 2.20, [5.25]), op('F02', 7.90, 9.90, 1.00, 2.20, [8.90])]);
     P.wallsEG = [
@@ -2257,6 +2357,8 @@ const JUMPS = [
   { l: 'Haus 2', x: 10.4, z: 6.6, yaw: Math.PI }
 ];
 // Sprungziele und Auswahl je Grundriss
+if (VAR === 'A') { const J = n => JUMPS.find(j => j.l === n); J('WC').z = 6.50; J('Gym / Gäste').z = 7.60; Object.assign(J('Küche'), { x: 7.15, z: 14.50, yaw: 0.55 });
+  const t = JUMPS.splice(JUMPS.findIndex(j => j.l === 'Technik'), 1)[0]; Object.assign(t, { x: 7.25, z: 7.75, yaw: -0.45, lv: 1 }); JUMPS.splice(JUMPS.findIndex(j => j.l === 'Bad'), 0, { l: 'Kinderzimmer 1', x: 6.10, z: 8.55, yaw: 0.45, lv: 1 }, t); }
 if (VAR === 'B') { const J = n => JUMPS.find(j => j.l === n); J('Technik').z = 6.75; J('WC').z = 8.45; J('Gym / Gäste').z = 9.55; J('Küche').z = 16.1; }
 if (VAR === 'C') { JUMPS.splice(JUMPS.findIndex(j => j.l === 'Gym / Gäste'), 1); Object.assign(JUMPS.find(j => j.l === 'Küche'), { x: 7.15, z: 13.35, yaw: 0.55 }); $('#bed').closest('label').hidden = true; }
 $('#vtxt').textContent = VTXT[VAR]; $('#var').value = VAR;
