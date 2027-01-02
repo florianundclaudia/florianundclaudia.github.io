@@ -147,6 +147,7 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
       <button type="button" data-v="eg" aria-pressed="false">Nur EG</button>
     </div>
   </div>
+  <label class="chk"><input type="checkbox" id="nbr" checked> Nachbarhäuser zeigen</label>
   <label class="chk"><input type="checkbox" id="furn" checked> Möblierung zeigen</label>
   <label class="chk"><input type="checkbox" id="bed"> Schrankbett im Gym ausklappen (Gäste)</label>
   <label class="chk"><input type="checkbox" id="lk" checked> Flachdachfenster über der Stiege (Option)</label>
@@ -156,7 +157,7 @@ body.touch #hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
     <input type="range" id="time" min="5" max="21.5" step="0.25" value="14" aria-label="Uhrzeit">
     <div class="out"><b id="timeOut"></b><span id="sunOut"></span></div>
   </div>
-  <p class="note">Ausrichtung angenommen: Straße im Südwesten, Garten im Nordosten. Gestaltung als Vorschlag: Vinylboden in Eichenoptik, Wände in Beige mit weißen Sockelleisten, Bad und WC in Marmoroptik, Holzlamellen in der Diele, am Fernseher und hinter dem Bett, Deko und Pflanzen nur zur Stimmung. Die m² beim Grundriss sind Küche, Essen und Wohnen zusammen. Beide Häuser sind gleich, Haus 2 spiegelverkehrt.</p>
+  <p class="note">Himmelsrichtung laut Karte: Garten im Südosten, Straße im Nordwesten. Nachbarhäuser nach Street View und Luftbild nachgebaut, Maße ungefähr. Kartendaten: © OpenStreetMap, Luftbild basemap.at. Gestaltung als Vorschlag: Vinylboden in Eichenoptik, Wände in Beige mit weißen Sockelleisten, Bad und WC in Marmoroptik, Holzlamellen in der Diele, am Fernseher und hinter dem Bett, Deko und Pflanzen nur zur Stimmung. Die m² beim Grundriss sind Küche, Essen und Wohnen zusammen. Beide Häuser sind gleich, Haus 2 spiegelverkehrt.</p>
 </aside>
 <div id="cross" hidden></div>
 <div id="hint"></div>
@@ -751,7 +752,7 @@ const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 900);
 camera.rotation.order = 'YXZ';
 
 const G = {};
-['site', 'eg', 'slab', 'og', 'roof', 'furnEG', 'furnOG', 'labels', 'bedO', 'bedC', 'lkOn', 'lkOff'].forEach(k => { G[k] = new THREE.Group(); scene.add(G[k]); });
+['site', 'nb', 'alt', 'eg', 'slab', 'og', 'roof', 'furnEG', 'furnOG', 'labels', 'bedO', 'bedC', 'lkOn', 'lkOff'].forEach(k => { G[k] = new THREE.Group(); scene.add(G[k]); });
 const rayTargets = [];      // Meshes für Antippen-zum-Gehen
 const COL = [[], []];       // Hindernisse je Ebene (Welt: X0,Z0,X1,Z1, Flag: 1 Möbel, 2 nur mit ausgeklapptem Bett)
 const MAP = [[], []];       // Wände je Ebene für die Minikarte
@@ -905,9 +906,9 @@ const M = {
   sillIn: std(0xe7e4dd, 0.5),
   wood: std(0xffffff, 0.55, 0, { map: TX.wood, bumpMap: TX.woodB, bumpScale: 0.0035 }), tile: std(0xffffff, 0.45, 0, Object.assign({ map: TX.stone }, over)),
   tileDark: std(0xffffff, 0.45, 0, Object.assign({ map: TX.showerF }, over)), tileMid: std(0xffffff, 0.25, 0, Object.assign({ map: TX.marbleT }, over)), screed: std(0xffffff, 0.95, 0, Object.assign({ map: TX.screed }, over)),
-  gravel: std(0xffffff, 1, 0, { map: TX.gravel }), grass: std(0xffffff, 1, 0, { map: TX.grass }), meadow: std(0xd9e3c4, 1, 0, { map: TX.grass }),
+  gravel: std(0xffffff, 1, 0, { map: TX.gravel }), grass: std(0xbcc3a2, 1, 0, { map: TX.grass }), meadow: std(0xb4ba98, 1, 0, { map: TX.grass }),
   kies: std(0xffffff, 1, 0, Object.assign({ map: TX.gravel }, over)),
-  pave: std(0xffffff, 0.95, 0, { map: TX.pave }), terr: std(0xffffff, 0.85, 0, { map: TX.terr }), asphalt: std(0xffffff, 0.95, 0, { map: TX.asphalt }),
+  pave: std(0xd9d6cf, 0.95, 0, { map: TX.pave }), terr: std(0xe3ded5, 0.85, 0, { map: TX.terr }), asphalt: std(0xffffff, 0.95, 0, { map: TX.asphalt }),
   rubber: std(0xffffff, 0.95, 0, Object.assign({ map: TX.rubber }, over)),
   curb: std(0xc9c6bf, 0.9), line: std(0xf4f1e6, 0.9, 0, over),
   door: std(0xe6d4b4, 0.55, 0, { map: TX.oak }), zarge: std(0xd8c19d, 0.55, 0, { map: TX.oak }), front: std(0x30343a, 0.45, 0.15), steel: std(0xc9cdd1, 0.22, 0.9),
@@ -1910,8 +1911,9 @@ function buildSite() {
   const S = P.site;
   plane(-160, -160, 180, 200, LV.ground - 0.025, M.meadow, 5, G.site);
   plane(0, 0, S.w, S.d, LV.ground, M.grass, 4, G.site);
-  [[0, 0, S.w, 0.04], [0, S.d - 0.04, S.w, S.d], [0, 0, 0.04, S.d], [S.w - 0.04, 0, S.w, S.d], [8.98, 24.8, 9.02, S.d]].forEach(r => plane(r[0], r[1], r[2], r[3], LV.ground + 0.004, M.line, 1, G.site, false));
-  [[0, 0], [S.w, 0], [0, S.d], [S.w, S.d], [9, S.d]].forEach(([x, z]) => box(x - 0.06, LV.ground, z - 0.06, x + 0.06, LV.ground + 0.5, z + 0.06, M.curb, G.site));
+  [[0, 0, S.w, 0.04], [0, S.d - 0.04, S.w, S.d], [0, 0, 0.04, S.d], [S.w - 0.04, 0, S.w, S.d]].forEach(r => plane(r[0], r[1], r[2], r[3], LV.ground + 0.004, M.line, 1, G.alt, false));
+  [[0, 0], [S.w, 0], [0, S.d], [S.w, S.d], [9, S.d]].forEach(([x, z]) => box(x - 0.06, LV.ground, z - 0.06, x + 0.06, LV.ground + 0.5, z + 0.06, M.curb, G.alt));
+  plane(8.98, 24.8, 9.02, S.d, LV.ground + 0.004, M.line, 1, G.site, false);
   P.outdoor.forEach(o => {
     if (o.k === 'kies') { plane(o.r[0], o.r[1], o.r[2], o.r[3], LV.ground + 0.006, M.kies, 0.6, G.site); OUT.push(Object.assign({ y: LV.ground }, o)); return; }
     const top = o.top != null ? o.top : LV.ground + 0.02, m = o.k === 'terr' ? M.terr : M.pave;
@@ -1932,21 +1934,16 @@ function buildSite() {
     box(x0, g0 + 1.0, z0, x1, g0 + 1.07, z1, y ? M.binY : M.bin, G.site);
     COL[0].push([x0, z0, x1, z1, 0]);
   });
-  // Straße
-  plane(-160, -8.5, 180, -1.3, LV.ground - 0.02, M.asphalt, 4, G.site);
-  box(-160, LV.ground - 0.03, -1.3, 180, LV.ground + 0.01, -0.0, M.curb, G.site).userData.floor = true;
-  // Bäume in der Umgebung: Stamm, Äste und Laub aus einzelnen Blättern
+  // Bäume, wenn die Nachbarhäuser ausgeblendet sind: Stamm, Äste und Laub aus einzelnen Blättern
   [[-7, 6], [-9, 17], [-6.5, 29], [25, 9], [27, 21], [24.5, 31], [4, 44], [14, 46], [-14, -16], [22, -15]].forEach(([x, z], i) => {
     const r0 = rnd(200 + i), hh = 2.0 + (i % 3) * 0.4, cr = 1.9 + (i % 3) * 0.4, g0 = LV.ground, cl = [];
-    tube([[x, g0 - 0.05, z], [x + 0.1, g0 + hh * 0.6, z - 0.05], [x - 0.05, g0 + hh + 0.7, z + 0.05]], 0.16, M.trunk, G.site, 12);
+    tube([[x, g0 - 0.05, z], [x + 0.1, g0 + hh * 0.6, z - 0.05], [x - 0.05, g0 + hh + 0.7, z + 0.05]], 0.16, M.trunk, G.alt, 12);
     for (let k = 0; k < 6; k++) { const a = r0() * Math.PI * 2, d = cr * (0.35 + r0() * 0.4), y = g0 + hh + cr * (0.45 + r0() * 0.7);
-      tube([[x, g0 + hh * 0.85, z], [x + Math.cos(a) * d * 0.55, y - 0.35, z + Math.sin(a) * d * 0.55], [x + Math.cos(a) * d, y, z + Math.sin(a) * d]], 0.05, M.trunk, G.site, 10);
+      tube([[x, g0 + hh * 0.85, z], [x + Math.cos(a) * d * 0.55, y - 0.35, z + Math.sin(a) * d * 0.55], [x + Math.cos(a) * d, y, z + Math.sin(a) * d]], 0.05, M.trunk, G.alt, 10);
       cl.push([x + Math.cos(a) * d, y, z + Math.sin(a) * d, cr * 0.62, cr * 0.5]); }
     cl.push([x, g0 + hh + cr * 1.15, z, cr * 0.7, cr * 0.55]);
-    foliage(G.site, cl, { n: 1500, low: 1, len: 0.3, wid: 0.62, col: [[0x4f7a3a, 0x5b8743, 0x426d35], [0x5e8a40, 0x6c9748, 0x4e7a38], [0x46703a, 0x557f42, 0x3b6331]][i % 3], seed: 50 + i, lift: 0.35, core: 0.3 });
+    foliage(G.alt, cl, { n: 1500, low: 1, len: 0.3, wid: 0.62, col: [[0x4f7a3a, 0x5b8743, 0x426d35], [0x5e8a40, 0x6c9748, 0x4e7a38], [0x46703a, 0x557f42, 0x3b6331]][i % 3], seed: 50 + i, lift: 0.35, core: 0.3 });
   });
-  // Hecken an der Grundgrenze im Garten
-  [[0, 18.5, 0.6, 34.5], [17.4, 18.5, 18, 34.5], [0.6, 33.9, 17.4, 34.5]].forEach(r => { wuv(rbox(r[0], LV.ground, r[1], r[2], LV.ground + 1.7, r[3], M.hedge, G.site, 0.18), 1.3); COL[0].push([r[0], r[1], r[2], r[3], 0]); });
   // Terrassen: Esstisch aus Teak mit vier Stühlen, Pflanztrog mit Olivenbaum
   [0, 1].forEach(hh => {
     const mx = x => hh ? 18 - x : x, T = -0.20;
@@ -1969,6 +1966,364 @@ function buildSite() {
   });
 }
 
+// ---------- Nachbarschaft nach Street-View-Bildern (Aug. 2026) und Luftbild (basemap.at): Lage auf ca. 30 cm, Höhen geschätzt ----------
+// Koordinaten wie das Grundstück: x nach Nordosten (Nr. 12), z nach Südosten (Garten); Höhen über Gelände
+const NB = G.nb, GY = LV.ground;
+Object.assign(TX, {
+  dach: ctex(256, (x, n) => {   // Dachziegel: 4 × 4 Stück auf 1,2 m, hell gezeichnet, Farbe vom Material
+    const r = rnd(101), c = n / 4, h = n / 4;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+      const g = x.createLinearGradient(i * c, 0, (i + 1) * c, 0), k = 0.9 + r() * 0.14, q = v => { const b = Math.round(255 * Math.min(1, v * k)); return `rgb(${b},${b},${b})`; };
+      g.addColorStop(0, q(0.5)); g.addColorStop(0.12, q(0.72)); g.addColorStop(0.42, q(1)); g.addColorStop(0.7, q(0.86)); g.addColorStop(0.92, q(0.62)); g.addColorStop(1, q(0.46));
+      x.fillStyle = g; x.fillRect(i * c, j * h, c + 1, h + 1);
+      const s = x.createLinearGradient(0, j * h, 0, (j + 1) * h); s.addColorStop(0, 'rgba(0,0,0,.45)'); s.addColorStop(0.16, 'rgba(0,0,0,.08)'); s.addColorStop(0.9, 'rgba(255,255,255,.10)'); s.addColorStop(1, 'rgba(0,0,0,.25)');
+      x.fillStyle = s; x.fillRect(i * c, j * h, c + 1, h + 1);
+    }
+    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '255,240,225' : '40,35,30'},${r() * 0.12})`; x.fillRect(r() * n, r() * n, 1 + r() * 5, 1 + r() * 5); }
+  }),
+  putz: ctex(256, (x, n) => { const r = rnd(103); noise(x, n, 0.06, r, '#f6f6f6'); for (let i = 0; i < 26; i++) { const cx = r() * n, cy = r() * n, a = 20 + r() * 60, g = x.createRadialGradient(cx, cy, 0, cx, cy, a); g.addColorStop(0, `rgba(90,80,70,${0.015 + r() * 0.02})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - a, cy - a, a * 2, a * 2); } }),
+  block: ctex(256, (x, n) => {   // gebrochene Betonsteine 40 × 20 cm
+    const r = rnd(107), h = n / 5, w = n / 2.5; noise(x, n, 0.2, r, '#aaa698');
+    for (let j = 0; j < 5; j++) for (let i = -1; i < 4; i++) { const X = i * w + (j % 2) * w / 2, v = r(); x.fillStyle = v < 0.5 ? `rgba(60,55,45,${v * 0.25})` : `rgba(255,250,235,${(v - 0.5) * 0.4})`; x.fillRect(X, j * h, w, h);
+      x.fillStyle = 'rgba(255,255,250,.25)'; x.fillRect(X + 4, j * h + 3, w - 8, 3); x.fillStyle = 'rgba(40,36,30,.55)'; x.fillRect(X, j * h, 3, h); x.fillRect(X, j * h + h - 3, w, 3); } }),
+  welle: ctex(128, (x, n) => { for (let i = 0; i < 8; i++) { const g = x.createLinearGradient(0, i * 16, 0, i * 16 + 16); g.addColorStop(0, '#8d8d8d'); g.addColorStop(0.3, '#ffffff'); g.addColorStop(0.75, '#d5d5d5'); g.addColorStop(1, '#7b7b7b'); x.fillStyle = g; x.fillRect(0, i * 16, n, 17); } }),
+  welleV: ctex(128, (x, n) => { for (let i = 0; i < 8; i++) { const g = x.createLinearGradient(i * 16, 0, i * 16 + 16, 0); g.addColorStop(0, '#9a9a9a'); g.addColorStop(0.3, '#ffffff'); g.addColorStop(0.75, '#dcdcdc'); g.addColorStop(1, '#8a8a8a'); x.fillStyle = g; x.fillRect(i * 16, 0, 17, n); } }),
+  masche: ctex(128, (x, n) => { x.clearRect(0, 0, n, n); x.strokeStyle = 'rgba(190,196,196,.95)'; x.lineWidth = 3; for (let k = -n; k < 2 * n; k += 32) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + n, n); x.stroke(); x.beginPath(); x.moveTo(k + n, 0); x.lineTo(k, n); x.stroke(); } }),
+  gitter: ctex(128, (x, n) => { x.clearRect(0, 0, n, n); x.fillStyle = '#ffffff'; for (let k = 0; k < 8; k++) { x.fillRect(k * 16, 0, 6, n); x.fillRect(0, k * 16, n, 6); } }),
+  pv: ctex(256, (x, n) => { x.fillStyle = '#1b2430'; x.fillRect(0, 0, n, n); x.fillStyle = 'rgba(120,140,165,.28)'; for (let i = 0; i <= 6; i++) x.fillRect(i * n / 6 - 1, 0, 2, n); for (let i = 0; i <= 10; i++) x.fillRect(0, i * n / 10 - 1, n, 2); x.fillStyle = '#4d5661'; x.fillRect(0, 0, n, 4); x.fillRect(0, 0, 4, n); x.fillRect(0, n - 4, n, 4); x.fillRect(n - 4, 0, 4, n); }),
+  strasse: ctex(512, (x, n) => { const r = rnd(109); noise(x, n, 0.16, r, '#a59d91'); for (let i = 0; i < 30; i++) { const cx = r() * n, cy = r() * n, a = 30 + r() * 90, g = x.createRadialGradient(cx, cy, 0, cx, cy, a); g.addColorStop(0, r() < 0.5 ? 'rgba(255,250,240,.10)' : 'rgba(60,55,50,.08)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - a, cy - a, 2 * a, 2 * a); }
+    for (let i = 0; i < 5000; i++) { const v = r(); x.fillStyle = v < 0.5 ? `rgba(70,64,58,${0.1 + r() * 0.2})` : `rgba(235,228,216,${0.1 + r() * 0.22})`; x.fillRect(r() * n, r() * n, 1 + r() * 1.6, 1 + r() * 1.6); } }),
+  schotter: ctex(256, (x, n) => { const r = rnd(113); x.fillStyle = '#8f8d87'; x.fillRect(0, 0, n, n); for (let i = 0; i < 2600; i++) { const v = 105 + r() * 110; x.fillStyle = `rgb(${v},${v - 2},${v - 8})`; x.beginPath(); x.ellipse(r() * n, r() * n, 2 + r() * 3, 1.5 + r() * 2, r() * 3, 0, 7); x.fill(); } })
+});
+const dz = (c, o) => std(c, 0.85, 0, Object.assign({ map: TX.dach, bumpMap: TX.dach, bumpScale: 0.02 }, o)), pz = c => std(c, 0.95, 0, { map: TX.putz }), DS = { side: THREE.DoubleSide };
+const N = {
+  d8: dz(0xa04f39), d9: dz(0xa05540), d11: dz(0xc25a38), d12: dz(0xc45c3a), d7: dz(0x776c60), dB: dz(0x7d5a4c), dG: dz(0x6a6865), dO: dz(0xbf6346),
+  w8: pz(0xe9ddd0), s8: pz(0xdcb18d), w9: pz(0xf3e6bd), w11: pz(0xf4ecd6), w12: pz(0xfafaf8), w7: pz(0xdcdcda), ws: pz(0xf7f6f3), wY: pz(0xecdcb4), wO: pz(0xdd9f62), wP: pz(0xd79c8c), sG: pz(0x8c8f93), bet: pz(0xc3bfb5), betG: pz(0xb9bbba),
+  weiss: std(0xf7f7f5, 0.6, 0, DS), holz: std(0x86503c, 0.8, 0, Object.assign({ map: TX.oak }, DS)), dunkel: std(0x49342b, 0.8, 0, Object.assign({ map: TX.oak }, DS)), rinne: std(0x35483c, 0.5, 0.3, DS), rinneG: std(0x7c8084, 0.45, 0.4, DS),
+  glas: std(0x313c45, 0.08, 0.35), glasG: std(0xc9c3a8, 0.5, 0), roll: std(0xf5f5f3, 0.55, 0, { map: TX.welle }), grau: std(0x5d6a73, 0.55, 0.1, { map: TX.welle }), gruen: std(0x24513c, 0.5, 0.15), gruenD: std(0x1f4433, 0.55, 0.1),
+  blau: std(0x738998, 0.5, 0.25), blech: std(0xd3d6d3, 0.45, 0.35, { map: TX.welleV }), blechD: std(0x8d9ba3, 0.45, 0.4, { map: TX.welle }), zink: std(0xaab2b6, 0.4, 0.5), kupfer: std(0xc0785c, 0.55, 0.15, DS),
+  block: std(0xffffff, 0.95, 0, { map: TX.block, bumpMap: TX.block, bumpScale: 0.02 }), granit: std(0xc9cacb, 0.85, 0, { map: TX.putz }), latte: std(0xb0603e, 0.7, 0, { map: TX.oak }), pergola: std(0x93673f, 0.75, 0, { map: TX.oak }),
+  masche: std(0xffffff, 0.6, 0.2, Object.assign({ map: TX.masche, transparent: true, depthWrite: false }, DS)), gitter: std(0x93673f, 0.75, 0, Object.assign({ map: TX.gitter, alphaTest: 0.4 }, DS)),
+  pv: std(0xffffff, 0.18, 0.3, { map: TX.pv }), solar: std(0xb9cbd6, 0.12, 0.35), ziegel: std(0xa5503a, 0.9, 0, { map: TX.block }), stein: std(0xb9ab9c, 0.95, 0, { map: TX.putz }), terra: std(0xc4714d, 0.8),
+  strasse: std(0xc6c2bb, 0.95, 0, { map: TX.strasse }), schotter: std(0xd2d0cb, 1, 0, { map: TX.schotter }), platz: std(0xdedad2, 0.95, 0, { map: TX.pave }), folie: std(0xf1eee6, 0.9, 0, DS), wasser: std(0x6fb4cf, 0.08, 0.1),
+  thuja: std(0x9fb387, 1, 0, { map: TX.leafy }), laub: std(0xb9c79a, 1, 0, { map: TX.leafy }), kern: std(0x56683f, 1, 0, { map: TX.leafy }), tanne: std(0x9db7a6, 1, 0, { map: TX.leafy }), autoS: std(0xaeb4b8, 0.3, 0.6), autoD: std(0x23272d, 0.25, 0.5), reifen: std(0x1b1c1e, 0.8)
+};
+
+function nbN(V) { const n = new THREE.Vector3(); V.forEach((a, i) => { const b = V[(i + 1) % V.length]; n.x += (a.y - b.y) * (a.z + b.z); n.y += (a.z - b.z) * (a.x + b.x); n.z += (a.x - b.x) * (a.y + b.y); }); return n.normalize(); }
+function nbFace(pts, mat, tile = 1.2, cast = true, floor = false, grp = NB) {   // ebenes Vieleck, Textur waagrecht und in Falllinie
+  const V = pts.map(p => new THREE.Vector3(p[0], p[1] + GY, p[2])), n = nbN(V), u = new THREE.Vector3(n.z, 0, -n.x); if (u.lengthSq() < 1e-6) u.set(1, 0, 0); u.normalize(); const v = n.clone().cross(u);
+  const q = V.map(p => new THREE.Vector2(p.dot(u), p.dot(v))), tri = THREE.ShapeUtils.triangulateShape(q.slice(), []), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(V.flatMap(p => [p.x, p.y, p.z])), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(V.flatMap(() => [n.x, n.y, n.z])), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(q.flatMap(p => [p.x / tile, p.y / tile])), 2)); g.setIndex(tri.flat());
+  const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = true; grp.add(m); rayTargets.push(m); if (floor) m.userData.floor = true; return m;
+}
+const nbFlat = (pts, y, mat, tile, floor = true, grp) => { let p = pts.map(q => [q[0], y, q[1]]); if (nbN(p.map(q => new THREE.Vector3(...q))).y < 0) p.reverse(); return nbFace(p, mat, tile, false, floor, grp); };
+const nbRect = (x0, z0, x1, z1, y, mat, tile, floor) => nbFlat([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y, mat, tile, floor);
+function nbRoof(faces, top, under, th = 0.18, fas = under) {   // Dach aus Flächen: Deckung, Untersicht und Ränder
+  const E = new Map(), K = p => p.map(v => v.toFixed(2)).join();
+  faces.forEach(f => {
+    let p = f.slice(); if (nbN(p.map(q => new THREE.Vector3(...q))).y < 0) p.reverse();
+    nbFace(p, top, 1.2); nbFace(p.map(q => [q[0], q[1] - th, q[2]]).reverse(), under, 1.2, false);
+    p.forEach((a, i) => { const b = p[(i + 1) % p.length], k = [K(a), K(b)].sort().join('|'); E.has(k) ? E.set(k, null) : E.set(k, [a, b]); });
+  });
+  E.forEach(e => { if (!e) return; const [a, b] = e, d = q => [q[0], q[1] - th, q[2]]; nbFace([a, d(a), d(b), b], fas, 1.2, false); });
+}
+function nbSolid(faces, mat) {   // Körper aus Wandflächen, Normalen nach außen
+  const c = new THREE.Vector3(); let n = 0; faces.forEach(f => f.forEach(p => { c.add(new THREE.Vector3(...p)); n++; })); c.multiplyScalar(1 / n);
+  faces.forEach(f => { const V = f.map(p => new THREE.Vector3(...p)), m = new THREE.Vector3(); V.forEach(p => m.add(p)); m.multiplyScalar(1 / V.length).sub(c); nbFace(nbN(V).dot(m) < 0 ? f.slice().reverse() : f, mat, 2.5); });
+}
+function nbPrism(prof, ax, a0, a1, mat) {   // Querschnitt [u, y] entlang x oder z
+  const P3 = (q, a) => ax === 'z' ? [q[0], q[1], a] : [a, q[1], q[0]];
+  nbSolid([prof.map(q => P3(q, a0)), prof.map(q => P3(q, a1)), ...prof.map((q, i) => { const r = prof[(i + 1) % prof.length]; return [P3(q, a0), P3(r, a0), P3(r, a1), P3(q, a1)]; })], mat);
+}
+const nbBox = (x0, y0, z0, x1, y1, z1, mat, sc, o) => { const b = box(x0, GY + y0, z0, x1, GY + y1, z1, mat, NB, o); if (sc) wuv(b, sc); return b; };
+function nbBar(a, b, y0, y1, d, mat, sc, cast = true) {   // Mauer oder Leiste zwischen zwei Punkten (x, z)
+  const dx = b[0] - a[0], dd = b[1] - a[1], L = Math.hypot(dx, dd), h = y1 - y0, g = new THREE.BoxGeometry(L, h, d), m = new THREE.Mesh(g, mat);
+  if (sc) { const uv = g.attributes.uv; for (let i = 0; i < 24; i++) { const f = i >> 2, s = f < 2 ? [d, h] : f < 4 ? [L, d] : [L, h]; uv.setXY(i, uv.getX(i) * s[0] / sc, uv.getY(i) * s[1] / sc); } }
+  m.position.set((a[0] + b[0]) / 2, GY + (y0 + y1) / 2, (a[1] + b[1]) / 2); m.rotation.y = -Math.atan2(dd, dx); m.castShadow = cast; m.receiveShadow = true; NB.add(m); rayTargets.push(m); return m;
+}
+// Wand als Ebene: w(u0, y0, u1, y1, Tiefe von, bis, Material)
+const nbWall = (ax, at, dir) => (u0, y0, u1, y1, d0, d1, mat, sc) => { const a = at + dir * d0, b = at + dir * d1, p = Math.min(a, b), q = Math.max(a, b); return ax === 'x' ? nbBox(p, y0, u0, q, y1, u1, mat, sc, { cast: d1 > 0.3, ray: false }) : nbBox(u0, y0, p, u1, y1, q, mat, sc, { cast: d1 > 0.3, ray: false }); };
+function nbWin(w, u0, y0, u1, y1, o = {}) {   // Fenster: Umrahmung, Rahmen, Glas, Sprossen, Rollladen r = 0 bis 1
+  const f = o.f || N.weiss, W = u1 - u0, H = y1 - y0;
+  if (o.s) w(u0 - o.s, y0 - o.s, u1 + o.s, y1 + o.s, 0, 0.03, N.weiss);
+  w(u0, y0, u1, y1, 0, 0.045, f); const n = W > 1.15 && !o.one ? 2 : 1, q = W / n;
+  for (let i = 0; i < n; i++) { const a = u0 + i * q + 0.07, b = u0 + (i + 1) * q - 0.07; w(a, y0 + 0.07, b, y1 - 0.07, 0.04, 0.055, o.g || N.glas);
+    if (o.x) { const m = (a + b) / 2; w(m - 0.015, y0 + 0.07, m + 0.015, y1 - 0.07, 0.05, 0.065, f); w(a, (y0 + y1) / 2 - 0.015, b, (y0 + y1) / 2 + 0.015, 0.05, 0.065, f); } }
+  if (o.r) w(u0 + 0.04, y1 - 0.05 - (H - 0.1) * o.r, u1 - 0.04, y1 - 0.05, 0.05, 0.075, N.roll, 1.0);
+  if (o.sill !== 0) w(u0 - 0.05, y0 - 0.05, u1 + 0.05, y0, 0, 0.12, f);
+}
+// Satteldach: First entlang ax bei r, Traufhöhen e0/e1 an den Dachrändern u0/u1
+function nbGable(o) {
+  const { ax, u0, u1, r, e0, e1, yr, a0, a1 } = o, T = (u, y, a) => ax === 'z' ? [u, y, a] : [a, y, u];
+  nbRoof([[T(u0, e0, a0), T(r, yr, a0), T(r, yr, a1), T(u0, e0, a1)], [T(u1, e1, a0), T(r, yr, a0), T(r, yr, a1), T(u1, e1, a1)]], o.top, o.under, o.th || 0.2, o.fas);
+  const yAt = u => u < r ? e0 + (u - u0) * (yr - e0) / (r - u0) : e1 + (u1 - u) * (yr - e1) / (u1 - r), t = (o.th || 0.2) * 0.9;
+  if (o.w) nbPrism([[o.w[0], 0], [o.w[1], 0], [o.w[1], yAt(o.w[1]) - t], [r, yr - t], [o.w[0], yAt(o.w[0]) - t]], ax, o.w[2], o.w[3], o.wall);
+  const sl = Math.min((yr - e0) / (r - u0), 9); return { yAt, T, sl };
+}
+function nbHip(x0, z0, x1, z1, e, yr, top, under, th, fas) {   // Walmdach mit gleicher Neigung auf allen Seiten
+  const w = Math.min(x1 - x0, z1 - z0) / 2, lx = x1 - x0 > z1 - z0, A = [x0, e, z0], B = [x1, e, z0], C = [x1, e, z1], D = [x0, e, z1];
+  const R = lx ? [x0 + w, yr, z0 + w] : [x0 + w, yr, z0 + w], S = lx ? [x1 - w, yr, z0 + w] : [x0 + w, yr, z1 - w];
+  nbRoof(lx ? [[A, B, S, R], [C, D, R, S], [A, D, R], [B, C, S]] : [[A, D, S, R], [B, C, S, R], [A, B, R], [C, D, S]], top, under, th, fas);
+}
+// PV-Feld auf einer Dachfläche: a und b sind Punkte am Dach (u, y), entlang von a0 bis a1
+function nbPV(ax, u0, y0, u1, y1, a0, a1, mat = N.pv) {
+  const T = (u, y, a) => ax === 'z' ? [u, y, a] : [a, y, u], k = 0.07, n = [[u0, y0], [u1, y1]].map(q => [q[0], q[1] + k]); let p = [T(n[0][0], n[0][1], a0), T(n[1][0], n[1][1], a0), T(n[1][0], n[1][1], a1), T(n[0][0], n[0][1], a1)];
+  if (nbN(p.map(q => new THREE.Vector3(...q))).y < 0) p.reverse(); nbFace(p, mat, 1.0, false);
+}
+// ---- Pflanzen: dunkle Ballen als Kern, davor Karten mit Blatt-Texturen (wenige Dreiecke, dichtes Laub)
+function leafTex(n, draw, bg) {   // Farbe auch unter durchsichtigen Stellen, damit keine dunklen Ränder entstehen
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; draw(x, n);
+  const d = x.getImageData(0, 0, n, n).data, o = new Uint8Array(n * n * 4);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = (j * n + i) * 4, b = ((n - 1 - j) * n + i) * 4, k = d[a + 3] > 60; for (let q = 0; q < 3; q++) o[b + q] = k ? d[a + q] : bg[q]; o[b + 3] = d[a + 3]; }
+  const t = new THREE.DataTexture(o, n, n, THREE.RGBAFormat); t.encoding = THREE.sRGBEncoding; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+const LT = {
+  laub: leafTex(256, (x, n) => { const r = rnd(811), Q = 210;
+    for (let i = 0; i < Q; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * n * 0.43, v = 0.42 + 0.58 * Math.pow(i / Q, 0.8) * (0.8 + r() * 0.25), L = 11 + r() * 9; x.save(); x.translate(n / 2 + Math.cos(a) * d, n / 2 + Math.sin(a) * d); x.rotate(r() * 6.28);
+      x.fillStyle = `rgb(${Math.round(232 * v)},${Math.round(246 * v)},${Math.round(206 * v)})`; x.beginPath(); x.moveTo(-L, 0); x.quadraticCurveTo(0, -L * 0.62, L, 0); x.quadraticCurveTo(0, L * 0.62, -L, 0); x.fill(); x.strokeStyle = 'rgba(40,55,25,.28)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-L, 0); x.lineTo(L, 0); x.stroke(); x.restore(); } }, [140, 152, 118]),
+  thuja: leafTex(256, (x, n) => { const r = rnd(821); x.lineCap = 'round';
+    for (let i = 0; i < 34; i++) { const v = 0.42 + 0.58 * (i / 34), X = n * (0.2 + r() * 0.6), Y = n * (0.5 + r() * 0.44), L = n * (0.26 + r() * 0.2), a = -Math.PI / 2 + (X / n - 0.5) * 1.3 + (r() - 0.5) * 0.5;
+      for (let k = 0; k < 15; k++) { const t = k / 15, px = X + Math.cos(a) * L * t, py = Y + Math.sin(a) * L * t, w = L * 0.24 * (1 - t) + 5, c = v * (0.8 + r() * 0.35); x.strokeStyle = `rgb(${Math.round(Math.min(255, 228 * c))},${Math.round(Math.min(255, 242 * c))},${Math.round(Math.min(255, 196 * c))})`; x.lineWidth = 3.4; [-1, 1].forEach(s => { x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a + s * 0.65) * w, py + Math.sin(a + s * 0.65) * w); x.stroke(); }); } } }, [128, 142, 104]),
+  ast: leafTex(256, (x, n) => { const r = rnd(831); x.lineCap = 'round'; x.strokeStyle = 'rgb(112,98,78)'; x.lineWidth = 4; x.beginPath(); x.moveTo(n / 2, n); x.lineTo(n / 2, n * 0.06); x.stroke();
+    for (let k = 0; k < 15; k++) { const t = k / 15, y = n * (0.98 - 0.9 * t), L = n * 0.46 * (1 - t * 0.84) * (0.75 + r() * 0.35); [-1, 1].forEach(s => { const a = -Math.PI / 2 + s * (1.0 - 0.25 * t), q = Math.round(L / 4.2); for (let i = 0; i <= q; i++) { const u = i / q, px = n / 2 + Math.cos(a) * L * u, py = y + Math.sin(a) * L * u + u * u * 9, v = 0.45 + 0.55 * r(); x.strokeStyle = `rgb(${Math.round(206 * v)},${Math.round(232 * v)},${Math.round(196 * v)})`; x.lineWidth = 2.3; [-1, 1].forEach(p => { x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a + p * 0.8) * 8, py + Math.sin(a + p * 0.8) * 8); x.stroke(); }); } }); } }, [112, 132, 118])
+};
+const LM = {}, LD = {}; Object.keys(LT).forEach(k => { LM[k] = std(0xffffff, 0.9, 0, { map: LT[k], alphaTest: 0.42, side: THREE.DoubleSide }); LD[k] = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: LT[k], alphaTest: 0.42, side: THREE.DoubleSide }); });
+const CARD = new THREE.PlaneGeometry(1, 1);
+function nbCards(kind, L, cols, seed, vary = 0.1) {   // L: [x, y, z, Normale, oben, Breite, Höhe, Helligkeit]
+  const im = new THREE.InstancedMesh(CARD, LM[kind], L.length), m4 = new THREE.Matrix4(), c = new THREE.Color(), r = rnd(seed), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+  L.forEach((q, i) => { Z.copy(q[3]).normalize(); Y.copy(q[4]).addScaledVector(Z, -q[4].dot(Z)); if (Y.lengthSq() < 1e-4) Y.set(1, 0, 0); Y.normalize(); X.crossVectors(Y, Z); m4.makeBasis(X.multiplyScalar(q[5]), Y.multiplyScalar(q[6]), Z); m4.setPosition(q[0], q[1], q[2]); im.setMatrixAt(i, m4);
+    c.set(cols[Math.floor(r() * cols.length)]).offsetHSL((r() - 0.5) * 0.03, (r() - 0.5) * 0.1, (r() - 0.5) * vary).convertSRGBToLinear().multiplyScalar(q[7]); im.setColorAt(i, c); });
+  im.customDepthMaterial = LD[kind]; im.castShadow = im.receiveShadow = true; NB.add(im); return im;
+}
+function nbCore(x, y, z, rx, ry, rz, mat, sg = 9) {   // unregelmäßiger Ballen
+  const g = new THREE.SphereGeometry(1, sg, Math.round(sg * 0.7)), p = g.attributes.position, uv = g.attributes.uv, a = x * 3.1, b = z * 2.7;
+  for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = 1 + 0.1 * Math.sin(X * 5 + a) * Math.cos(Y * 4 + b) + 0.07 * Math.sin(Z * 8 + b) * Math.cos(X * 7 + a); p.setXYZ(i, X * k, Y * k, Z * k); uv.setXY(i, uv.getX(i) * Math.max(2, Math.round(rx * 4)), uv.getY(i) * Math.max(1, ry * 2)); }
+  g.scale(rx, ry, rz); g.computeVertexNormals(); return addMesh(g, mat, NB, x, GY + y, z);
+}
+function crownCards(L, r, X, Y, Z, rx, ry, rz, n, s, y0, y1) {   // Karten auf der Oberfläche eines Kronenballens
+  for (let i = 0; i < n; i++) { const u = r() * 1.85 - 0.85, t = r() * 6.283, q = Math.sqrt(Math.max(0, 1 - u * u)), dx = Math.cos(t) * q, dd = Math.sin(t) * q, e = 0.72 + r() * 0.3, y = Y + u * ry * e, N = new THREE.Vector3(dx + (r() - 0.5) * 0.9, u + 0.25 + (r() - 0.5) * 0.8, dd + (r() - 0.5) * 0.9), a = r() * 6.283, S = s * (0.75 + r() * 0.55);
+    L.push([X + dx * rx * e, GY + y, Z + dd * rz * e, N, new THREE.Vector3(Math.cos(a), Math.sin(a), Math.cos(a * 1.7)), S, S, 0.5 + 0.5 * clamp((y - y0) / (y1 - y0), 0, 1) * (0.8 + 0.25 * r())]); }
+}
+function nbBush(list, o) {   // list: [x, z, Radius, Höhe, Radius z, Abstand vom Boden]
+  const L = [], r = rnd(o.seed + 7); list.forEach(([x, z, R, h, Rz = R, b = 0]) => {
+    const ry = (h - b) / 2, K = R * Rz * ry > 0.35 ? 7 : 3, s = clamp(Math.cbrt(R * Rz * ry) * 0.62, 0.28, 0.7) * (o.sz || 1);
+    for (let k = 0; k < K; k++) { const q = (k + 0.5) / K, a = k * 2.4 + r() * 0.9, e = 0.48 * (1 - 0.55 * q) * (0.8 + r() * 0.4), f = (K > 3 ? 0.6 : 0.72) * (0.88 + r() * 0.24), X = x + Math.cos(a) * e * R, Z = z + Math.sin(a) * e * Rz, y = b + ry * (0.5 + 0.98 * q); nbCore(X, y, Z, R * f * 0.72, ry * f * 0.72, Rz * f * 0.72, N.kern, 7); crownCards(L, r, X, y, Z, R * f, ry * f, Rz * f, Math.max(10, Math.round(2.6 * 12.5 * f * f * (R * Rz + 2 * ry * (R + Rz) / 2) / 3 / (s * s))), s, b, h); } });
+  nbCards(o.kind || 'laub', L, o.col, o.seed);
+}
+function nbThuja(a, b, h, d, o = {}) {   // Thujenhecke: einzelne Säulen, dicht an dicht
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / (o.step || 0.8))), r = rnd(o.seed || 9), L = [], up = new THREE.Vector3(0, 1, 0), f = len > 30 ? 0.5 : 1;
+  const pr = o.cut ? [[0.92, 0.02], [1, 0.3], [0.98, 0.7], [0.78, 0.89], [0.42, 0.97], [0.01, 1]] : [[0.75, 0.02], [1, 0.22], [0.92, 0.5], [0.66, 0.74], [0.3, 0.92], [0.01, 1]], rad = t => { for (let i = 1; i < pr.length; i++) if (t <= pr[i][1]) { const p = pr[i - 1], q = pr[i]; return p[0] + (q[0] - p[0]) * (t - p[1]) / (q[1] - p[1]); } return 0; };
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * t + (r() - 0.5) * 0.15, z = a[1] + (b[1] - a[1]) * t + (r() - 0.5) * 0.15, hh = h * (0.9 + r() * 0.18), R = d / 2 * (0.95 + r() * 0.2);
+    const g = new THREE.LatheGeometry(pr.map(q => new THREE.Vector2(q[0] * R * 0.84, q[1] * hh * 0.97)), 8), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 3, uv.getY(k) * hh); addMesh(g, N.kern, NB, x, GY, z);
+    const sx = clamp(R * 0.72, 0.3, 0.55), sy = clamp(hh * 0.16, 0.36, 0.62), m = Math.round(6.28 * R * hh * 0.8 * 2.6 * f / (sx * sy));
+    for (let k = 0; k < m; k++) { const v = Math.pow(r(), 0.9) * 0.98, w = r() * 6.283, e = rad(v) * R * (0.9 + r() * 0.16); L.push([x + Math.cos(w) * e, GY + v * hh, z + Math.sin(w) * e, new THREE.Vector3(Math.cos(w) + (r() - 0.5) * 0.5, 0.15 + 0.5 * v + (r() - 0.5) * 0.3, Math.sin(w) + (r() - 0.5) * 0.5), up, sx * (0.8 + r() * 0.4), sy * (0.8 + r() * 0.4), (0.62 + 0.4 * v) * (0.86 + r() * 0.22)]); } }
+  nbCards('thuja', L, o.col || [0x56773f, 0x64874a, 0x4b6a39, 0x718f50], (o.seed || 9) + 1, 0.06);
+}
+function nbSpruce(x, z, h, R0, seed) {   // Fichte: Astkränze, nach außen leicht hängend
+  cyl(x, z, 0.13, GY, GY + h * 0.92, M.trunk, NB, 8); const r = rnd(seed), L = [], K = 19;
+  for (let k = 0; k < 7; k++) { const t = k / 7, R = R0 * 0.55 * Math.pow(1 - t, 0.9) + 0.06, g = new THREE.ConeGeometry(R, h / 7 * 1.5, 8, 1, true); addMesh(g, N.kern, NB, x, GY + h * (0.1 + 0.84 * t) + h / 14, z); }
+  for (let k = 0; k < K; k++) { const t = k / (K - 1), y = h * (0.06 + 0.88 * t), R = R0 * Math.pow(1 - t, 0.82) * (0.9 + r() * 0.16) + 0.16, n = Math.round(13 - 6 * t);
+    for (let a = 0; a < n; a++) { const w = (a + r() * 0.6) / n * 6.283 + k, c = Math.cos(w), s = Math.sin(w), dr = 0.34 - 0.75 * t + (r() - 0.5) * 0.2, O = new THREE.Vector3(c, -dr, s), Nn = new THREE.Vector3(c * dr + (r() - 0.5) * 0.35, 1, s * dr + (r() - 0.5) * 0.35), l = R * (0.95 + r() * 0.15); L.push([x + c * l * 0.52, GY + y - dr * l * 0.5, z + s * l * 0.52, Nn, O, Math.max(0.35, l * 0.72), l, (0.78 + 0.3 * t) * (0.85 + r() * 0.3)]); L.push([x + c * l * 0.6, GY + y - dr * l * 0.55 - 0.05, z + s * l * 0.6, new THREE.Vector3(c * 0.9 + (r() - 0.5) * 0.5, 0.45, s * 0.9 + (r() - 0.5) * 0.5), O, Math.max(0.3, l * 0.6), l * 0.75, (0.72 + 0.3 * t) * (0.85 + r() * 0.3)]); } }
+  L.push([x, GY + h * 0.97, z, new THREE.Vector3(1, 0, 0.3), new THREE.Vector3(0, 1, 0), 0.3, h * 0.13, 1], [x, GY + h * 0.97, z, new THREE.Vector3(-0.3, 0, 1), new THREE.Vector3(0, 1, 0), 0.3, h * 0.13, 1]);
+  nbCards('ast', L, [0x86a68a, 0x95b497, 0x77977c], seed + 1, 0.06);
+}
+function nbTree(x, z, h, R, o = {}) {   // Laubbaum: Stamm, Kronenballen mit Blattkarten
+  const r = rnd(o.seed || 31), th = h - R * 1.75, L = [], K = 8, s = clamp(R * 0.42, 0.45, 1.3); tube([[x, GY - 0.05, z], [x + 0.06, GY + th * 0.6, z], [x, GY + h * 0.6, z]], 0.05 + R * 0.045, M.trunk, NB, 6);
+  for (let k = 0; k < K; k++) { const a = k * 2.4 + r() * 0.8, q = (k + 0.5) / K, d = R * (0.56 - 0.38 * q) * (0.8 + r() * 0.35), y = th + R * (0.36 + 1.05 * q), b = R * (0.58 - 0.14 * q) * (0.9 + r() * 0.2), X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; nbCore(X, y, Z, b * 0.66, b * 0.54, b * 0.66, N.kern, 7); crownCards(L, r, X, y, Z, b, b * 0.84, b, Math.round(2.1 * 12.5 * b * b * 0.9 / (s * s)), s, th, h); }
+  nbCards('laub', L, o.col || [0x6a9449, 0x789f52, 0x5b8440, 0x86aa5c], (o.seed || 31) + 2);
+}
+function nbMasche(a, b, y0, y1) { const dx = b[0] - a[0], dd = b[1] - a[1], L = Math.hypot(dx, dd), g = new THREE.PlaneGeometry(L, y1 - y0), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * L / 0.22, uv.getY(i) * (y1 - y0) / 0.22); const m = new THREE.Mesh(g, N.masche); m.position.set((a[0] + b[0]) / 2, GY + (y0 + y1) / 2, (a[1] + b[1]) / 2); m.rotation.y = -Math.atan2(dd, dx); m.renderOrder = 2; NB.add(m);
+  const n = Math.max(1, Math.round(L / 2.4)); for (let i = 0; i <= n; i++) cyl(a[0] + dx * i / n, a[1] + dd * i / n, 0.022, GY, GY + y1 + 0.04, N.zink, NB, 6); }
+function nbStab(a, b, y0, y1, mat, o = {}) {   // Stabzaun mit Ober- und Untergurt
+  const dx = b[0] - a[0], dd = b[1] - a[1], L = Math.hypot(dx, dd), n = Math.round(L / (o.s || 0.14)), w = o.w || 0.03, P2 = t => [a[0] + dx * t, a[1] + dd * t];
+  nbBar(a, b, y1 - 0.05, y1, 0.045, mat); nbBar(a, b, y0, y0 + 0.05, 0.045, mat);
+  for (let i = 0; i <= n; i++) { const t = i / n, h = w / 2 / L; nbBar(P2(Math.max(0, t - h)), P2(Math.min(1, t + h)), y0, y1, o.d || 0.02, mat, 0, false); }
+}
+function nbLamp(x, z, dx, dd) {   // grüne Straßenlaterne mit Bogen und Glocke
+  cyl(x, z, 0.06, GY, GY + 1.0, N.gruenD, NB, 10); cyl(x, z, 0.04, GY + 1.0, GY + 4.15, N.gruenD, NB, 10);
+  const pts = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (1 - i / 8); pts.push([x + dx * (0.3 + 0.3 * Math.cos(a)), GY + 4.1 + 0.42 * Math.sin(a), z + dd * (0.3 + 0.3 * Math.cos(a))]); } tube(pts, 0.022, N.gruenD, NB, 14);
+  const g = new THREE.LatheGeometry([[0.03, 0.3], [0.08, 0.26], [0.1, 0.16], [0.3, 0.02], [0.33, -0.04]].map(q => new THREE.Vector2(...q)), 18); const m = addMesh(g, N.gruenS || (N.gruenS = std(0x3f6b57, 0.5, 0.2, DS)), NB, x + dx * 0.6, GY + 3.84, z + dd * 0.6); addMesh(new THREE.SphereGeometry(0.13, 12, 8), N.folie, NB, x + dx * 0.6, GY + 3.84, z + dd * 0.6);
+}
+function nbCar(x, z, dir, mat, o = {}) {   // parkendes Auto, Länge in x
+  const L = 4.5, W = 1.78, hh = o.h || 1.46, P = (u, y, v) => [x + dir * u, y, z + v], sec = [[-2.25, 0.55], [-2.2, 0.82], [-2.12, 0.95], [-1.95, hh - 0.08], [-1.6, hh], [0.2, hh], [0.55, hh - 0.06], [1.15, 0.98], [2.05, 0.82], [2.22, 0.62], [2.25, 0.35], [-2.22, 0.35]];
+  const body = [[-2.25, 0.35], [-2.25, 0.55], [-2.2, 0.82], [-2.1, 0.95], [1.15, 0.98], [2.05, 0.82], [2.22, 0.62], [2.25, 0.35]], cab = [[-2.1, 0.94], [-1.93, hh - 0.08], [-1.6, hh], [0.2, hh], [0.5, hh - 0.06], [1.18, 0.96]];
+  const pr = (S, w0, w1, m, k = 0) => { const a = S.map(q => P(q[0], q[1], -(q[1] > 1 ? w1 : w0) + k)), b = S.map(q => P(q[0], q[1], (q[1] > 1 ? w1 : w0) - k)); nbSolid([a, b, ...S.map((q, i) => { const j = (i + 1) % S.length; return [a[i], a[j], b[j], b[i]]; })], m); };
+  pr(body, W / 2, W / 2, mat); pr(cab, W / 2 - 0.06, W / 2 - 0.2, N.glas); nbSolid([[P(-1.62, hh + 0.012, -0.66), P(0.22, hh + 0.012, -0.66), P(0.22, hh + 0.012, 0.66), P(-1.62, hh + 0.012, 0.66)], [P(-1.62, hh - 0.03, -0.69), P(0.22, hh - 0.03, -0.69), P(0.22, hh - 0.03, 0.69), P(-1.62, hh - 0.03, 0.69)]], mat);
+  [-1.98, -0.72, 0.42].forEach((u, i) => [-1, 1].forEach(s => { const q = (u0, y0, v0, u1, y1, v1) => [P(u0, y0, s * v0), P(u0 + 0.09, y0, s * v0), P(u1 + 0.09, y1, s * v1), P(u1, y1, s * v1)]; nbFace(q(u + (i === 0 ? -0.1 : i === 2 ? 0.55 : 0), 0.95, W / 2 - 0.045, u + (i === 2 ? 0.06 : 0.03), hh - 0.02, W / 2 - 0.19), N.autoT || (N.autoT = std(0x202327, 0.5, 0.2, DS)), 1, false); }));
+  [[-1.36], [1.38]].forEach(([u]) => [-1, 1].forEach(s => { const g = new THREE.CylinderGeometry(0.32, 0.32, 0.2, 18); g.rotateX(Math.PI / 2); addMesh(g, N.reifen, NB, x + dir * u, GY + 0.32, z + s * (W / 2 - 0.08)); const f = new THREE.CylinderGeometry(0.2, 0.2, 0.21, 12); f.rotateX(Math.PI / 2); addMesh(f, N.zink, NB, x + dir * u, GY + 0.32, z + s * (W / 2 - 0.075)); }));
+  [-1, 1].forEach(s => { nbBox(x + dir * -2.24 - 0.03, 0.66, z + s * 0.68 - 0.16, x + dir * -2.24 + 0.03, 0.86, z + s * 0.68 + 0.16, N.rot || (N.rot = std(0xa31f1b, 0.3)), 0, { cast: false }); nbBox(x + dir * 2.18 - 0.05, 0.62, z + s * 0.62 - 0.2, x + dir * 2.18 + 0.05, 0.76, z + s * 0.62 + 0.2, N.folie, 0, { cast: false }); });
+}
+
+function buildNachbarn() {
+  const zA = x => x < 0 ? -0.05 - 0.137 * x : -0.05, zB = x => x < 0 ? -8.75 - 0.117 * x : x < 18.4 ? -9.15 : -8.75;   // Grundgrenzen an der Gasse
+  // ---- Boden: Gärten, Gasse, Schotterstreifen, Querstraßen
+  nbFlat([[-46, zA(-46)], [0, 0], [0, 72], [-46, 72]], -0.012, M.grass, 4, false); nbFlat([[18, 0], [88, 0], [88, 72], [18, 72]], -0.012, M.grass, 4, false); nbRect(0, 34.5, 18, 72, -0.012, M.grass, 4, false);
+  nbFlat([[-46, zB(-46)], [0, -9.15], [88, -8.75], [88, -56], [-46, -56]], -0.012, M.grass, 4, false);
+  // ---- Nr. 8 (rechts): Giebel zum Grundstück, First parallel zur Gasse
+  {
+    const R = nbGable({ ax: 'x', u0: 5.15, u1: 15.5, r: 10.3, e0: 4.85, e1: 4.85, yr: 8.45, a0: -12.4, a1: -1.45, top: N.d8, under: N.holz, fas: N.holz, th: 0.2, w: [6.0, 14.6, -11.7, -2.3], wall: N.w8 });
+    nbBox(-11.72, 0, 5.98, -2.28, 1.42, 14.62, N.s8, 2.5); nbBox(-12.4, 4.62, 5.02, -1.45, 4.76, 5.16, N.rinne); nbBox(-12.4, 4.62, 15.49, -1.45, 4.76, 15.63, N.rinne);
+    cyl(-2.2, 5.9, 0.045, GY + 0.2, GY + 4.7, N.rinne, NB, 8);
+    for (let x = -11.5; x < -2; x += 1.15) { nbBox(x, 4.72, 5.25, x + 0.12, 4.9, 6.0, N.holz); }
+    [[10.3, 8.1], [7.0, 5.9], [13.6, 5.9]].forEach(([z, y]) => nbBox(-2.3, y - 0.06, z - 0.08, -1.5, y + 0.12, z + 0.08, N.holz));
+    const g = nbWall('x', -2.3, 1), f = nbWall('z', 6.0, -1), s = { f: N.ws, x: 1, one: 1 };
+    nbWin(g, 8.25, 4.75, 9.3, 6.2, s); nbWin(g, 11.15, 4.75, 12.15, 6.0, s); nbWin(g, 11.25, 2.35, 12.2, 3.55, s); nbWin(g, 8.75, 2.8, 9.2, 3.55, { f: N.ws }); nbWin(g, 7.95, 2.8, 8.4, 3.55, { f: N.ws }); nbWin(g, 10.9, 0.75, 11.7, 1.15, { f: N.ws, sill: 0 });
+    f(-4.45, 1.42, -3.45, 3.55, 0, 0.05, N.weiss); f(-4.35, 1.48, -3.55, 3.45, 0.05, 0.07, N.weiss); { const d = nbBox(-4.08, 2.72, 5.9, -3.82, 2.98, 5.94, N.glas, 0, { cast: false }); d.rotation.z = Math.PI / 4; }
+    nbBox(-4.7, 0, 4.7, -3.2, 1.38, 6.0, N.bet, 1.5); nbBox(-4.7, 0, 4.4, -3.2, 1.1, 4.7, N.bet, 1.5); nbBox(-4.7, 0, 4.1, -3.2, 0.75, 4.4, N.bet, 1.5); nbBox(-4.7, 0, 3.8, -3.2, 0.38, 4.1, N.bet, 1.5);
+    nbWin(f, -6.5, 2.2, -5.5, 3.5, { f: N.ws, one: 1 }); nbWin(f, -10.4, 2.2, -9.2, 3.5, { f: N.ws });
+    nbBox(-8.85, 7.4, 10.55, -8.2, 9.15, 11.2, N.bet, 1); nbBox(-8.92, 9.15, 10.48, -8.13, 9.25, 11.27, N.bet, 1); cyl(-6.3, 8.0, 0.09, GY + 6.6, GY + 7.75, N.latte, NB, 10); cyl(-6.3, 8.0, 0.13, GY + 7.55, GY + 7.68, N.latte, NB, 10); cyl(-2.9, 9.9, 0.06, GY + 8.1, GY + 8.55, N.latte, NB, 8);
+    // Erker mit Zwerchdach und Vordach gartenseitig
+    nbBox(-9.6, 0, 14.5, -4.8, 4.9, 16.4, N.w8, 2.5); nbRoof([[[-9.9, 5.1, 16.95], [-4.5, 5.1, 16.95], [-4.5, 7.2, 12.1], [-9.9, 7.2, 12.1]]], N.d8, N.holz, 0.18);
+    nbRoof([[[-9.9, 2.85, 19.7], [-5.8, 2.85, 19.7], [-5.8, 3.2, 16.4], [-9.9, 3.2, 16.4]]], N.folie, N.folie, 0.06); [[-9.8, 19.6], [-5.9, 19.6]].forEach(([x, z]) => cyl(x, z, 0.05, GY, GY + 2.85, N.ws, NB, 8));
+    // Zaun zur Grundgrenze: Betonsockel mit Maschendraht, Kiesstreifen
+    nbBar([-0.02, 0.1], [-0.02, 34.5], -0.1, 0.3, 0.2, N.bet, 1.5); nbMasche([-0.02, 0.2], [-0.02, 34.4], 0.3, 1.28); nbFlat([[-2.3, 0.6], [-0.12, 0.3], [-0.12, 30], [-1.6, 30], [-1.6, 17]], 0.004, N.schotter, 1.2, false);
+    // Zaun zur Gasse: Granitpfeiler, weiße Stäbe
+    const Z = x => zA(x) + 0.12, q = [-0.45, -2.75, -5.1]; q.forEach(x => nbBox(x - 0.2, 0, Z(x) - 0.2, x + 0.2, 1.36, Z(x) + 0.2, N.granit, 0.8)); [-6.35, -8.9, -11.4, -13.7].forEach(x => nbBox(x - 0.18, 0, Z(x) - 0.18, x + 0.18, 1.4, Z(x) + 0.18, N.granit, 0.8));
+    [...q, -6.35, -8.9, -11.4, -13.7].forEach(x => nbBox(x - 0.24, 1.36, Z(x) - 0.24, x + 0.24, 1.42, Z(x) + 0.24, N.granit, 0.8));
+    [[-0.45, -2.75], [-2.75, -5.1], [-6.35, -8.9], [-8.9, -11.4], [-11.4, -13.7]].forEach(([a, b]) => { nbBar([a - 0.2, Z(a)], [b + 0.2, Z(b)], 0, 0.55, 0.22, N.granit, 0.8); nbStab([a - 0.22, Z(a)], [b + 0.22, Z(b)], 0.6, 1.24, N.weiss, { s: 0.13, w: 0.055 }); });
+    nbStab([-5.32, Z(-5.3)], [-6.15, Z(-6.1)], 0.1, 1.3, N.weiss, { s: 0.12, w: 0.045 });
+    // Betonpfeiler des alten Tors bleibt an der Ecke
+    nbBox(-0.2, 0, -0.18, 0.1, 1.42, 0.14, N.bet, 1);
+    nbSpruce(-7.2, 3.1, 7.4, 1.75, 401);
+    nbBush([[-3.0, 2.9, 1.25, 2.9], [-1.7, 4.9, 0.55, 2.0], [-2.1, 3.9, 0.6, 1.9]], { n: 2600, len: 0.2, wid: 0.22, col: [0x44623a, 0x557645, 0x6a8a4c], kind: 'thuja', sz: 0.8, seed: 411, lift: 0.9 });
+    nbBush([[-5.3, 2.5, 1.25, 3.4, 1.0, 0.4], [-9.9, 3.0, 1.5, 3.9, 1.3, 0.8]], { n: 2200, len: 0.26, wid: 0.66, col: [0x6e9440, 0x86a94c, 0x5b8038, 0xa3bb5a], seed: 417 });
+    nbBush([[-1.0, 17.5, 0.65, 1.5, 1.4], [-1.1, 20.3, 0.7, 1.7, 1.5], [-1.0, 23.2, 0.7, 1.6, 1.6], [-1.3, 26.5, 1.0, 2.5, 1.5], [-0.9, 31, 0.8, 2.3, 1.6], [-1.2, 33.4, 1.1, 2.9, 1.0]], { n: 3200, len: 0.17, wid: 0.5, col: [0x53803d, 0x6c9a48, 0x447036, 0x8bab4e], seed: 421 });
+    nbTree(-6.5, 24.2, 4.4, 2.0, { seed: 431, n: 1300 }); nbFlat([[-11.8, 28], [-2.2, 27.8], [-2.2, 33], [-11.8, 33.3]], 0.01, N.platz, 2.4, false); nbRect(-11, 29, -4, 32.2, 0.03, N.wasser, 2, false); nbBox(-17, 0, 30, -13.7, 2.3, 34, N.latte, 1); nbRoof([[[-17.3, 2.3, 29.8], [-13.4, 2.3, 29.8], [-13.4, 2.9, 34.2], [-17.3, 2.9, 34.2]]], N.dB, N.holz, 0.1);
+  }
+  // ---- Garage und Carport zwischen Nr. 8 und Nr. 6, Nr. 6, Nr. 4
+  nbBox(-17.2, 0, 2.5, -14.4, 2.5, 14.9, N.ws, 2.5); nbBox(-17.45, 2.5, 2.2, -14.15, 2.72, 15.2, N.weiss); nbWall('z', 2.5, -1)(-17.0, 0, -14.6, 2.2, 0, 0.05, N.grau, 1.4); nbBox(-21.6, 2.35, 8.3, -17.45, 2.5, 15.5, N.sG, 2); [[-21.4, 8.5], [-21.4, 15.3]].forEach(([x, z]) => nbBox(x - 0.06, 0, z - 0.06, x + 0.06, 2.35, z + 0.06, N.dunkel));
+  nbGable({ ax: 'z', u0: -33.7, u1: -22.4, r: -28.05, e0: 3.2, e1: 3.2, yr: 7.9, a0: 7.7, a1: 20.1, top: N.dB, under: N.dunkel, th: 0.2, w: [-32.8, -23.3, 8.7, 19.3], wall: N.ws }); { const w = nbWall('z', 8.7, -1); nbFace([[-32.8, 3.9, 8.66], [-28.05, 7.7, 8.66], [-23.3, 3.9, 8.66]].reverse(), N.dunkel, 1); nbWin(w, -31.4, 0.9, -29.8, 2.3); nbWin(w, -26.4, 0.9, -25, 2.3); nbWin(w, -28.7, 4.5, -27.4, 5.8, { f: N.dunkel }); w(-28.7, 0.1, -27.5, 2.3, 0, 0.06, N.dunkel); }
+  nbGable({ ax: 'x', u0: 10, u1: 21.2, r: 15.6, e0: 3.3, e1: 3.3, yr: 7.9, a0: -47, a1: -37.9, top: N.dO, under: N.holz, th: 0.2, w: [10.9, 20.3, -46.2, -38.7], wall: N.wY }); nbWin(nbWall('x', -38.7, 1), 14.8, 4.6, 16.2, 6); nbWin(nbWall('z', 10.9, -1), -42.5, 1, -41, 2.4);
+  nbThuja([-18.3, 18], [-18.3, 34.5], 2.2, 1.0, { seed: 441, n: 70, step: 1.1 }); nbThuja([-34.8, 4.9], [-23.5, 3.5], 1.5, 0.8, { seed: 443, n: 60, cut: 1, step: 1.0 }); nbBar([-34.8, zA(-34.8) + 0.1], [-22, zA(-22) + 0.1], 0, 0.5, 0.2, N.bet, 1.5); nbTree(-24, 25.5, 4.2, 1.9, { seed: 447 });
+  // ---- Nr. 12 (links): Bungalow mit Nebengebäude, Carport mit Bogendach, großer Garten
+  {
+    const e = 3.0, r = 7.1, k = (r - e) / 5.4, yw = e + 3.7 * k, A = [41, e, 16.4], B = [51.8, e, 16.4], C = [51.8, e, 32.7], D = [35.1, e, 32.7], E = [35.1, e, 25.3], F = [41, e, 25.3], R1 = [46.4, r, 21.8], R2 = [46.4, r, 27.3], W1 = [38.8, yw, 29], W2 = [44.7, yw, 29];
+    nbRoof([[A, F, W2, R2, R1], [B, C, R2, R1], [A, B, R1], [D, C, R2, W2, W1], [E, F, W2, W1], [D, E, W1]], N.d12, N.dunkel, 0.16, N.dunkel);
+    nbBox(41.7, 0, 17.1, 51.1, 2.95, 32.0, N.w12, 2.5); nbBox(35.9, 0, 26.1, 42, 2.95, 32.0, N.w12, 2.5); nbBox(35.88, 0, 26.08, 42, 0.36, 32.02, N.sG, 2); nbBox(41.68, 0, 17.08, 51.12, 0.36, 32.02, N.sG, 2);
+    const sw = nbWall('x', 35.9, -1), nw = nbWall('z', 26.1, -1), m = nbWall('x', 41.7, -1), d = { f: N.dunkel };
+    nbWin(sw, 26.9, 1.55, 27.75, 2.65, d); nbWin(sw, 30.4, 1.55, 31.25, 2.65, d); nbWin(nw, 37.2, 1.55, 38.05, 2.65, d); nbWin(nw, 40.7, 0.9, 41.3, 2.65, d); [18.2, 20.6, 23.2].forEach(z => nbWin(m, z, 1.2, z + 1.1, 2.6, d)); m(25.0, 0.3, 25.9, 2.6, 0, 0.05, N.dunkel);
+    nbBox(43.2, 4.6, 22.8, 43.9, 6.7, 23.5, N.ziegel, 1); nbPV('z', 43.05, e + 2.05 * k, 43.75, e + 2.75 * k, 21.1, 21.9, N.glas);
+    nbHip(35.6, 5.4, 48.3, 13.8, 3.0, 6.25, N.d12, N.dunkel, 0.16, N.dunkel); nbBox(36.4, 0, 6.2, 47.5, 2.95, 13.1, N.w12, 2.5);
+    const f = nbWall('z', 6.2, -1); [[37.2, 38.3], [39.4, 40.6], [41.8, 42.9]].forEach(([a, b]) => { f(a, 0.1, b, 2.65, 0, 0.04, N.weiss); f(a + 0.06, 0.1, b - 0.06, 2.6, 0.04, 0.07, N.gruenD); }); nbWin(f, 44.5, 1.2, 46, 2.5, d);
+    // Carport: Bogendach in Kupferton auf grünen Stehern
+    const n = 12, x0 = 36.1, x1 = 43.0, arc = i => { const t = i / n, a = Math.PI * (0.16 + 0.68 * t); return [x0 + (x1 - x0) * t, 3.25 + 0.62 * (Math.sin(a) - Math.sin(Math.PI * 0.16)) / (1 - Math.sin(Math.PI * 0.16))]; }, fs = [];
+    for (let i = 0; i < n; i++) { const a = arc(i), b = arc(i + 1); fs.push([[a[0], a[1], -0.05], [b[0], b[1], -0.05], [b[0], b[1], 5.75], [a[0], a[1], 5.75]]); } nbRoof(fs, N.kupfer, N.gruenD, 0.05, N.gruenD);
+    nbBox(x0, 3.08, -0.05, x1, 3.22, 0.05, N.gruenD); [x0 + 0.05, x1 - 0.05].forEach(x => { nbBox(x - 0.04, 3.1, 0, x + 0.04, 3.2, 5.8, N.gruenD); [0.05, 1.5, 3.0, 4.5].forEach(z => nbBox(x - 0.05, 0, z - 0.05, x + 0.05, 3.15, z + 0.05, N.gruenD)); }); [38.4, 40.7].forEach(x => nbBox(x - 0.05, 0, 0, x + 0.05, 3.15, 0.1, N.gruenD));
+    nbBar([36.1, 0.3], [36.1, 6.2], 0, 1.05, 0.25, N.block, 1); nbBar([36.1, -0.2], [43, -0.2], 0, 1.05, 0.25, N.block, 1);
+    nbBox(43.2, 2.75, 13.7, 51, 2.95, 16.6, N.sG, 2); nbRoof([[[37, 2.75, 13.8], [42, 2.75, 13.8], [42, 2.6, 17.4], [37, 2.6, 17.4]]], N.folie, N.folie, 0.04, N.gruenD); [[37.1, 17.3], [41.9, 17.3], [37.1, 13.9]].forEach(([x, z]) => cyl(x, z, 0.04, GY, GY + 2.65, N.gruenD, NB, 8));
+    // Mauer zur Gasse mit grünem Tor, Ecke mit Stromkasten
+    nbBar([19.1, -0.2], [26.1, -0.2], 0, 1.0, 0.24, N.block, 1); nbBar([29.5, -0.2], [36, -0.2], 0, 1.0, 0.24, N.block, 1); nbBar([43, -0.2], [54, -0.2], 0, 1.0, 0.2, N.block, 1); nbStab([26.2, -0.2], [27.8, -0.2], 0.1, 1.05, N.gruenD, { s: 0.1, w: 0.06 }); nbStab([27.85, -0.2], [29.4, -0.2], 0.1, 1.05, N.gruenD, { s: 0.1, w: 0.06 });
+    [26.1, 29.5].forEach(x => { nbBox(x - 0.14, 0, -0.34, x + 0.14, 1.06, -0.06, N.block, 1); addMesh(new THREE.SphereGeometry(0.13, 14, 10), N.bet, NB, x, GY + 1.18, -0.2); });
+    nbBox(17.95, 0, -0.25, 19.15, 1.8, 0.1, N.bet, 1.5); nbBox(18.05, 0.35, -0.28, 18.6, 1.55, -0.24, N.zink); nbBox(18.5, 0.1, 0.1, 19.05, 1.5, 0.14, N.zink);
+    // niedrige Mauer zur Grundgrenze, Blechhütte auf Betonplatte
+    nbBar([18.12, 0.1], [18.12, 20.6], -0.1, 0.3, 0.2, N.bet, 1.5); nbBar([18.12, 21.6], [18.12, 34.5], -0.1, 0.3, 0.2, N.bet, 1.5); nbBox(18.02, 0, 20.5, 18.22, 0.45, 20.7, N.bet); nbBox(18.02, 0, 21.5, 18.22, 0.45, 21.7, N.bet);
+    nbBox(18.9, -0.05, 3.9, 23.9, 0.07, 11.5, N.bet, 2); nbBox(19.25, 0.07, 4.4, 21.3, 2.2, 8.35, N.blechD, 1.1); nbBox(19.3, 0.1, 4.36, 21.25, 2.18, 4.42, N.blech, 1.0); nbBox(19.2, 2.2, 4.3, 21.35, 2.27, 8.42, N.zink); [4.45, 5.75, 7.05, 8.3].forEach(z => nbBox(19.2, 0.07, z - 0.04, 19.26, 2.24, z + 0.04, N.zink)); nbBox(19.16, 1.35, 5.3, 19.25, 1.42, 7.1, N.zink);
+    // Terrasse, Steinbeet, Amphoren, Kugelleuchten, Sträucher
+    nbFlat([[24.3, 24.2], [26.5, 23.2], [35.3, 20.6], [35.3, 13.6], [42, 13.6], [42, 26], [36, 26], [36, 33], [27.2, 33], [27, 31.2], [25.2, 29.5]], 0.006, N.platz, 2.4, false); nbRect(47.6, 0, 54, 34, 0.006, N.platz, 2.4, false); nbRect(51, 16, 54, 34, 0.008, N.platz, 2.4, false); nbFlat([[24.5, 0.1], [29.8, 0.1], [29.8, 3.2], [24.5, 3.2]], 0.006, N.platz, 2.4, false);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; nbCore(27.3 + Math.cos(a) * 1.75, 0.12, 26.7 + Math.sin(a) * 1.75, 0.3, 0.22, 0.28, N.stein); } nbBush([[27.3, 26.7, 1.3, 1.1]], { n: 700, len: 0.16, col: [0x5b7d42, 0x7d9a56, 0x49693a], seed: 451 });
+    [[31.5, 25.6], [31.4, 28], [31.3, 30.4], [25.2, 24.2], [34.6, 23.4]].forEach(([x, z]) => addMesh(new THREE.LatheGeometry([[0.01, 0], [0.13, 0.01], [0.26, 0.28], [0.3, 0.5], [0.2, 0.72], [0.13, 0.78], [0.2, 0.84]].map(q => new THREE.Vector2(...q)), 16), N.terra, NB, x, GY, z));
+    [[31.3, 11.3], [27.4, 23.6], [33.6, 32]].forEach(([x, z]) => { cyl(x, z, 0.035, GY, GY + 1.9, N.reifen, NB, 8); addMesh(new THREE.SphereGeometry(0.17, 14, 10), N.folie, NB, x, GY + 2.05, z); });
+    nbBush([[33.9, 12.2, 0.85, 2.6, 0.85, 0.3], [23.8, 23.4, 0.5, 0.75], [31, 4.2, 0.45, 0.9]], { n: 1300, len: 0.16, col: [0x3f6a34, 0x4f7e3e, 0x335a2c], seed: 457 });
+    nbBush([[20.3, 1.0, 0.9, 0.9, 0.5], [22.3, 1.1, 0.9, 0.8, 0.5], [24, 1.0, 0.7, 1.0, 0.5], [30.8, 1.0, 0.9, 0.9, 0.5], [33, 1.1, 1.1, 1.0, 0.5], [19.2, 23.5, 0.6, 0.7, 1.4], [19.4, 27, 0.7, 0.9, 1.3], [20.5, 31, 1.2, 1.0, 0.9], [23.5, 31.5, 1.4, 0.9, 0.9], [22.5, 27.5, 0.7, 0.7, 0.7]], { n: 2400, len: 0.17, wid: 0.3, col: [0x7d9a5b, 0x93a869, 0x66864b, 0xb58a5c], seed: 461, lift: 0.9 });
+  }
+  // ---- Hinter dem Garten: Thujenhecke, Betonzaun, Häuser an der Gramatneusiedler Straße
+  nbMasche([0, 34.55], [18, 34.55], 0.3, 1.2); nbBar([0, 34.55], [18, 34.55], -0.1, 0.3, 0.16, N.bet, 1.5); nbThuja([0.5, 35.3], [17.9, 35.3], 4.15, 1.3, { seed: 471, n: 170, step: 0.62 });
+  for (let x = 18; x < 36; x += 2) { nbBox(x, 0, 34.68, x + 1.92, 1.9, 34.76, N.betG, 2); nbBox(x + 1.92, 0, 34.64, x + 2.02, 1.95, 34.8, N.betG); }
+  nbBar([-18, 34.7], [-0.1, 34.5], 0, 1.7, 0.08, N.betG, 2); nbBox(32, 0, 35.2, 35.5, 2.0, 39.2, N.latte, 1); nbRoof([[[31.8, 2.0, 35], [31.8, 2.0, 39.5], [33.75, 2.8, 39.5], [33.75, 2.8, 35]], [[35.7, 2.0, 35], [35.7, 2.0, 39.5], [33.75, 2.8, 39.5], [33.75, 2.8, 35]]], N.dB, N.holz, 0.1);
+  nbThuja([17.3, 36.5], [17.3, 66], 2.3, 1.4, { seed: 477, n: 60, step: 1.3 }); nbThuja([-1.8, 36], [-1.8, 53], 1.9, 1.6, { seed: 479, n: 60, step: 1.3, cut: 1, col: [0x8a9a44, 0x9dab52, 0x758a3c] }); nbThuja([-17.5, 36], [-17.5, 52], 1.9, 2.2, { seed: 483, n: 70, step: 1.5, cut: 1, col: [0x8a9a44, 0x9dab52, 0x758a3c] }); nbThuja([36.2, 41], [36.2, 66], 2.0, 1.2, { seed: 487, n: 50, step: 1.4 });
+  nbFlat([[10.8, 38.5], [16, 38.5], [16, 50], [10.8, 46]], 0.006, N.platz, 2.4, false); nbRect(12, 39, 15.6, 46, 0.03, N.sG, 2, false); nbFlat([[37.4, 36.5], [43, 36.5], [42.5, 42], [38, 43]], 0.01, N.platz, 2.4, false); nbBush([[40, 38.2, 1.1, 1.4]], { n: 400, col: [0x5b7d42, 0x7d9a56], seed: 489 });
+  { // Haus mit weißem Balkongiebel
+    nbGable({ ax: 'z', u0: 2.6, u1: 15.3, r: 9.2, e0: 4.5, e1: 4.5, yr: 8.45, a0: 49.7, a1: 66.8, top: N.dB, under: N.weiss, th: 0.2, fas: N.dunkel, w: [3.7, 14.2, 51.2, 65.8], wall: N.wY }); const w = nbWall('z', 51.2, -1);
+    nbFace([[6.9, 6.9, 51.0], [11.5, 6.9, 51.0], [9.2, 8.25, 51.0]].reverse(), N.weiss, 1); for (let i = -4; i <= 4; i++) nbBox(9.2 + i * 0.42 - 0.04, 6.95, 50.9, 9.2 + i * 0.42 + 0.04, 8.0 - Math.abs(i) * 0.24, 50.98, N.wY); [[7.5, 8.3], [8.8, 9.6], [10.1, 10.9]].forEach(([a, b]) => nbWin(w, a, 5.1, b, 6.2, { f: N.dunkel, one: 1 })); w(6.4, 4.2, 12, 4.35, 0, 1.1, N.weiss); nbStab([6.4, 50.1], [12, 50.1], 4.35, 5.2, N.weiss, { s: 0.16, w: 0.08 }); nbWin(w, 5, 1, 7.4, 2.4); nbWin(w, 9, 0.2, 11.6, 2.4); nbPV('z', 3.4, 4.5 + 0.8 * 0.598, 8.4, 4.5 + 5.8 * 0.598, 53, 65);
+  }
+  { // dunkles Walmdach, davor ein runder Nadelbaum
+    nbHip(21, 50, 35, 65.7, 3.5, 7.0, N.dB, N.weiss, 0.18, N.dunkel); nbBox(21.9, 0, 50.9, 34.1, 3.4, 64.8, N.ws, 2.5); const w = nbWall('z', 50.9, -1); nbWin(w, 24, 1, 26, 2.4); nbWin(w, 29, 0.2, 31.5, 2.4); nbBush([[23.3, 44.5, 2.3, 5.4]], { kind: 'thuja', sz: 1.0, col: [0x6f9080, 0x7d9d8d, 0x62826f], seed: 491 });
+  }
+  { // orange Dach mit dunklem Holzgiebel und Solaranlage
+    nbGable({ ax: 'z', u0: 38.8, u1: 51.4, r: 46.2, e0: 3.3, e1: 5.0, yr: 9.0, a0: 49.2, a1: 62.6, top: N.d12, under: N.dunkel, th: 0.22, w: [40.2, 50.2, 50.2, 61.6], wall: N.w12 }); const w = nbWall('z', 50.2, -1); nbWin(w, 46.7, 4.3, 47.4, 6.2, { f: N.dunkel, one: 1 }); nbWin(w, 44.4, 4.3, 45.1, 6.2, { f: N.dunkel, one: 1 }); nbFace([[44.6, 7.1, 49.9], [47.6, 7.3, 49.9], [46.2, 8.8, 49.9]].reverse(), N.dunkel, 1); nbWin(w, 42, 1, 43.6, 2.3); nbWin(w, 46, 0.3, 48.4, 2.4);
+    const s = 5.7 / 7.4; nbPV('z', 42.0, 3.3 + 3.2 * s, 45.8, 3.3 + 7.0 * s, 51, 60.5, N.solar); nbPV('z', 40.2, 3.3 + 1.4 * s, 41.2, 3.3 + 2.4 * s, 53, 54.2, N.glas);
+  }
+  nbGable({ ax: 'z', u0: -16.6, u1: -0.8, r: -8.6, e0: 4.4, e1: 4.4, yr: 9.0, a0: 53.3, a1: 67, top: N.dG, under: N.holz, th: 0.2, w: [-15.4, -2, 54.3, 66], wall: N.wO }); { const w = nbWall('z', 54.3, -1); nbWin(w, -9.8, 4.8, -7.6, 6.4); nbWin(w, -13, 1, -11.4, 2.4); nbWin(w, -7.4, 0.2, -4.6, 2.4); }
+  nbGable({ ax: 'x', u0: 52.8, u1: 68.5, r: 58.7, e0: 3.4, e1: 3.4, yr: 8.2, a0: -34.5, a1: -20.3, top: N.dO, under: N.holz, th: 0.2, w: [53.7, 67.5, -33.7, -21], wall: N.ws }); nbWin(nbWall('z', 53.7, -1), -30, 1, -28.4, 2.4); nbWin(nbWall('z', 53.7, -1), -26, 1, -23.6, 2.4);
+  // ---- weitere Häuser im Nordosten
+  nbHip(66.5, 20.5, 80, 34, 3.2, 6.6, N.dO, N.weiss, 0.18); nbBox(67.4, 0, 21.4, 79, 3.1, 33, N.wY, 2.5); nbHip(65, 27, 78, 39, 3.2, 6.2, N.dO, N.weiss, 0.18); nbBox(66, 0, 28, 77, 3.1, 38, N.wY, 2.5); nbGable({ ax: 'z', u0: 65.5, u1: 77, r: 71, e0: 3.3, e1: 3.3, yr: 7.9, a0: 46.5, a1: 58, top: N.dO, under: N.weiss, th: 0.18, w: [66.4, 76.1, 47.4, 57.1], wall: N.ws }); nbWin(nbWall('z', 47.4, -1), 70, 4.6, 72, 6);
+  nbRect(53.5, 41.5, 60, 55, 0.006, N.platz, 2.4, false); nbRect(55, 44.5, 59.4, 54.5, 0.03, N.wasser, 2, false);
+  { // neben Nr. 12: rosa Haus mit dunklem Holzgiebel
+    nbGable({ ax: 'x', u0: 1.6, u1: 12.6, r: 7.3, e0: 2.7, e1: 2.7, yr: 7.2, a0: 56.2, a1: 70.3, top: N.dB, under: N.dunkel, th: 0.22, w: [2.6, 11.6, 57.4, 69.2], wall: N.wP }); const w = nbWall('x', 57.4, -1); nbFace([[57.34, 2.75, 2.6], [57.34, 3.45, 2.6], [57.34, 7.0, 7.3], [57.34, 3.45, 11.6], [57.34, 2.75, 11.6]], N.dunkel, 1); [[4.9, 5.7], [6.9, 7.7], [8.9, 9.7]].forEach(([a, b]) => w(a, 3.6, b, 4.7, 0.06, 0.11, N.glas)); nbWin(w, 3.8, 1, 5, 2.2); nbWin(w, 6, 1, 7.2, 2.2); nbWin(nbWall('z', 2.6, -1), 60, 1, 61.5, 2.2); nbPV('x', 3.0, 2.7 + 1.4 * 0.79, 6.2, 2.7 + 4.6 * 0.79, 58, 61.5, N.glas); nbRect(54, 15.5, 64, 19.5, 0.02, N.platz, 2.4, false);
+  }
+  nbGable({ ax: 'z', u0: 73, u1: 86, r: 79.5, e0: 3.2, e1: 3.2, yr: 7.6, a0: 1.5, a1: 13, top: N.dO, under: N.weiss, th: 0.18, w: [74, 85, 2.5, 12], wall: N.ws }); nbWin(nbWall('z', 2.5, -1), 76, 1, 78, 2.3);
+  nbStab([54.3, -0.15], [72.5, -0.15], 0.3, 1.1, N.dunkel, { s: 0.16, w: 0.07 }); nbBar([54.3, -0.15], [72.5, -0.15], 0, 0.3, 0.2, N.bet, 1.5);
+  // ================= andere Seite der Gasse
+  { // ---- Nr. 9 (gegenüber): breiter Giebel zur Gasse, kleiner Krüppelwalm, weiße Holzschalung, Rollläden
+    const u0 = 3.9, u1 = 16.7, rx = 9.3, e0 = 4.05, e1 = 5.05, yr = 9.0, zf = -13.1, zb = -28.1, yh = 8.15, sl = (yr - e0) / (rx - u0), sr = (yr - e1) / (u1 - rx), xa = u0 + (yh - e0) / sl, xb = u1 - (yh - e1) / sr, zi = 1.0;
+    const F = z => [[xa, yh, z], [xb, yh, z]];
+    nbRoof([[[u0, e0, zf], [xa, yh, zf], [rx, yr, zf - zi], [rx, yr, zb + zi], [xa, yh, zb], [u0, e0, zb]], [[u1, e1, zf], [xb, yh, zf], [rx, yr, zf - zi], [rx, yr, zb + zi], [xb, yh, zb], [u1, e1, zb]], [[xa, yh, zf], [xb, yh, zf], [rx, yr, zf - zi]], [[xa, yh, zb], [xb, yh, zb], [rx, yr, zb + zi]]], N.d9, N.weiss, 0.28, N.weiss);
+    const yA = x => x < rx ? e0 + (x - u0) * sl : e1 + (u1 - x) * sr, body = (x0, x1, za, zc, mat, yb = 0, t = 0.3) => nbPrism([[x0, yb], [x1, yb], [x1, yA(x1) - t], ...(x1 > xb && x0 < xb ? [[xb, yh - t]] : []), ...(x1 > xa && x0 < xa ? [[xa, yh - t]] : []), [x0, yA(x0) - t]], 'z', za, zc, mat);
+    body(6.05, 15.9, zb + 0.9, -13.9, N.w9); body(4.75, 6.3, zb + 0.9, -15.6, N.w9);
+    nbPrism([[6.05, 6.15], [13.6, 6.15], [xb, yh - 0.31], [xa, yh - 0.31], [6.05, Math.min(6.16, yA(6.05) - 0.31)]].filter((q, i) => i < 4 || q[1] > 6.16), 'z', -13.95, -13.84, N.weiss);
+    const w = nbWall('z', -13.9, 1), s = 0.1; w(13.4, 6.1, 15.9, 6.14, 0, 0.02, N.w9);
+    nbWin(w, 7.1, 0.85, 8.2, 2.35, { s, r: 0.84 }); nbWin(w, 9.8, 0.85, 10.95, 2.45, { s, r: 0.58, one: 1 }); nbWin(w, 12.7, 0.9, 14.05, 2.55, { s, r: 0.9, one: 1 }); nbWin(w, 7.1, 4.1, 8.2, 5.55, { s, r: 0.9 }); nbWin(w, 9.8, 4.25, 10.95, 5.75, { s, r: 0.65, one: 1 });
+    w(6.1, 1.55, 6.32, 1.72, 0, 0.02, std(0x2346a0, 0.4)); nbWin(nbWall('x', 6.05, -1), -15.4, 3.3, -14.9, 4.4);
+    nbBox(4.28, 0, -13.35, 4.42, 4.15, -13.2, N.weiss); [[5.4, 4.98], [13.2, 6.48], [15.6, 5.2]].forEach(([x, y]) => nbBox(x - 0.07, y - 0.12, -13.9, x + 0.07, y + 0.12, -13.15, N.weiss)); nbBox(u1 - 0.02, e1 - 0.34, zb, u1 + 0.12, e1 - 0.2, zf, N.rinneG); nbBox(u0 - 0.12, e0 - 0.34, zb, u0 + 0.02, e0 - 0.2, zf, N.rinneG); cyl(4.62, -15.5, 0.045, GY, GY + 3.9, N.rinneG, NB, 8);
+    { const g = new THREE.SphereGeometry(0.48, 18, 8, 0, 6.3, 0, 0.75); g.rotateX(Math.PI / 2 - 0.5); g.rotateY(-0.7); addMesh(g, N.weiss, NB, 6.2, GY + 4.9, -13.75); tube([[6.1, GY + 4.9, -13.9], [6.15, GY + 4.95, -13.5], [6.0, GY + 5.0, -13.2]], 0.02, N.zink, NB, 6); }
+    nbBox(4.9, 0.25, -14.75, 6.0, 0.45, -14.3, N.pergola); nbBox(4.9, 0.45, -14.8, 6.0, 0.85, -14.74, N.pergola); nbBox(9.6, 7.4, -22.9, 10.2, 9.5, -22.3, N.bet, 1);
+    nbBox(0.6, 0, -23.2, 3.6, 2.3, -17.5, N.ws, 2.5); nbBox(0.5, 2.3, -23.3, 3.75, 2.42, -17.35, N.weiss); nbWall('z', -17.5, 1)(0.9, 0, 3.3, 2.05, 0, 0.04, N.grau, 1.4);
+    nbFlat([[0.3, -9.1], [4.9, -9.1], [6.9, -9.4], [6.9, -13], [5.9, -13.9], [4.8, -15.5], [3.7, -17.5], [0.3, -17.5]], 0.008, N.platz, 2.0, false);
+    const g = nbCore(9.15, 0.62, -10.8, 0.52, 0.85, 0.34, N.stein); g.rotation.z = 0.25;
+    const zf9 = -9.2, pf = [[3.45, 0.16], [4.65, 0.16]]; nbStab([-1.0, -8.85], [1.1, -9.05], 0.12, 1.05, N.blau, { s: 0.11 }); nbStab([1.16, -9.05], [3.25, zf9], 0.12, 1.05, N.blau, { s: 0.11 }); nbBox(-1.3, 0, -9.0, -1.02, 1.15, -8.72, N.bet, 1); pf.forEach(([x]) => nbBox(x - 0.16, 0, zf9 - 0.16, x + 0.16, 1.16, zf9 + 0.16, N.wY, 1)); nbStab([3.62, zf9], [4.48, zf9], 0.12, 1.05, N.blau, { s: 0.11 });
+    nbBar([4.8, zf9], [17.6, zf9], 0, 0.3, 0.24, N.bet, 1.5); [[4.82, 7.55], [7.7, 10.7], [10.85, 14.2], [14.4, 17.5]].forEach(([a, b]) => nbStab([a, zf9], [b, zf9], 0.34, 1.1, N.blau, { s: 0.13, w: 0.045 })); [7.62, 10.78, 14.3].forEach(x => nbBox(x - 0.07, 0.3, zf9 - 0.06, x + 0.07, 1.16, zf9 + 0.06, N.blau));
+    nbBush([[17.2, -10.9, 1.0, 1.7, 0.9], [15.9, -10.3, 0.7, 1.0, 0.6], [17.2, -13.2, 1.0, 2.1, 1.3], [17.3, -16.4, 0.9, 2.4, 1.6]], { n: 2300, len: 0.18, wid: 0.4, col: [0x5d8040, 0x7c9a50, 0x49703a, 0xb9ab74], seed: 501 });
+  }
+  { // ---- Nr. 7: weißes Haus, First parallel zur Gasse, Giebel zu Nr. 9
+    nbGable({ ax: 'x', u0: -26.6, u1: -12.7, r: -19.0, e0: 3.35, e1: 3.35, yr: 8.7, a0: -14.8, a1: -3.9, top: N.d7, under: N.weiss, th: 0.24, w: [-25.2, -14.1, -13.9, -4.6], wall: N.w7 }); nbBox(-13.92, 0, -14.3, -4.62, 3.6, -14.06, N.ws, 2.5); nbBox(-4.66, 0, -25.2, -4.57, 0.75, -14.05, N.sG, 2);
+    const g = nbWall('x', -4.6, 1), f = nbWall('z', -14.06, 1); g(-25.2, 3.25, -14.1, 3.5, 0, 0.05, N.weiss); nbFace([[-4.55, 6.15, -22.3], [-4.55, 8.4, -19.0], [-4.55, 6.15, -15.9]], N.weiss, 1);
+    [[-17.9, -17.0], [-21.4, -20.5]].forEach(([a, b]) => { nbWin(g, a, 3.75, b, 5.75, { s: 0.06, one: 1, r: 0.3, sill: 0 }); g(a - 0.05, 4.55, b + 0.05, 4.6, 0.05, 0.16, N.weiss); g(a - 0.05, 3.75, b + 0.05, 3.8, 0.05, 0.16, N.weiss); for (let z = a; z <= b + 0.01; z += 0.13) g(z - 0.012, 3.75, z + 0.012, 4.6, 0.11, 0.14, N.weiss); });
+    nbBox(-11.9, 0.7, -14.1, -9.3, 2.75, -13.2, N.ws, 2.5); nbWin(nbWall('z', -13.2, 1), -11.5, 1.2, -9.7, 2.5, { r: 0.6 }); f(-7.6, 0.55, -6.6, 2.7, 0, 0.05, N.weiss); f(-7.4, 0.7, -6.8, 2.5, 0.05, 0.065, N.folie); nbWin(f, -8.6, 1.9, -8.1, 2.7, { one: 1 }); nbWin(f, -5.9, 1.9, -5.4, 2.7, { one: 1 }); nbWin(f, -13.4, 1.5, -12.5, 2.7, { r: 0.7 }); nbBox(-7.9, 0, -14, -6.3, 0.5, -12.6, N.bet, 1.5);
+    nbBox(-10.4, 7.2, -20.1, -9.7, 9.1, -19.4, N.bet, 1); const s = (8.7 - 3.35) / 6.3; nbPV('x', -14.6, 3.35 + 1.9 * s, -15.6, 3.35 + 2.9 * s, -8.3, -7.5, N.glas); nbPV('x', -14.6, 3.35 + 1.9 * s, -15.6, 3.35 + 2.9 * s, -6.2, -5.4, N.glas);
+    nbStab([-13.4, zB(-13.4)], [-4, zB(-4)], 0.45, 1.1, N.weiss, { s: 0.14, w: 0.08 }); nbBar([-13.4, zB(-13.4)], [-4, zB(-4)], 0, 0.45, 0.2, N.bet, 1.5); nbBar([-4.1, -25], [-0.2, -9.2], 0, 0.01, 0.01, N.bet); nbMasche([-0.1, -9.4], [-0.1, -25], 0, 1.1); nbFlat([[-4.2, -8.3], [-0.6, -8.8], [-0.6, -22], [-4.2, -22]], 0.006, N.platz, 2.4, false);
+    [[-3.6, N.latte], [-2.9, N.grau]].forEach(([x, m]) => { nbBox(x, 0.05, -9.9, x + 0.58, 1.0, -9.3, m); nbBox(x - 0.02, 1.0, -9.92, x + 0.6, 1.07, -9.26, m); });
+    nbTree(-11.3, -10.7, 4.6, 2.0, { seed: 511, n: 1300 }); nbBush([[-7.8, -11.2, 1.0, 1.4, 0.8], [-5.4, -11.0, 0.6, 1.1]], { n: 800, col: [0x5d8040, 0x8b4a3a, 0x7c9a50], seed: 513 });
+  }
+  // ---- Nr. 5, Nr. 3, Bäume dazwischen
+  nbGable({ ax: 'z', u0: -33.2, u1: -22.3, r: -27.8, e0: 3.6, e1: 3.6, yr: 8.1, a0: -20.8, a1: -10.2, top: N.d8, under: N.holz, th: 0.2, w: [-32.3, -23.2, -20, -11], wall: N.ws }); { const w = nbWall('z', -11, 1); nbWin(w, -31, 1, -29.5, 2.4); nbWin(w, -26.5, 1, -25, 2.4); nbWin(w, -28.7, 4.6, -27, 6); } nbGable({ ax: 'z', u0: -50, u1: -37.5, r: -43.8, e0: 3.4, e1: 3.4, yr: 7.8, a0: -25, a1: -8, top: N.dG, under: N.weiss, th: 0.2, w: [-49, -38.5, -24, -9], wall: N.ws });
+  [[-20, -12, 5, 1.9], [-20.3, -16, 6, 2.1], [-19.8, -20.5, 5.5, 2], [-20.5, -25, 6.5, 2.3], [-17, -35, 8, 3.4], [-22, -31, 7, 2.6]].forEach(([x, z, h, r], i) => nbTree(x, z, h, r, { seed: 521 + i * 3, n: 1000, len: 0.3 })); nbThuja([-32.5, -6.2], [-23, -7.2], 1.6, 0.8, { seed: 541, n: 60, cut: 1, step: 1.0 }); nbBar([-34, zB(-34)], [-14.5, zB(-14.5)], 0, 0.6, 0.18, N.bet, 1.5);
+  { // ---- Nr. 11: Giebel zur Gasse, PV am Dach, Thujen, rotbrauner Lattenzaun
+    const u0 = 21.25, u1 = 31.4, rx = 26.25, e = 4.15, yr = 8.35, s = (yr - e) / (rx - u0);
+    nbGable({ ax: 'z', u0, u1, r: rx, e0: e, e1: e, yr, a0: -23.1, a1: -13.15, top: N.d11, under: N.weiss, th: 0.2, w: [22.0, 30.7, -22.4, -13.95], wall: N.w11 }); nbBox(u0 - 0.12, e - 0.2, -23.1, u0 + 0.02, e - 0.06, -13.15, N.rinneG); cyl(21.95, -13.85, 0.045, GY, GY + 4.0, N.rinneG, NB, 8);
+    const w = nbWall('z', -13.95, 1); nbWin(w, 23.6, 3.95, 24.65, 5.35, { one: 1, r: 1 }); nbWin(w, 25.65, 4.35, 26.65, 5.25, { one: 1, r: 1 }); nbWin(w, 27.75, 3.95, 28.75, 5.3, { one: 1, r: 1 }); w(22.0, 2.95, 30.7, 3.0, 0, 0.03, N.ws); w(22.0, 6.35, 30.7, 6.38, 0, 0.01, N.ws);
+    w(25.3, 0.15, 26.3, 2.35, 0, 0.06, N.weiss); w(25.45, 0.3, 26.15, 2.25, 0.06, 0.075, N.folie); nbWin(w, 26.6, 0.2, 28.5, 2.4, { one: 1, g: N.glasG, sill: 0 }); nbBox(24.6, 2.68, -13.95, 31.1, 2.82, -12.1, N.weiss); [24.75, 30.95].forEach(x => nbBox(x - 0.06, 0, -12.26, x + 0.06, 2.7, -12.14, N.weiss)); nbRect(24.2, -13.9, 31.2, -11.9, 0.012, N.platz, 2.4, false); nbRect(25.5, -12, 26.6, -8.7, 0.012, N.platz, 2.4, false);
+    const p = (a, b, z0, z1) => nbPV('z', u0 + a, e + a * s, u0 + b, e + b * s, z0, z1); p(1.5, 3.2, -16.0, -13.9); p(3.2, 4.85, -20.2, -13.9); p(0.55, 4.85, -22.8, -20.2); nbPV('z', u0 + 1.3, e + 1.3 * s, u0 + 2.4, e + 2.4 * s, -17.6, -16.6, N.glas);
+    nbBox(22.15, 4.6, -19.6, 22.85, 6.55, -18.9, N.ziegel, 0.8); nbBox(22.1, 6.55, -19.65, 22.9, 6.64, -18.85, N.bet); { const g = new THREE.SphereGeometry(0.5, 18, 8, 0, 6.3, 0, 0.75); g.rotateX(0.95); g.rotateY(0.9); addMesh(g, N.weiss, NB, 26.1, GY + 9.1, -16.9); cyl(26.1, -17.0, 0.025, GY + 8.2, GY + 9.1, N.zink, NB, 6); }
+    nbGable({ ax: 'z', u0: 30.5, u1: 34.3, r: 32.4, e0: 2.9, e1: 2.5, yr: 4.0, a0: -27, a1: -16, top: N.d11, under: N.weiss, th: 0.16, w: [30.8, 34, -26.5, -16.5], wall: N.w11 });
+    const zf = -8.85; nbBar([19.2, zf], [25.4, zf], 0, 0.28, 0.22, N.ws, 2); nbBar([26.7, zf], [32.1, zf], 0, 0.28, 0.22, N.ws, 2); [[19.25, 22.2], [22.3, 25.35], [26.75, 29.4], [29.5, 32.0]].forEach(([a, b]) => { nbStab([a, zf], [b, zf], 0.32, 1.12, N.latte, { s: 0.115, w: 0.085 }); nbBox(b - 0.02, 0.28, zf - 0.05, b + 0.09, 1.18, zf + 0.05, N.latte); }); nbStab([25.5, zf], [26.55, zf], 0.1, 1.12, N.latte, { s: 0.115, w: 0.085 });
+    nbBox(17.75, 0, zf - 0.5, 18.95, 1.45, zf - 0.1, N.bet, 1.5); nbBox(18.35, 0.3, zf - 0.1, 18.8, 1.3, zf - 0.06, N.ws); nbBox(17.85, 0.15, zf - 0.1, 18.2, 0.95, zf - 0.06, N.ws);
+    nbThuja([18.75, -23], [18.75, -10.6], 3.2, 1.75, { seed: 551, n: 260, step: 0.95, cut: 1, col: [0x54793a, 0x668c42, 0x44672f, 0x7a9c4b] }); nbThuja([19.7, -11.1], [22.0, -11.5], 3.25, 1.2, { seed: 557, n: 320, step: 0.8, cut: 1, col: [0x54793a, 0x668c42, 0x44672f, 0x7a9c4b] });
+    nbBush([[22.7, -10.1, 0.7, 1.1], [23.6, -10.4, 0.6, 0.9], [28.5, -10.3, 1.1, 0.9, 0.7]], { n: 900, len: 0.2, wid: 0.25, lift: 0.9, col: [0x86a05a, 0x9fb36c, 0x6c8a4a], seed: 561 });
+    // brauner Holzcarport
+    nbBox(32.2, 2.45, -14.9, 36.7, 2.62, -8.5, N.pergola); [[32.35, -8.65], [34.5, -8.65], [36.5, -8.65], [32.35, -14.7], [36.5, -14.7], [32.35, -11.7], [36.5, -11.7]].forEach(([x, z]) => nbBox(x - 0.07, 0, z - 0.07, x + 0.07, 2.45, z + 0.07, N.pergola)); nbBar([32.35, -14.7], [32.35, -8.65], 0.1, 1.55, 0.04, N.pergola, 0.9); { const g = new THREE.PlaneGeometry(6, 0.75), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 8, uv.getY(i)); g.rotateY(Math.PI / 2); addMesh(g, N.gitter, NB, 32.35, GY + 1.95, -11.7); }
+  }
+  // ---- Nr. 13 und Nr. 15
+  nbHip(39.2, -25.8, 52.4, -14.0, 3.0, 6.5, N.d11, N.weiss, 0.18, N.weiss); nbBox(40.1, 0, -24.9, 51.5, 2.9, -14.9, N.wY, 2.5); nbWin(nbWall('z', -14.9, 1), 42, 1, 43.6, 2.3); nbWin(nbWall('z', -14.9, 1), 46, 1, 47.6, 2.3); nbPV('z', 39.8, 3 + 0.6 * 0.593, 43.6, 3 + 4.4 * 0.593, -21.4, -18.4); nbBox(43.9, 5.6, -21, 44.5, 7.3, -20.4, N.bet, 1);
+  nbBox(48.5, 2.5, -14.3, 54.5, 2.72, -8.5, N.weiss); [[48.7, -8.7], [54.3, -8.7], [48.7, -14.1], [54.3, -14.1]].forEach(([x, z]) => nbBox(x - 0.08, 0, z - 0.08, x + 0.08, 2.5, z + 0.08, N.weiss)); nbBar([37, -8.7], [48.4, -8.7], 0, 0.95, 0.2, N.ws, 2); nbBush([[38.5, -10.5, 1.0, 1.6], [41, -10.8, 1.3, 2.0, 1.0], [44.5, -10.8, 1.5, 2.2, 1.1], [47, -10.6, 1.0, 1.5]], { n: 1500, col: [0x53803d, 0x6c9a48, 0x447036], seed: 571 });
+  nbGable({ ax: 'z', u0: 57.7, u1: 70.4, r: 64, e0: 4.6, e1: 4.6, yr: 7.9, a0: -25.9, a1: -12.7, top: N.dB, under: N.weiss, th: 0.2, w: [58.6, 69.5, -25, -13.6], wall: N.wY }); { const w = nbWall('z', -13.6, 1), q = nbWall('x', 58.6, -1); [60, 64, 67].forEach(x => { nbWin(w, x, 1, x + 1.3, 2.4); nbWin(w, x, 3.8, x + 1.3, 5.1); }); [-16, -20].forEach(z => { nbWin(q, z, 1, z + 1.3, 2.4); nbWin(q, z, 3.3, z + 1.1, 4.3); }); nbBox(61.5, 7, -20, 62.1, 8.9, -19.4, N.bet, 1); }
+  nbBar([55, -8.6], [88, -8.6], 0, 0.9, 0.18, N.ws, 2); nbGable({ ax: 'z', u0: 76, u1: 88, r: 82, e0: 3.3, e1: 3.3, yr: 7.8, a0: -25, a1: -13, top: N.dG, under: N.weiss, th: 0.2, w: [77, 87, -24, -14], wall: N.ws });
+  // ---- Gartenhäuser, Pools und Bäume hinter den Häusern gegenüber
+  nbThuja([0.6, -56], [0.6, -24], 2.0, 1.0, { seed: 581, n: 45, step: 1.5 }); nbThuja([18.4, -56], [18.4, -24], 2.2, 1.0, { seed: 583, n: 45, step: 1.5 }); nbThuja([35.3, -56], [35.3, -16], 2.0, 1.0, { seed: 587, n: 45, step: 1.5 }); nbBox(14.8, 0, -38.5, 18, 2.1, -35.5, N.latte, 1); nbBox(31, 0, -42, 35, 2.2, -36.5, N.latte, 1); nbBox(47, 0, -41, 52.5, 2.2, -35.5, N.latte, 1); nbRect(21, -41.5, 27.5, -37.5, 0.05, N.wasser, 2, false);
+  [[-8, 44.5, 5.5, 2.3], [57, 31, 8, 3.2], [60.5, 23.5, 8.5, 3], [55, 35.5, 7, 2.8], [58, 66, 7, 3], [73, -33, 8, 3.2], [55.5, -34, 7, 2.6], [39.5, -31.5, 5.5, 2], [-13.5, -41, 8, 3], [7, -46, 7, 2.8], [28, -49, 8, 3], [62, 47, 12.5, 3.6], [-30, 42, 6, 2.4], [84, 42, 9, 3.4], [-42, 29, 6, 2.5]].forEach(([x, z, h, r], i) => nbTree(x, z, h, r, { seed: 601 + i * 5, n: 1100, len: 0.34 }));
+  // ---- Autos, Laternen
+  nbCar(26.5, -7.3, 1, N.autoS); nbCar(-20, zA(-20) - 1.5, -1, N.autoD, { h: 1.6 }); nbLamp(18.05, -0.75, 0, -1); nbLamp(54, -0.75, 0, -1); nbLamp(-18.3, zA(-18.3) - 0.7, 0, -1);
+  // ---- Hindernisse beim Gehen: nur Gasse und eigenes Grundstück sind begehbar
+  [[-60, 34.6, 90, 90], [18.1, -0.35, 90, 80], [17.9, -0.35, 19.2, 0.15], [-0.12, -60, 90, -8.7]].forEach(r => COL[0].push([...r, 0])); for (let x = -60; x < -0.5; x += 1) { COL[0].push([x, zA(x + 1) - 0.1, x + 1, 80, 0]); COL[0].push([x, -60, x + 1, zB(x) + 0.05, 0]); } COL[0].push([24.1, -8.3, 28.9, -6.3, 0], [-22.4, zA(-20) - 2.5, -17.6, zA(-20) - 0.5, 0], [17.95, -0.85, 18.15, -0.65, 0]);
+}
+function buildGasse() {   // bleibt auch ohne Nachbarhäuser sichtbar
+  const L = -90, E = 110, a = x => -0.05 - 0.137 * x, b = x => -8.75 - 0.117 * x, g = G.site;
+  nbFlat([[L, a(L) - 1.35], [0, -1.4], [0, -7.3], [L, b(L) + 1.0]], -0.006, N.strasse, 6, true, g); nbFlat([[0, -1.4], [E, -1.4], [E, -7.2], [0, -7.3]], -0.006, N.strasse, 6, true, g);
+  nbFlat([[L, a(L) + 0.1], [0, 0.05], [0, -1.45], [L, a(L) - 1.4]], 0.002, N.schotter, 1.1, true, g); nbFlat([[0, 0], [E, 0], [E, -1.45], [0, -1.45]], 0.002, N.schotter, 1.1, true, g); nbFlat([[L, b(L) + 1.05], [0, -7.25], [0, -9.2], [L, b(L) - 0.1]], 0.002, N.schotter, 1.1, true, g); nbFlat([[0, -7.25], [E, -7.15], [E, -8.9], [18.4, -8.9], [18.4, -9.2], [0, -9.2]], 0.002, N.schotter, 1.1, true, g);
+  [[26, 29.7, -1.4, 0], [44, 54, -1.4, 0], [0.2, 4.9, -9.1, -7.3], [25.4, 26.7, -8.8, -7.2], [32.2, 36.7, -8.6, -7.2], [0.2, 5.5, -1.4, 0], [12.5, 17.8, -1.4, 0], [7.2, 8.4, -1.4, 0], [9.6, 10.8, -1.4, 0]].forEach(([x0, x1, z0, z1]) => nbFlat([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], 0.008, M.pave, 2.4, true, g));
+  [[[-56, -80], [-50, -80], [-50, 95], [-56, 95]], [[90, -80], [96, -80], [96, 95], [90, 95]]].forEach(q => nbFlat(q, -0.004, N.strasse, 6, false, g)); nbFlat([[-90, 73], [130, 73], [130, 80.5], [-90, 80.5]], -0.003, M.asphalt, 4, false, g);
+}
+
 // ---------- Beschriftungen für die Übersicht ----------
 function label(text, x, y, z, size = 1) {
   const c = document.createElement('canvas'), x2 = c.getContext('2d'), f = 64;
@@ -1981,21 +2336,35 @@ function label(text, x, y, z, size = 1) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: size >= 1 && y > 3 ? false : true, transparent: true }));
   const hgt = 0.9 * size; s.scale.set(hgt * w / (f + 36), hgt, 1); s.position.set(x, y, z); s.renderOrder = 10; G.labels.add(s);
 }
+const NBL = [];   // Hausnummern, nur mit den Nachbarhäusern sichtbar
 function buildLabels() {
   label('Haus 1', 6.1, 7.4, 12.9); label('Haus 2', 11.9, 7.4, 12.9);
-  label('Straße', 9, 0.6, -5); label('Garten 1', 4.5, 0.6, 29.5); label('Garten 2', 13.5, 0.6, 29.5);
+  const n0 = G.labels.children.length; label('Nr. 8', -7, 10.2, 10.3); label('Nr. 12', 46, 8.6, 24); label('Nr. 9', 9.3, 10.6, -20.5); label('Nr. 7', -9.3, 10.4, -19); label('Nr. 11', 26.3, 10.2, -18); NBL.push(...G.labels.children.slice(n0)); applyView(); label('Dr.-Moreno-Straße', 9, 0.6, -4.4, 0.9); label('Garten 1', 4.5, 0.6, 29.5); label('Garten 2', 13.5, 0.6, 29.5);
   label('Stellplätze', 2.75, 0.6, 2.5, 0.7); label('Stellplätze', 15.25, 0.6, 2.5, 0.7);
 }
 
 // ---------- Himmel und Licht ----------
 const sky = (() => {
-  const g = new THREE.SphereGeometry(500, 32, 16), cols = [], p = g.attributes.position, top = new THREE.Color(0x7fa9d6).convertSRGBToLinear(), hor = new THREE.Color(0xe4ebf0).convertSRGBToLinear();
-  for (let i = 0; i < p.count; i++) { const t = clamp(p.getY(i) / 500, 0, 1), c = hor.clone().lerp(top, Math.pow(t, 0.6)); cols.push(c.r, c.g, c.b); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  // Blauer Sommerhimmel mit Wolkenfeldern: Rauschen in mehreren Oktaven, rundherum nahtlos
+  const W = 1024, H = 320, c = document.createElement('canvas'), x = c.getContext('2d'), r = rnd(701), P = new Uint8Array(512), V = new Float32Array(256); c.width = W; c.height = H;
+  for (let i = 0; i < 256; i++) { V[i] = r(); P[i] = i; } for (let i = 255; i > 0; i--) { const k = Math.floor(r() * (i + 1)), q = P[i]; P[i] = P[k]; P[k] = q; } for (let i = 0; i < 256; i++) P[256 + i] = P[i];
+  const vn = (X, Y, per) => { const a = Math.floor(X), b = Math.floor(Y), u = X - a, v = Y - b, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), h = (i, j) => V[P[P[((i % per) + per) % per] + (j & 255)]]; return (h(a, b) * (1 - s) + h(a + 1, b) * s) * (1 - t) + (h(a, b + 1) * (1 - s) + h(a + 1, b + 1) * s) * t; };
+  const im = x.createImageData(W, H), lin = (a, b, t) => a + (b - a) * t;
+  for (let j = 0; j < H; j++) { const el = 1 - j / H, ys = 9 / (0.16 + el * 1.2);   // flacher Blick: Wolken rücken zusammen
+    for (let i = 0; i < W; i++) { let f = 0, a = 0.5, n = 0; const X = i / W; for (let o = 0; o < 5; o++) { const k = 26 << o; f += a * vn(X * k, ys * (k / 46) + o * 17, k); n += a; a *= 0.52; } f /= n;
+      const big = vn(X * 4, el * 2.2 + 40, 4), d = Math.max(0, Math.min(1, (f - 0.58 + big * 0.2) * 4.2)) * Math.min(1, 0.25 + el * 3.2), sh = 0.9 + 0.1 * f, g = Math.pow(el, 0.55), k = (j * W + i) * 4;
+      im.data[k] = lin(lin(222, 84, g), 250 * sh, d * 0.9); im.data[k + 1] = lin(lin(233, 140, g), 251 * sh, d * 0.9); im.data[k + 2] = lin(lin(243, 206, g), 253 * sh, d * 0.9); im.data[k + 3] = 255; } }
+  x.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping;
+  const g = new THREE.SphereGeometry(500, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2 + 0.12);
+  { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setY(i, clamp(Math.asin(clamp(p.getY(i) / 500, 0, 1)) / (Math.PI / 2), 0, 1)); }
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false })); m.renderOrder = -10;
+  // Baumreihe am Horizont
+  { const c2 = document.createElement('canvas'), y = c2.getContext('2d'); c2.width = 2048; c2.height = 64; for (let i = 0; i < 900; i++) { const X = r() * 2048, a = 5 + r() * 15, v = r(); y.fillStyle = `rgba(${108 + v * 34},${128 + v * 26},${108 + v * 22},.9)`; for (const o of [0, -2048, 2048]) { y.beginPath(); y.ellipse(X + o, 64 - a * 0.5 - r() * 8, a * 0.9, a * (0.9 + r() * 0.9), 0, 0, 7); y.fill(); } }
+    const t2 = new THREE.CanvasTexture(c2); t2.encoding = THREE.sRGBEncoding; t2.wrapS = THREE.RepeatWrapping; t2.repeat.x = 3; const h = new THREE.Mesh(new THREE.CylinderGeometry(210, 210, 15, 64, 1, true), new THREE.MeshBasicMaterial({ map: t2, side: THREE.BackSide, transparent: true, depthWrite: false })); h.position.set(15, 6.9, 10); h.renderOrder = -5; scene.add(h); }
   scene.add(m); return m;
 })();
-scene.fog = new THREE.Fog(new THREE.Color(0xe4ebf0).convertSRGBToLinear(), 120, 480);
+scene.fog = new THREE.Fog(new THREE.Color(0xe4ebf0).convertSRGBToLinear(), 90, 620);
 const hemi = new THREE.HemisphereLight(0xe3edf7, 0xb3a994, 0.3); scene.add(hemi);
 const amb = new THREE.AmbientLight(0xffffff, 0.02); scene.add(amb);
 const fill = new THREE.DirectionalLight(0xf4f1ea, 0.2); fill.position.set(0.55, 0.75, 0.38); scene.add(fill);   // ohne Schatten, gibt den Wänden Kontur
@@ -2014,13 +2383,14 @@ const ENV = { w: 0.42, c: 0.62, f: 0.3, win: 2.4, lamp: 2.6 };
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.02).texture; pm.dispose();
 })();
 const sun = new THREE.DirectionalLight(0xfff3e2, 2.3);
-sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048);
-Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 140 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
-sun.target.position.set(9, 0, 16); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 2048 : 4096, TOUCH ? 2048 : 4096);
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 52, bottom: -52, near: 1, far: 300 });
+sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.035;
+sun.target.position.set(12, 0, 12); scene.add(sun, sun.target);
 
 // Sonnenstand für Mitterndorf an der Fischa (47,99° N, 16,47° O)
-// Annahme zur Lage: Straße im Südwesten, Garten im Nordosten (wie in den bisherigen Varianten)
+// Lage laut OpenStreetMap und Luftbild: Straße im Nordwesten, Garten im Südosten (x zeigt nach 38,7°, z nach 128,7°)
+const NX = 38.7 * Math.PI / 180;
 function sunPos(doy, hour, tz) {
   const d = Math.PI / 180, lat = 47.99 * d, lon = 16.47;
   const g = 2 * Math.PI / 365 * (doy - 1 + (hour - 12) / 24);
@@ -2033,16 +2403,16 @@ function sunPos(doy, hour, tz) {
 }
 function setSun(doy, hour, tz) {
   shadowDirty();
-  const { el, az } = sunPos(doy, hour, tz), n = Math.cos(el) * Math.cos(az), e = Math.cos(el) * Math.sin(az), k = Math.SQRT1_2;
-  const dir = new THREE.Vector3(k * (n - e), Math.sin(el), k * (n + e));
-  sun.position.copy(sun.target.position).addScaledVector(dir, 70);
+  const { el, az } = sunPos(doy, hour, tz), n = Math.cos(el) * Math.cos(az), e = Math.cos(el) * Math.sin(az);
+  const dir = new THREE.Vector3(n * Math.cos(NX) + e * Math.sin(NX), Math.sin(el), e * Math.cos(NX) - n * Math.sin(NX));
+  sun.position.copy(sun.target.position).addScaledVector(dir, 150);
   const up = clamp(Math.sin(el) * 4, 0, 1);
   sun.intensity = 2.4 * up; sun.color.setHSL(0.09, 0.6, 0.72 + 0.2 * up);
   hemi.intensity = (0.25 + 0.42 * clamp(Math.sin(el) * 3 + 0.3, 0, 1)) * 0.42;
   return { el: el * 180 / Math.PI, az: az * 180 / Math.PI };
 }
 
-buildSite(); buildHouse(0); buildHouse(1); aoFlush();
+buildSite(); buildGasse(); buildNachbarn(); buildHouse(0); buildHouse(1); aoFlush();
 // Gleiche Materialien zusammenfassen, damit es auch am Handy flüssig läuft
 function mergeStatic(grp) {
   grp.updateMatrixWorld(true);
@@ -2075,7 +2445,7 @@ function mergeStatic(grp) {
     grp.add(mm); rayTargets.push(mm);
   }
 }
-['site', 'eg', 'slab', 'og', 'roof', 'furnEG', 'furnOG', 'bedO', 'bedC', 'lkOn', 'lkOff'].forEach(k => mergeStatic(G[k]));
+['site', 'nb', 'alt', 'eg', 'slab', 'og', 'roof', 'furnEG', 'furnOG', 'bedO', 'bedC', 'lkOn', 'lkOff'].forEach(k => mergeStatic(G[k]));
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(buildLabels, buildLabels);
 MAP[0].push(...STAIRS.map(s => [s.X0, s.zTop, s.X1, s.zBot, 'stair'])); MAP[1].push(...STAIRS.map(s => [s.X0, s.zTop, s.X1, s.zBot, 'stair']));
 
@@ -2142,7 +2512,7 @@ function floorY() {
 function curLevel() { return ST.stair !== null ? (floorY() > 1.4 ? 1 : 0) : ST.lv; }
 
 // ---------- Wegsuche fürs Antippen: Raster 10 cm, A* um Wände und Möbel herum ----------
-const NAV = { c: 0.1, x0: -2, z0: -8, nx: 220, nz: 432, g: [null, null], key: ['', ''] };
+const NAV = { c: 0.1, x0: -14, z0: -8, nx: 480, nz: 432, g: [null, null], key: ['', ''] };
 function navGrid(lv) {
   const key = `${ST.furn}|${ST.bed}`;
   if (NAV.g[lv] && NAV.key[lv] === key) return NAV.g[lv];
@@ -2302,7 +2672,7 @@ marker.rotation.x = -Math.PI / 2; marker.visible = false; marker.renderOrder = 5
 const ORB = { tx: 9, ty: 1.2, tz: 16, r: 46, phi: 0.98, th: Math.PI + 0.62 };
 function updateOrbit() {
   ORB.phi = clamp(ORB.phi, 0.12, 1.5); ORB.r = clamp(ORB.r, 6, 140);
-  ORB.tx = clamp(ORB.tx, -20, 38); ORB.tz = clamp(ORB.tz, -20, 50);
+  ORB.tx = clamp(ORB.tx, -30, 60); ORB.tz = clamp(ORB.tz, -30, 60);
   const sp = Math.sin(ORB.phi);
   camera.position.set(ORB.tx + ORB.r * sp * Math.sin(ORB.th), ORB.ty + ORB.r * Math.cos(ORB.phi), ORB.tz + ORB.r * sp * Math.cos(ORB.th));
   camera.lookAt(ORB.tx, ORB.ty, ORB.tz);
@@ -2463,7 +2833,9 @@ joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel',
 // ---------- Oberfläche ----------
 const $ = s => document.querySelector(s);
 const JUMPS = [
-  { l: 'Straße', x: 7.8, z: -3.5, yaw: Math.PI },
+  { l: 'Straße', x: 7.8, z: -4.2, yaw: Math.PI },
+  { l: 'Blick von Nr. 12', x: 23.6, z: -5.6, yaw: 2.2 },
+  { l: 'Blick von Nr. 8', x: -11.5, z: -3.6, yaw: -2.1 },
   { l: 'Diele', x: 7.45, z: 6.1, yaw: Math.PI - 0.12 },
   { l: 'Technik', x: 6.3, z: 7.05, yaw: 0.92 },
   { l: 'WC', x: 6.3, z: 8.75, yaw: 1.2 },
@@ -2474,6 +2846,7 @@ const JUMPS = [
   { l: 'Bad', x: 6.1, z: 15.0, yaw: 1.39, lv: 1 },
   { l: 'Schlafzimmer', x: 6.0, z: 17.4, yaw: Math.PI - 0.6, lv: 1 },
   { l: 'Garten', x: 6.6, z: 29.0, yaw: 0.12 },
+  { l: 'Gartenende', x: 5.0, z: 25.6, yaw: Math.PI + 0.1 },
   { l: 'Haus 2', x: 10.4, z: 6.6, yaw: Math.PI }
 ];
 // Sprungziele und Auswahl je Grundriss
@@ -2507,7 +2880,7 @@ function applyView() {
   G.slab.visible = G.og.visible = v !== 'eg';
   G.furnEG.visible = ST.furn; G.furnOG.visible = ST.furn && v !== 'eg';
   G.bedO.visible = ST.furn && ST.bed; G.bedC.visible = ST.furn && !ST.bed;
-  G.labels.visible = !w;
+  G.labels.visible = !w; G.nb.visible = ST.nbr !== false; G.alt.visible = !G.nb.visible; NBL.forEach(l => { l.visible = G.nb.visible; });
   document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ST.view));
   $('#viewRow').hidden = w;
 }
@@ -2516,12 +2889,13 @@ function setMode(m) {
   LOOK.on = true; ST.mode = m; document.body.dataset.mode = m;
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
   camera.near = m === 'walk' ? 0.1 : 0.3; setFov();
-  if (m === 'orbit') { ORB.tx = 9; ORB.tz = 15.5; ORB.r = camera.aspect < 1 ? 66 : 46; }
+  if (m === 'orbit') { ORB.tx = 9; ORB.tz = 15.5; ORB.r = camera.aspect < 1 ? 78 : 56; }
   lamp.intensity = m === 'walk' ? 0.3 : 0;
   target = null; applyView();
 }
 $('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 $('#view').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ST.view = b.dataset.v; applyView(); });
+$('#nbr').addEventListener('change', e => { ST.nbr = e.target.checked; applyView(); });
 $('#furn').addEventListener('change', e => { ST.furn = e.target.checked; applyView(); });
 $('#bed').addEventListener('change', e => {
   ST.bed = e.target.checked; applyView();
@@ -2583,12 +2957,12 @@ function drawMap() {
     x.fillRect(X(r[0]), Z(r[1]), Math.max((r[2] - r[0]) * k, 1), Math.max((r[3] - r[1]) * k, 1));
   });
   x.strokeStyle = '#7b7f86'; x.lineWidth = Math.max(1, k * 0.05); x.strokeRect(X(0), Z(0), 18 * k, 34.5 * k);
-  // Nordpfeil (Annahme: Straße im Südwesten)
-  const sc = W / 150, nx = W - 24 * sc, ny = 13 * sc, s = 8 * sc;
-  x.save(); x.translate(nx, ny); x.rotate(3 * Math.PI / 4); x.fillStyle = '#24262a';
+  // Nordpfeil
+  const sc = W / 150, nx = W - 26 * sc, ny = 20 * sc, s = 8 * sc, na = Math.PI / 2 - NX;
+  x.save(); x.translate(nx, ny); x.rotate(na); x.fillStyle = '#24262a';
   x.beginPath(); x.moveTo(0, -s); x.lineTo(s * 0.45, s * 0.6); x.lineTo(0, s * 0.3); x.lineTo(-s * 0.45, s * 0.6); x.closePath(); x.fill(); x.restore();
   x.fillStyle = '#24262a'; x.font = `600 ${Math.round(10 * W / 150)}px Barlow Semi Condensed, Arial`; x.textAlign = 'center';
-  x.fillText('N', nx + s * 1.5, ny + s * 1.5 + 4 * sc);
+  x.fillText('N', nx + s * 1.8 * Math.sin(na), ny - s * 1.8 * Math.cos(na) + 3.5 * sc);
   if (ST.mode === 'walk') {
     const px = X(ST.x), pz = Z(ST.z), dx = -Math.sin(ST.yaw), dz = -Math.cos(ST.yaw), L = 3.2 * k, sp = 0.55;
     const ang = Math.atan2(dz, dx);
@@ -2599,7 +2973,7 @@ function drawMap() {
 }
 mapC.addEventListener('click', e => {
   const r = mapC.getBoundingClientRect(), wx = (e.clientX - r.left) / r.width * MW - MX, wz = (e.clientY - r.top) / r.height * MH - MZ;
-  if (wz < -8 || wx < -2 || wx > 20) return;
+  if (wz < -8 || wx < 0.2 || wx > 17.8) return;
   if (ST.mode !== 'walk') setMode('walk');
   const lv = inHouse(wx, wz) ? curLevel() : 0;
   if (STAIRS.some(S => wx > S.X0 && wx < S.X1 && wz > S.zTop && wz < S.zBot)) return;
@@ -2635,6 +3009,7 @@ let frameN = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (ST.mode === 'walk') updateWalk(dt); else updateOrbit();
+  { const t = ST.mode === 'walk' && inHouse(ST.x, ST.z) ? 1.05 : 0.74, e = renderer.toneMappingExposure; renderer.toneMappingExposure = Math.abs(t - e) < 0.004 ? t : e + (t - e) * Math.min(1, dt * 2.5); }
   updateDoors();
   hudT += dt; if (hudT > 0.12) { hudT = 0; updHud(); }
   if (TOUCH && perf.n < 90) {   // erste 3 s messen: zu langsam -> geringere Auflösung
@@ -2647,7 +3022,7 @@ function frame(now) {
   if (running) requestAnimationFrame(frame);
 }
 resize(); updSun(); setMode('walk'); teleport(7.8, -3.5, Math.PI, 0);
-{ const q = location.hash.split(',').slice(1).map(Number); if (q.length === 4 && q.every(Number.isFinite)) { teleport(clamp(q[0], 0.3, 17.7), clamp(q[1], -7, 34), q[2], q[3] ? 1 : 0); noteMoved(); } }
+{ const q = location.hash.split(',').slice(1).map(Number); if (q.length === 4 && q.every(Number.isFinite)) { teleport(clamp(q[0], q[1] < 0 ? -29 : 0.3, q[1] < 0 ? 47 : 17.7), clamp(q[1], -8, 34), q[2], q[3] ? 1 : 0); noteMoved(); } }
 updHud();
 requestAnimationFrame(frame);
 window.APP = { LOOK, tgt: () => target, route: () => route, goTo, stairRoute, navPath, assist, tapWalk, ST, teleport, setMode, KEYS, JOY, DOORS, STAIRS, COL, whereAmI, applyView, ORB, moveBy, floorY, renderer, scene, camera, frame, updSun, stop: () => { running = false; } };
