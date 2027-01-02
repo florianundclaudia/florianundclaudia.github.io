@@ -2261,7 +2261,7 @@ function buildNachbarn() {
     nbRoof([[[u0, e0, zf], [xa, yh, zf], [rx, yr, zf - zi], [rx, yr, zb + zi], [xa, yh, zb], [u0, e0, zb]], [[u1, e1, zf], [xb, yh, zf], [rx, yr, zf - zi], [rx, yr, zb + zi], [xb, yh, zb], [u1, e1, zb]], [[xa, yh, zf], [xb, yh, zf], [rx, yr, zf - zi]], [[xa, yh, zb], [xb, yh, zb], [rx, yr, zb + zi]]], N.d9, N.weiss, 0.28, N.weiss);
     const yA = x => x < rx ? e0 + (x - u0) * sl : e1 + (u1 - x) * sr, body = (x0, x1, za, zc, mat, yb = 0, t = 0.3) => nbPrism([[x0, yb], [x1, yb], [x1, yA(x1) - t], ...(x1 > xb && x0 < xb ? [[xb, yh - t]] : []), ...(x1 > xa && x0 < xa ? [[xa, yh - t]] : []), [x0, yA(x0) - t]], 'z', za, zc, mat);
     body(6.05, 15.9, zb + 0.9, -13.9, N.w9); body(4.75, 6.3, zb + 0.9, -15.6, N.w9);
-    nbPrism([[6.05, 6.15], [13.6, 6.15], [xb, yh - 0.31], [xa, yh - 0.31], [6.05, Math.min(6.16, yA(6.05) - 0.31)]].filter((q, i) => i < 4 || q[1] > 6.16), 'z', -13.95, -13.84, N.weiss);
+    nbPrism([[6.56, 6.15], [13.6, 6.15], [xb, yh - 0.31], [xa, yh - 0.31]], 'z', -13.95, -13.84, N.weiss);
     const w = nbWall('z', -13.9, 1), s = 0.1; w(13.4, 6.1, 15.9, 6.14, 0, 0.02, N.w9);
     nbWin(w, 7.1, 0.85, 8.2, 2.35, { s, r: 0.84 }); nbWin(w, 9.8, 0.85, 10.95, 2.45, { s, r: 0.58, one: 1 }); nbWin(w, 12.7, 0.9, 14.05, 2.55, { s, r: 0.9, one: 1 }); nbWin(w, 7.1, 4.1, 8.2, 5.55, { s, r: 0.9 }); nbWin(w, 9.8, 4.25, 10.95, 5.75, { s, r: 0.65, one: 1 });
     w(6.1, 1.55, 6.32, 1.72, 0, 0.02, std(0x2346a0, 0.4)); nbWin(nbWall('x', 6.05, -1), -15.4, 3.3, -14.9, 4.4);
