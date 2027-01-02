@@ -1061,7 +1061,8 @@ function buildWall(h, w, y0, y1, grp, skin) {
     if (!skin) return;
     const za = Math.max(ya, skin[0]), zb = Math.min(yb, skin[1]); if (zb - za < 0.002) return;
     const e0 = Math.min(inn, inn + sd * 0.002), e1 = Math.max(inn, inn + sd * 0.002);
-    pbox(h, X ? [sa, e0, sb, e1] : [e0, sa, e1, sb], za, zb, M.inner, grp, { ray: false });   // Wandfarbe innen
+    const ia = !X && sa === s0 ? sa + 0.28 : sa, ib = !X && sb === s1 ? sb - 0.28 : sb;   // Innenfarbe nicht bis zur Fassade ziehen
+    pbox(h, X ? [sa, e0, sb, e1] : [e0, ia, e1, ib], za, zb, M.inner, grp, { ray: false });   // Wandfarbe innen
   };
   for (let i = 0; i < cs.length - 1; i++) {
     const sa = cs[i], sb = cs[i + 1], mid = (sa + sb) / 2;
@@ -2323,6 +2324,50 @@ function buildGasse() {   // bleibt auch ohne Nachbarhäuser sichtbar
   [[26, 29.7, -1.4, 0], [44, 54, -1.4, 0], [0.2, 4.9, -9.1, -7.3], [25.4, 26.7, -8.8, -7.2], [32.2, 36.7, -8.6, -7.2], [0.2, 5.5, -1.4, 0], [12.5, 17.8, -1.4, 0], [7.2, 8.4, -1.4, 0], [9.6, 10.8, -1.4, 0]].forEach(([x0, x1, z0, z1]) => nbFlat([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], 0.008, M.pave, 2.4, true, g));
   [[[-56, -80], [-50, -80], [-50, 95], [-56, 95]], [[90, -80], [96, -80], [96, 95], [90, 95]]].forEach(q => nbFlat(q, -0.004, N.strasse, 6, false, g)); nbFlat([[-90, 73], [130, 73], [130, 80.5], [-90, 80.5]], -0.003, M.asphalt, 4, false, g);
 }
+// ---------- Eigener Zaun: zu Nr. 12 (vorne niedrig und offen, hinten blickdicht) und Abschluss der Durchgänge mit Gartentür ----------
+const GATES = [];
+const ZM = {
+  anth: std(0x3b4046, 0.5, 0.25), holz: std(0xb58d68, 0.7, 0, { map: TX.oak }),
+  sicht: std(0xffffff, 0.6, 0.1, { map: ctex(256, (x, n) => { const r = rnd(907); x.fillStyle = '#4b5057'; x.fillRect(0, 0, n, n);   // Stabmatte mit Sichtschutzstreifen, 1 × 1 m
+    for (let j = 0; j < 5; j++) { const v = r() * 8 - 4; x.fillStyle = `rgb(${76 + v},${81 + v},${88 + v})`; x.fillRect(0, j * n / 5, n, n / 5); x.fillStyle = 'rgba(15,17,20,.75)'; x.fillRect(0, j * n / 5, n, 4); x.fillStyle = 'rgba(160,168,176,.35)'; x.fillRect(0, j * n / 5 + 4, n, 2); }
+    for (let i = 0; i < 20; i++) { x.fillStyle = 'rgba(28,31,35,.8)'; x.fillRect(i * n / 20, 0, 2, n); x.fillStyle = 'rgba(150,158,166,.25)'; x.fillRect(i * n / 20 + 2, 0, 1, n); } }) })
+};
+function buildZaun() {
+  const g = G.site, X = 17.93, zt = 5.45, B = (x0, y0, z0, x1, y1, z1, m, o) => box(Math.min(x0, x1), GY + y0, Math.min(z0, z1), Math.max(x0, x1), GY + y1, Math.max(z0, z1), m, g, o), thin = { cast: false, ray: false };
+  // vorne beim Stellplatz: Stabmatte 1,20 m, damit man beim Hinausfahren etwas sieht
+  [0.45, 2.92, zt].forEach(z => B(X - 0.03, 0, z - 0.02, X + 0.03, 1.24, z + 0.02, ZM.anth));
+  for (let z = 0.5; z < zt; z += 0.05) B(X - 0.003, 0.05, z - 0.003, X + 0.003, 1.2, z + 0.003, ZM.anth, { ray: false });
+  for (let y = 0.1; y < 1.2; y += 0.2) [-0.007, 0.007].forEach(d => B(X + d - 0.004, y - 0.004, 0.45, X + d + 0.004, y + 0.004, zt, ZM.anth, thin));
+  // ab dem Haus bis zum Gartenende: 1,80 m blickdicht
+  const n = 12, L = (34.42 - zt) / n;
+  for (let i = 0; i <= n; i++) B(X - 0.03, 0, zt + i * L - 0.03, X + 0.03, 1.86, zt + i * L + 0.03, ZM.anth);
+  for (let i = 0; i < n; i++) { wuv(B(X - 0.012, 0.04, zt + i * L + 0.03, X + 0.012, 1.82, zt + (i + 1) * L - 0.03, ZM.sicht), 1); B(X - 0.02, 1.81, zt + i * L + 0.03, X + 0.02, 1.84, zt + (i + 1) * L - 0.03, ZM.anth, thin); }
+  // Durchgänge neben dem Haus: waagrechte Holzlatten zwischen dunklen Stehern, Gartentür 1,20 m
+  const rz = rnd(911), langs = b => { const p = b.geometry.attributes.position, uv = b.geometry.attributes.uv, o = rz(), k = rz(); for (let i = 0; i < p.count; i++) uv.setXY(i, o + (p.getY(i) + p.getZ(i)) * 0.8, k + p.getX(i) * 0.55); return b; };   // Maserung längs der Latte
+  const lat = (x0, x1, add, z = 0) => { for (let y = 0.06; y < 1.72; y += 0.103) add(x0, y, z - 0.011, x1, y + 0.09, z + 0.011); };
+  [0, 1].forEach(h => {
+    const m = x => h ? 18 - x : x, a = 0.16, p = 1.18, q = 2.46, e = 3.17;
+    [a, p, q, e].forEach(x => B(m(x) - 0.035, 0, zt - 0.035, m(x) + 0.035, 1.86, zt + 0.035, ZM.anth));
+    lat(a + 0.03, p - 0.03, (x0, y0, z0, x1, y1, z1) => langs(B(m(x0), y0, zt + z0, m(x1), y1, zt + z1, ZM.holz))); lat(q + 0.03, e - 0.03, (x0, y0, z0, x1, y1, z1) => langs(B(m(x0), y0, zt + z0, m(x1), y1, zt + z1, ZM.holz)));
+    const piv = new THREE.Group(), s = h ? -1 : 1, W = q - p - 0.09; piv.position.set(m(p) + s * 0.045, GY, zt); g.add(piv);
+    const G1 = (x0, y0, z0, x1, y1, z1, mat, cast = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), y1 - y0, z1 - z0), mat); b.position.set(s * (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.castShadow = cast; b.receiveShadow = true; piv.add(b); if (mat === ZM.holz) langs(b); };
+    G1(0, 0.05, -0.022, 0.045, 1.8, 0.022, ZM.anth); G1(W - 0.045, 0.05, -0.022, W, 1.8, 0.022, ZM.anth); G1(0.045, 1.755, -0.022, W - 0.045, 1.8, 0.022, ZM.anth); G1(0.045, 0.05, -0.022, W - 0.045, 0.095, 0.022, ZM.anth);
+    for (let y = 0.112; y < 1.7; y += 0.103) G1(0.045, y, -0.011, W - 0.045, Math.min(y + 0.09, 1.752), 0.011, ZM.holz);
+    [-1, 1].forEach(k => { G1(W - 0.055, 0.93, k > 0 ? 0.022 : -0.03, W - 0.015, 1.13, k > 0 ? 0.03 : -0.022, M.steel, false); G1(W - 0.16, 1.03, k > 0 ? 0.045 : -0.06, W - 0.03, 1.05, k > 0 ? 0.06 : -0.045, M.steel, false); G1(W - 0.045, 1.03, k > 0 ? 0.03 : -0.05, W - 0.025, 1.05, k > 0 ? 0.05 : -0.03, M.steel, false); });
+    GATES.push({ piv, s, x: (m(p) + m(q)) / 2, z: zt, t: 0, to: 0, dir: 1 });
+    [[a - 0.16, p], [q, e + 0.03]].forEach(([u, v]) => { const r = [Math.min(m(u), m(v)), zt - 0.04, Math.max(m(u), m(v)), zt + 0.04]; COL[0].push([...r, 0]); MAP[0].push(r); });
+  });
+  MAP[0].push([X - 0.04, 0.45, X + 0.04, 34.42]);
+}
+function updateGates(dt) {   // Gartentür geht auf, wenn man davor steht, und fällt danach wieder zu
+  GATES.forEach(g => {
+    const d = Math.hypot(ST.x - g.x, ST.z - g.z), on = ST.mode === 'walk' && ST.lv === 0 && !inHouse(ST.x, ST.z) && d < 1.7 ? 1 : 0;
+    if (on && g.t === 0) g.dir = ST.z < g.z ? 1 : -1;
+    if (on === g.t) return;
+    g.t = on > g.t ? Math.min(1, g.t + dt * 2.4) : Math.max(0, g.t - dt * 1.6);
+    g.piv.rotation.y = -g.s * g.dir * 1.62 * g.t * g.t * (3 - 2 * g.t); if (g.t === on) shadowDirty();
+  });
+}
 
 // ---------- Beschriftungen für die Übersicht ----------
 function label(text, x, y, z, size = 1) {
@@ -2412,7 +2457,7 @@ function setSun(doy, hour, tz) {
   return { el: el * 180 / Math.PI, az: az * 180 / Math.PI };
 }
 
-buildSite(); buildGasse(); buildNachbarn(); buildHouse(0); buildHouse(1); aoFlush();
+buildSite(); buildGasse(); buildZaun(); buildNachbarn(); buildHouse(0); buildHouse(1); aoFlush();
 // Gleiche Materialien zusammenfassen, damit es auch am Handy flüssig läuft
 function mergeStatic(grp) {
   grp.updateMatrixWorld(true);
@@ -3010,7 +3055,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (ST.mode === 'walk') updateWalk(dt); else updateOrbit();
   { const t = ST.mode === 'walk' && inHouse(ST.x, ST.z) ? 1.05 : 0.74, e = renderer.toneMappingExposure; renderer.toneMappingExposure = Math.abs(t - e) < 0.004 ? t : e + (t - e) * Math.min(1, dt * 2.5); }
-  updateDoors();
+  updateDoors(); updateGates(dt);
   hudT += dt; if (hudT > 0.12) { hudT = 0; updHud(); }
   if (TOUCH && perf.n < 90) {   // erste 3 s messen: zu langsam -> geringere Auflösung
     perf.n++; perf.sum += dt;
