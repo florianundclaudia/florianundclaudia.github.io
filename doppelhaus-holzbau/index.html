@@ -538,13 +538,13 @@ const VTXT = {
       { k: 'vase', at: [0.50, 7.10], z: 0.90, m: 'potT', s: 0.75, stems: 6, sl: 0.4, ll: 0.035, lw: 0.75, lc: 0x5d7f43, per: 16, seed: 41 },
       { k: 'vase', at: [2.66, 7.13], z: 0.92, m: 'vaseW', s: 1.25, stems: 6, sl: 1.0, ll: 0.06, lw: 0.32, lc: 0x7d8c66, per: 30, seed: 43 },
       { k: 'bowl', at: [2.24, 7.23], z: 0.92, fruit: 1 },
-      { k: 'table', r: [1.85, 9.55, 2.85, 11.75], solid: 1 },
-      { k: 'chair', at: [1.57, 9.95], o: 'x+' }, { k: 'chair', at: [1.57, 10.65], o: 'x+' }, { k: 'chair', at: [1.57, 11.35], o: 'x+' },
-      { k: 'chair', at: [3.13, 9.95], o: 'x-' }, { k: 'chair', at: [3.13, 10.65], o: 'x-' }, { k: 'chair', at: [3.13, 11.35], o: 'x-' },
-      { k: 'globes', at: [2.35, 10.65] },
-      { k: 'box', r: [2.17, 9.62, 2.53, 11.68], z0: 0.76, z1: 0.763, m: 'linen' },
-      { k: 'vase', at: [2.35, 10.65], z: 0.763, m: 'vaseS', shape: 1, s: 0.9, stems: 7, sl: 0.42, ll: 0.035, lw: 0.95, lc: 0x8fa597, per: 22, seed: 45 },
-      { k: 'candle', at: [2.35, 10.20], z: 0.763, hh: 0.22 }, { k: 'candle', at: [2.35, 11.10], z: 0.763, hh: 0.16 },
+      { k: 'table', r: [1.85, 9.63, 2.85, 11.83], solid: 1 },
+      { k: 'chair', at: [1.57, 10.03], o: 'x+' }, { k: 'chair', at: [1.57, 10.73], o: 'x+' }, { k: 'chair', at: [1.57, 11.43], o: 'x+' },
+      { k: 'chair', at: [3.13, 10.03], o: 'x-' }, { k: 'chair', at: [3.13, 10.73], o: 'x-' }, { k: 'chair', at: [3.13, 11.43], o: 'x-' },
+      { k: 'globes', at: [2.35, 10.73] },
+      { k: 'box', r: [2.17, 9.70, 2.53, 11.76], z0: 0.76, z1: 0.763, m: 'linen' },
+      { k: 'vase', at: [2.35, 10.73], z: 0.763, m: 'vaseS', shape: 1, s: 0.9, stems: 7, sl: 0.42, ll: 0.035, lw: 0.95, lc: 0x8fa597, per: 22, seed: 45 },
+      { k: 'candle', at: [2.35, 10.28], z: 0.763, hh: 0.22 }, { k: 'candle', at: [2.35, 11.18], z: 0.763, hh: 0.16 },
       { k: 'shelf', r: [5.25, 9.40, 5.58, 11.20], z1: 0.90, solid: 1 }, { k: 'art', r: [5.576, 9.75, 5.598, 10.85], z0: 1.20, z1: 2.05, o: 'x-', v: 2 },
       { k: 'plant', at: [0.62, 11.15] }, { k: 'plant', at: [5.20, 12.00], big: 1 },
       { k: 'rug', r: [1.90, 12.55, 4.70, 15.25], m: 'rugC' },
@@ -683,7 +683,7 @@ const VTXT = {
 // ---------- Küche (alle Grundrisse): Hochschrankwand mit beleuchteter Nische, Spülzeile am Fenster, Insel mit Sitzplätzen
 // Der Schacht vom Bad steckt in einem Hochschrank und ist nicht mehr zu sehen.
 (() => {
-  const K = { A: { y: 5.40, end: 7.63, t2: 1, sink: 6.52, isl: [6.95, 8.75] }, B: { y: 7.05, end: 10.35, sink: 8.55, isl: [8.55, 10.15] }, C: { y: 4.25, end: 7.63, t2: 1, sink: 5.55, isl: [5.75, 7.55] } }[VAR];
+  const K = { A: { y: 5.40, end: 7.63, t2: 2, sink: 6.52, isl: [7.03, 8.83] }, B: { y: 7.05, end: 10.35, sink: 8.55, isl: [8.55, 10.15] }, C: { y: 4.25, end: 7.63, t2: 1, sink: 5.55, isl: [5.75, 7.55] } }[VAR];
   const y0 = K.y, y1 = y0 + 0.60, [ia, ib] = K.isl, im = (ia + ib) / 2, old = ['oven', 'kitchen', 'upper', 'island', 'pendant', 'coffee', 'board', 'bowl'];
   for (let i = FURN.length - 1; i >= 0; i--) { const f = FURN[i]; if (f.lv !== 0) continue; const p = f.at || [(f.r[0] + f.r[2]) / 2, (f.r[1] + f.r[3]) / 2];
     if (old.includes(f.k) || f.k === 'cab' && f.m === 'kitchBeige' || f.k === 'box' && f.m === 'inner' && p[0] < 1 || (f.k === 'vase' || f.k === 'books') && p[0] < 3 && p[1] > y0 && p[1] < ib + 0.1) FURN.splice(i, 1); }
@@ -697,7 +697,7 @@ const VTXT = {
     { k: 'vase', at: [2.58, y0 + 0.36], z: 0.935, m: 'potT', s: 0.62, stems: 6, sl: 0.3, ll: 0.035, lw: 0.75, lc: 0x5d7f43, per: 14, seed: 41 },
     { k: 'bowl', at: [2.55, ia + 0.32], z: 0.92, fruit: 1 },
     { k: 'disp', at: [0.40, K.sink + 0.72], z: 0.90, m: 'amber' }, { k: 'disp', at: [0.40, K.sink + 0.81], z: 0.90, m: 'potD' }];
-  if (K.t2) L.push({ k: 'cab', kt: 2, m: 'kitchBeige', o: 'x+', r: [0.30, K.end, 0.90, K.end + 0.60], z1: 2.48, solid: 1, u: [['door', K.end, K.end + 0.60]] },
+  if (K.t2) L.push({ k: 'cab', kt: 2, m: 'kitchBeige', o: 'x+', r: [0.30, K.end, 0.90, K.end + 0.60 * K.t2], z1: 2.48, solid: 1, u: Array.from({ length: K.t2 }, (_, i) => ['door', K.end + 0.60 * i, K.end + 0.60 * (i + 1)]) },
     { k: 'upper', kt: 1, r: [0.30, y1, 0.90, K.end], z0: 2.26, z1: 2.48 });
   else L.push({ k: 'cab', kt: 3, m: 'kitchBeige', o: 'x+', r: [0.30, y0, 0.90, 7.90], z1: 2.48, solid: 1, u: [['door', y0, 7.90]] });
   L.push({ k: 'box', r: [0.30, 7.65, 0.55, 7.88], z0: 0.90, z1: 1.00, m: 'inner' });
